@@ -1,0 +1,13 @@
+{
+  "preset": "ts-jest",
+  "testEnvironment": "node",
+  "rootDir": ".",
+  "testMatch": ["<rootDir>/tests/**/*.test.ts"],
+  "moduleNameMapper": {
+    "^@/(.*)$": "<rootDir>/src/$1"
+  },
+  "coverageDirectory": "coverage",
+  "collectCoverageFrom": ["src/**/*.ts", "!src/server.ts"],
+  "globalSetup": "<rootDir>/tests/setup.ts",
+  "globalTeardown": "<rootDir>/tests/teardown.ts"
+}

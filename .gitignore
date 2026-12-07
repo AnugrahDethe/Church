@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Build outputs & caches
+backend/dist/
+backend/storage/
+backend/logs/
+*.log
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/android/
+mobile/ios/
+
+# Large local source PDFs (not needed at runtime)
+songbook/*.pdf
+
+# OS files
+.DS_Store
+Thumbs.db

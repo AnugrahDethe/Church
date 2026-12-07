@@ -1,0 +1,50 @@
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import SongBooksDirectory from '../../../components/songbook/SongBooksDirectory';
+import SongsList from '../../../components/songbook/SongsList';
+import SongDetail from '../../../components/songbook/SongDetail';
+import { useSongbookStore } from '../../../store/songbook.store';
+
+export default function MemberSongsScreen() {
+  const router = useRouter();
+  const {
+    selectedBookId,
+    selectedBookTitle,
+    selectedBookSubtitle,
+    selectedSongNumber,
+    setSelectedBook,
+    setSelectedBookId,
+    setSelectedSongNumber,
+  } = useSongbookStore();
+
+  return (
+    <View style={styles.container}>
+      {selectedSongNumber !== null ? (
+        <SongDetail 
+          bookId={selectedBookId ?? undefined}
+          songNumber={selectedSongNumber}
+          onGoBack={() => setSelectedSongNumber(null)}
+          onSelectSong={(num) => setSelectedSongNumber(num)}
+        />
+      ) : selectedBookId !== null ? (
+        <SongsList 
+          bookId={selectedBookId}
+          onSongPress={(songNumber) => setSelectedSongNumber(songNumber)}
+          onBackToBooks={() => setSelectedBookId(null)}
+          bookTitle={selectedBookTitle}
+          bookSubtitle={selectedBookSubtitle}
+        />
+      ) : (
+        <SongBooksDirectory 
+          onSelectBook={(book) => setSelectedBook(book)}
+        />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#0D1521' }
+});
+

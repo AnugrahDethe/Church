@@ -1,0 +1,21 @@
+import { Tabs } from 'expo-router';
+import MemberTabBar from '../../../components/member/MemberTabBar';
+
+export default function MemberTabsLayout() {
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        lazy: true,
+        sceneStyle: { backgroundColor: '#0D1521' },
+      }}
+      tabBar={props => <MemberTabBar {...props} />}
+    >
+      <Tabs.Screen name="index" options={{ title: 'Home' }} />
+      <Tabs.Screen name="bible" options={{ title: 'Bible' }} />
+      <Tabs.Screen name="songs" options={{ title: 'Songs' }} />
+      <Tabs.Screen name="prayer" options={{ title: 'Prayer' }} />
+      <Tabs.Screen name="announcements" options={{ title: 'Updates' }} />
+    </Tabs>
+  );
+}

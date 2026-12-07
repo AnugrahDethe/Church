@@ -1,0 +1,273 @@
+// mobile/services/songbook.service.ts
+import { Platform } from 'react-native';
+import { authenticatedFetch, getValidSession } from '../lib/supabase';
+import { CONFIG } from '../constants/config';
+
+export const BUILTIN_SONGBOOK_ID = 'sionachi-gite';
+
+export interface Song {
+  song_number: number;
+  title: string;
+  language?: string;
+  section: string;
+  printed_page?: number | string;
+  pdf_page?: number;
+  verse?: string | null;
+  lyrics: string;
+}
+
+export interface SongbookSummary {
+  id: string;
+  organization_id: string;
+  title: string;
+  subtitle: string;
+  language: string;
+  pdf_filename: string;
+  song_count: number;
+  created_by: string;
+  created_at: string;
+}
+
+export interface SongbookData extends SongbookSummary {
+  songs: Song[];
+}
+
+export interface UploadSongbookPdfPayload {
+  title: string;
+  subtitle?: string;
+  language?: string;
+  fileUri: string;
+  filename?: string;
+  mimeType?: string;
+}
+
+export interface SongbookImportJob {
+  jobId: string;
+  organization_id: string;
+  title: string;
+  status: 'uploading' | 'processing' | 'completed' | 'failed';
+  uploadProgress?: number;
+  processedPages: number;
+  totalPages: number;
+  songbook?: SongbookSummary;
+  error?: string;
+  createdAt?: string;
+}
+
+// Lazy-load the 246KB JSON on first access instead of at module import time
+let _cachedSongs: Song[] | null = null;
+function getAllSongsSync(): Song[] {
+  if (!_cachedSongs) {
+    _cachedSongs = require('../assets/data/songs.json') as Song[];
+  }
+  return _cachedSongs;
+}
+
+const customSongbookCache = new Map<string, SongbookData>();
+
+function cacheKey(orgId: string, bookId: string): string {
+  return `${orgId}:${bookId}`;
+}
+
+async function getSongsForBook(
+  bookId: string = BUILTIN_SONGBOOK_ID,
+  orgId?: string
+): Promise<Song[]> {
+  if (!bookId || bookId === BUILTIN_SONGBOOK_ID) {
+    return getAllSongsSync();
+  }
+  if (!orgId) {
+    return [];
+  }
+  const key = cacheKey(orgId, bookId);
+  const cached = customSongbookCache.get(key);
+  if (cached) {
+    return cached.songs;
+  }
+  const book = await SongbookService.getCustomSongbook(orgId, bookId);
+  return book.songs;
+}
+
+export const SongbookService = {
+  listCustomSongbooks: async (orgId: string): Promise<SongbookSummary[]> => {
+    const response = await authenticatedFetch(
+      `${CONFIG.API_URL}/songbooks`,
+      { method: 'GET' },
+      orgId
+    );
+    const json = await response.json();
+    if (!response.ok) {
+      throw new Error(json.message || 'Failed to fetch songbooks');
+    }
+    return (json.data || []) as SongbookSummary[];
+  },
+
+  getCustomSongbook: async (orgId: string, bookId: string): Promise<SongbookData> => {
+    const key = cacheKey(orgId, bookId);
+    const cached = customSongbookCache.get(key);
+    if (cached) {
+      return cached;
+    }
+
+    const response = await authenticatedFetch(
+      `${CONFIG.API_URL}/songbooks/${bookId}`,
+      { method: 'GET' },
+      orgId
+    );
+    const json = await response.json();
+    if (!response.ok) {
+      throw new Error(json.message || 'Failed to fetch songbook');
+    }
+    const book = json.data as SongbookData;
+    customSongbookCache.set(key, book);
+    return book;
+  },
+
+  uploadSongbookPdf: async (
+    orgId: string,
+    payload: UploadSongbookPdfPayload,
+    onUploadProgress?: (percent: number) => void
+  ): Promise<SongbookImportJob> => {
+    const session = await getValidSession();
+    const formData = new FormData();
+    formData.append('title', payload.title);
+    if (payload.subtitle) {
+      formData.append('subtitle', payload.subtitle);
+    }
+    if (payload.language) {
+      formData.append('language', payload.language);
+    }
+
+    if (Platform.OS === 'web') {
+      const fileResp = await fetch(payload.fileUri);
+      const blob = await fileResp.blob();
+      formData.append('file', blob, payload.filename || 'songbook.pdf');
+    } else {
+      formData.append('file', {
+        uri: payload.fileUri,
+        name: payload.filename || 'songbook.pdf',
+        type: payload.mimeType || 'application/pdf',
+      } as any);
+    }
+
+    const result = await new Promise<{ status: number; json: any }>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${CONFIG.API_URL}/songbooks/upload-pdf`);
+      xhr.setRequestHeader('Authorization', `Bearer ${session.access_token}`);
+      if (orgId && orgId !== 'undefined') {
+        xhr.setRequestHeader('x-organization-id', orgId);
+      }
+
+      if (xhr.upload && onUploadProgress) {
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable && event.total > 0) {
+            onUploadProgress(Math.round((event.loaded / event.total) * 100));
+          }
+        };
+      }
+
+      xhr.onload = () => {
+        try {
+          const parsed = xhr.responseText ? JSON.parse(xhr.responseText) : {};
+          resolve({ status: xhr.status, json: parsed });
+        } catch {
+          reject(new Error(`Server error (${xhr.status})`));
+        }
+      };
+
+      xhr.onerror = () => reject(new Error('Network error while uploading PDF'));
+      xhr.ontimeout = () => reject(new Error('Upload timed out'));
+      xhr.send(formData);
+    });
+
+    if (result.status < 200 || result.status >= 300) {
+      throw new Error(result.json?.message || 'Failed to upload PDF songbook');
+    }
+    return result.json.data as SongbookImportJob;
+  },
+
+  getImportJob: async (orgId: string, jobId: string): Promise<SongbookImportJob> => {
+    const response = await authenticatedFetch(
+      `${CONFIG.API_URL}/songbooks/jobs/${jobId}`,
+      { method: 'GET' },
+      orgId
+    );
+    const json = await response.json();
+    if (!response.ok) {
+      throw new Error(json.message || 'Failed to check import status');
+    }
+    return json.data as SongbookImportJob;
+  },
+
+  listImportJobs: async (orgId: string): Promise<SongbookImportJob[]> => {
+    const response = await authenticatedFetch(
+      `${CONFIG.API_URL}/songbooks/jobs`,
+      { method: 'GET' },
+      orgId
+    );
+    const json = await response.json();
+    if (!response.ok) {
+      throw new Error(json.message || 'Failed to list import jobs');
+    }
+    return (json.data || []) as SongbookImportJob[];
+  },
+
+  deleteSongbook: async (orgId: string, bookId: string): Promise<void> => {
+    const response = await authenticatedFetch(
+      `${CONFIG.API_URL}/songbooks/${bookId}`,
+      { method: 'DELETE' },
+      orgId
+    );
+    const json = await response.json();
+    if (!response.ok) {
+      throw new Error(json.message || 'Failed to delete songbook');
+    }
+    customSongbookCache.delete(cacheKey(orgId, bookId));
+  },
+
+  getSongs: async (
+    bookId: string = BUILTIN_SONGBOOK_ID,
+    orgId?: string
+  ): Promise<Song[]> => {
+    return getSongsForBook(bookId, orgId);
+  },
+
+  getSongByNumber: async (
+    songNumber: number,
+    bookId: string = BUILTIN_SONGBOOK_ID,
+    orgId?: string
+  ): Promise<Song | null> => {
+    const allSongs = await getSongsForBook(bookId, orgId);
+    const song = allSongs.find((s) => s.song_number === songNumber);
+    return song || null;
+  },
+
+  searchSongs: async (
+    query: string,
+    bookId: string = BUILTIN_SONGBOOK_ID,
+    orgId?: string
+  ): Promise<Song[]> => {
+    const allSongs = await getSongsForBook(bookId, orgId);
+    if (!query || query.trim() === '') {
+      return allSongs;
+    }
+
+    const q = query.trim().toLowerCase();
+
+    return allSongs.filter((song) => {
+      if (song.song_number.toString() === q || song.song_number.toString().includes(q)) {
+        return true;
+      }
+      if (song.title.toLowerCase().includes(q)) {
+        return true;
+      }
+      if (song.lyrics.toLowerCase().includes(q)) {
+        return true;
+      }
+      if (song.section && song.section.toLowerCase().includes(q)) {
+        return true;
+      }
+      return false;
+    });
+  },
+};

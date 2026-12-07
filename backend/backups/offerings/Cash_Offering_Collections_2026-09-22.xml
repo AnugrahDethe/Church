@@ -1,0 +1,338 @@
+<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:html="http://www.w3.org/TR/REC-html40">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal">
+   <Alignment ss:Vertical="Center"/>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="#000000"/>
+  </Style>
+  <Style ss:ID="TitleCentered">
+   <Font ss:FontName="Calibri" ss:Size="16" ss:Bold="1" ss:Color="#1E293B"/>
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="HeaderMain">
+   <Font ss:FontName="Calibri" ss:Size="15" ss:Bold="1" ss:Color="#FFFFFF"/>
+   <Interior ss:Color="#366092" ss:Pattern="Solid"/>
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="SubHeader">
+   <Font ss:FontName="Calibri" ss:Size="10" ss:Italic="1" ss:Color="#64748B"/>
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="ColHeaderBlue">
+   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/>
+   <Interior ss:Color="#366092" ss:Pattern="Solid"/>
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#1E3A5F"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#5B87B5"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="TableHeader">
+   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/>
+   <Interior ss:Color="#4A6572" ss:Pattern="Solid"/>
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="TextCell">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders>
+  </Style>
+  <Style ss:ID="AltTextCell">
+   <Interior ss:Color="#F0F4F8" ss:Pattern="Solid"/>
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders>
+  </Style>
+  <Style ss:ID="LabelCell">
+   <Font ss:FontName="Calibri" ss:Bold="1" ss:Color="#334155"/>
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="AltLabelCell">
+   <Interior ss:Color="#F0F4F8" ss:Pattern="Solid"/>
+   <Font ss:FontName="Calibri" ss:Bold="1" ss:Color="#334155"/>
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="NumberCell">
+   <NumberFormat ss:Format="#,##0"/>
+   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+   <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders>
+  </Style>
+  <Style ss:ID="AltNumberCell">
+   <Interior ss:Color="#F0F4F8" ss:Pattern="Solid"/>
+   <NumberFormat ss:Format="#,##0"/>
+   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+   <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders>
+  </Style>
+  <Style ss:ID="CurrencyCell">
+   <NumberFormat ss:Format="₹#,##0.00"/>
+   <Font ss:FontName="Calibri" ss:Bold="1" ss:Color="#0F766E"/>
+   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+   <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders>
+  </Style>
+  <Style ss:ID="AltCurrencyCell">
+   <Interior ss:Color="#F0F4F8" ss:Pattern="Solid"/>
+   <NumberFormat ss:Format="₹#,##0.00"/>
+   <Font ss:FontName="Calibri" ss:Bold="1" ss:Color="#0F766E"/>
+   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+   <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders>
+  </Style>
+  <Style ss:ID="HighlightTotalRow">
+   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#991B1B"/>
+   <Interior ss:Color="#FDE2E4" ss:Pattern="Solid"/>
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1.5" ss:Color="#F43F5E"/>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1.5" ss:Color="#F43F5E"/>
+   </Borders>
+  </Style>
+  <Style ss:ID="HighlightNumber">
+   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#991B1B"/>
+   <Interior ss:Color="#FDE2E4" ss:Pattern="Solid"/>
+   <NumberFormat ss:Format="#,##0"/>
+   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="HighlightCurrency">
+   <Font ss:FontName="Calibri" ss:Size="12" ss:Bold="1" ss:Color="#047857"/>
+   <Interior ss:Color="#FDE2E4" ss:Pattern="Solid"/>
+   <NumberFormat ss:Format="₹#,##0.00"/>
+   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="HighlightText">
+   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#991B1B"/>
+   <Interior ss:Color="#FDE2E4" ss:Pattern="Solid"/>
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+  </Style>
+  <Style ss:ID="GrandTotalCell">
+   <Font ss:FontName="Calibri" ss:Size="13" ss:Bold="1" ss:Color="#047857"/>
+   <Interior ss:Color="#ECFDF5" ss:Pattern="Solid"/>
+   <NumberFormat ss:Format="₹#,##0.00"/>
+   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+  </Style>
+ </Styles>
+
+ <!-- Worksheet 1: Summary -->
+ <Worksheet ss:Name="Summary">
+  <Table ss:DefaultColumnWidth="120">
+   <Column ss:Width="160"/>
+   <Column ss:Width="120"/>
+   <Column ss:Width="140"/>
+   <Column ss:Width="140"/>
+   
+      <Row>
+        <Cell ss:MergeAcross="3" ss:StyleID="HeaderMain"><Data ss:Type="String">Cash Offering Collections — Summary</Data></Cell>
+      </Row>
+      <Row>
+        <Cell ss:MergeAcross="3" ss:StyleID="SubHeader"><Data ss:Type="String">Local Church Panvel | Generated: 9/22/2026</Data></Cell>
+      </Row>
+      <Row/>
+      <Row ss:StyleID="TableHeader">
+        <Cell><Data ss:Type="String">Metric</Data></Cell>
+        <Cell ss:MergeAcross="2"><Data ss:Type="String">Value</Data></Cell>
+      </Row>
+      <Row>
+        <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Total Collections Recorded</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="NumberCell"><Data ss:Type="Number">2</Data></Cell>
+      </Row>
+      <Row>
+        <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Grand Total Cash Collected</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="GrandTotalCell"><Data ss:Type="Number">170627</Data></Cell>
+      </Row>
+      <Row/>
+      <Row ss:StyleID="TableHeader">
+        <Cell><Data ss:Type="String">Place / Location</Data></Cell>
+        <Cell><Data ss:Type="String">Collections Count</Data></Cell>
+        <Cell ss:MergeAcross="1"><Data ss:Type="String">Total Amount (₹)</Data></Cell>
+      </Row>
+      
+
+        <Row>
+          <Cell ss:StyleID="LabelCell"><Data ss:Type="String">Panvel</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">2</Data></Cell>
+          <Cell ss:MergeAcross="1" ss:StyleID="CurrencyCell"><Data ss:Type="Number">170627</Data></Cell>
+        </Row>
+      
+  </Table>
+ </Worksheet>
+
+ <!-- Worksheet 2: Offering Collections (Main Table) -->
+ <Worksheet ss:Name="Offering Collections">
+  <Table ss:DefaultColumnWidth="75">
+   <Column ss:Width="100"/>
+   <Column ss:Width="65"/>
+   <Column ss:Width="65"/>
+   <Column ss:Width="65"/>
+   <Column ss:Width="65"/>
+   <Column ss:Width="65"/>
+   <Column ss:Width="65"/>
+   <Column ss:Width="65"/>
+   <Column ss:Width="65"/>
+   <Column ss:Width="65"/>
+   <Column ss:Width="115"/>
+   <Column ss:Width="110"/>
+   
+      <Row ss:Height="28">
+        <Cell ss:MergeAcross="11" ss:StyleID="TitleCentered">
+          <Data ss:Type="String">Cash Offering Collection</Data>
+        </Cell>
+      </Row>
+    
+
+      <Row ss:Height="22" ss:StyleID="ColHeaderBlue">
+        <Cell><Data ss:Type="String">Date</Data></Cell>
+        <Cell><Data ss:Type="String">₹1</Data></Cell>
+        <Cell><Data ss:Type="String">₹2</Data></Cell>
+        <Cell><Data ss:Type="String">₹5</Data></Cell>
+        <Cell><Data ss:Type="String">₹10</Data></Cell>
+        <Cell><Data ss:Type="String">₹20</Data></Cell>
+        <Cell><Data ss:Type="String">₹50</Data></Cell>
+        <Cell><Data ss:Type="String">₹100</Data></Cell>
+        <Cell><Data ss:Type="String">₹200</Data></Cell>
+        <Cell><Data ss:Type="String">₹500</Data></Cell>
+        <Cell><Data ss:Type="String">Total</Data></Cell>
+        <Cell><Data ss:Type="String">Place</Data></Cell>
+      </Row>
+    
+
+        <Row ss:Height="19">
+          <Cell ss:StyleID="TextCell"><Data ss:Type="String">2026-09-24</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">0</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">5</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">10</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">10</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">20</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">40</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">60</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">80</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">100</Data></Cell>
+          <Cell ss:StyleID="CurrencyCell"><Data ss:Type="Number">74560</Data></Cell>
+          <Cell ss:StyleID="TextCell"><Data ss:Type="String">Panvel</Data></Cell>
+        </Row>
+      
+
+        <Row ss:Height="19">
+          <Cell ss:StyleID="AltTextCell"><Data ss:Type="String">2026-09-22</Data></Cell>
+          <Cell ss:StyleID="AltNumberCell"><Data ss:Type="Number">2</Data></Cell>
+          <Cell ss:StyleID="AltNumberCell"><Data ss:Type="Number">10</Data></Cell>
+          <Cell ss:StyleID="AltNumberCell"><Data ss:Type="Number">25</Data></Cell>
+          <Cell ss:StyleID="AltNumberCell"><Data ss:Type="Number">42</Data></Cell>
+          <Cell ss:StyleID="AltNumberCell"><Data ss:Type="Number">525</Data></Cell>
+          <Cell ss:StyleID="AltNumberCell"><Data ss:Type="Number">100</Data></Cell>
+          <Cell ss:StyleID="AltNumberCell"><Data ss:Type="Number">200</Data></Cell>
+          <Cell ss:StyleID="AltNumberCell"><Data ss:Type="Number">50</Data></Cell>
+          <Cell ss:StyleID="AltNumberCell"><Data ss:Type="Number">100</Data></Cell>
+          <Cell ss:StyleID="AltCurrencyCell"><Data ss:Type="Number">96067</Data></Cell>
+          <Cell ss:StyleID="AltTextCell"><Data ss:Type="String">Panvel</Data></Cell>
+        </Row>
+      
+
+      <Row ss:Height="22" ss:StyleID="HighlightTotalRow">
+        <Cell><Data ss:Type="String">Total</Data></Cell>
+        <Cell ss:StyleID="HighlightNumber"><Data ss:Type="Number">2</Data></Cell>
+        <Cell ss:StyleID="HighlightNumber"><Data ss:Type="Number">15</Data></Cell>
+        <Cell ss:StyleID="HighlightNumber"><Data ss:Type="Number">35</Data></Cell>
+        <Cell ss:StyleID="HighlightNumber"><Data ss:Type="Number">52</Data></Cell>
+        <Cell ss:StyleID="HighlightNumber"><Data ss:Type="Number">545</Data></Cell>
+        <Cell ss:StyleID="HighlightNumber"><Data ss:Type="Number">140</Data></Cell>
+        <Cell ss:StyleID="HighlightNumber"><Data ss:Type="Number">260</Data></Cell>
+        <Cell ss:StyleID="HighlightNumber"><Data ss:Type="Number">130</Data></Cell>
+        <Cell ss:StyleID="HighlightNumber"><Data ss:Type="Number">200</Data></Cell>
+        <Cell ss:StyleID="HighlightCurrency"><Data ss:Type="Number">170627</Data></Cell>
+        <Cell ss:StyleID="HighlightText"><Data ss:Type="String">All Places</Data></Cell>
+      </Row>
+    
+  </Table>
+ </Worksheet>
+
+ <!-- Worksheet 3: Denominations -->
+ <Worksheet ss:Name="Denominations">
+  <Table ss:DefaultColumnWidth="140">
+   <Column ss:Width="160"/>
+   <Column ss:Width="120"/>
+   <Column ss:Width="140"/>
+   
+      <Row ss:Height="26">
+        <Cell ss:MergeAcross="2" ss:StyleID="HeaderMain"><Data ss:Type="String">Denomination Quantity Breakdown</Data></Cell>
+      </Row>
+      <Row/>
+      <Row ss:StyleID="ColHeaderBlue">
+        <Cell><Data ss:Type="String">Denomination Note/Coin</Data></Cell>
+        <Cell><Data ss:Type="String">Total Quantity</Data></Cell>
+        <Cell><Data ss:Type="String">Total Value (₹)</Data></Cell>
+      </Row>
+      
+
+        <Row ss:Height="19">
+          <Cell ss:StyleID="LabelCell"><Data ss:Type="String">₹1</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">2</Data></Cell>
+          <Cell ss:StyleID="CurrencyCell"><Data ss:Type="Number">2</Data></Cell>
+        </Row>
+      
+
+        <Row ss:Height="19">
+          <Cell ss:StyleID="AltLabelCell"><Data ss:Type="String">₹2</Data></Cell>
+          <Cell ss:StyleID="AltNumberCell"><Data ss:Type="Number">15</Data></Cell>
+          <Cell ss:StyleID="AltCurrencyCell"><Data ss:Type="Number">30</Data></Cell>
+        </Row>
+      
+
+        <Row ss:Height="19">
+          <Cell ss:StyleID="LabelCell"><Data ss:Type="String">₹5</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">35</Data></Cell>
+          <Cell ss:StyleID="CurrencyCell"><Data ss:Type="Number">175</Data></Cell>
+        </Row>
+      
+
+        <Row ss:Height="19">
+          <Cell ss:StyleID="AltLabelCell"><Data ss:Type="String">₹10</Data></Cell>
+          <Cell ss:StyleID="AltNumberCell"><Data ss:Type="Number">52</Data></Cell>
+          <Cell ss:StyleID="AltCurrencyCell"><Data ss:Type="Number">520</Data></Cell>
+        </Row>
+      
+
+        <Row ss:Height="19">
+          <Cell ss:StyleID="LabelCell"><Data ss:Type="String">₹20</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">545</Data></Cell>
+          <Cell ss:StyleID="CurrencyCell"><Data ss:Type="Number">10900</Data></Cell>
+        </Row>
+      
+
+        <Row ss:Height="19">
+          <Cell ss:StyleID="AltLabelCell"><Data ss:Type="String">₹50</Data></Cell>
+          <Cell ss:StyleID="AltNumberCell"><Data ss:Type="Number">140</Data></Cell>
+          <Cell ss:StyleID="AltCurrencyCell"><Data ss:Type="Number">7000</Data></Cell>
+        </Row>
+      
+
+        <Row ss:Height="19">
+          <Cell ss:StyleID="LabelCell"><Data ss:Type="String">₹100</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">260</Data></Cell>
+          <Cell ss:StyleID="CurrencyCell"><Data ss:Type="Number">26000</Data></Cell>
+        </Row>
+      
+
+        <Row ss:Height="19">
+          <Cell ss:StyleID="AltLabelCell"><Data ss:Type="String">₹200</Data></Cell>
+          <Cell ss:StyleID="AltNumberCell"><Data ss:Type="Number">130</Data></Cell>
+          <Cell ss:StyleID="AltCurrencyCell"><Data ss:Type="Number">26000</Data></Cell>
+        </Row>
+      
+
+        <Row ss:Height="19">
+          <Cell ss:StyleID="LabelCell"><Data ss:Type="String">₹500</Data></Cell>
+          <Cell ss:StyleID="NumberCell"><Data ss:Type="Number">200</Data></Cell>
+          <Cell ss:StyleID="CurrencyCell"><Data ss:Type="Number">100000</Data></Cell>
+        </Row>
+      
+
+      <Row ss:Height="22" ss:StyleID="HighlightTotalRow">
+        <Cell><Data ss:Type="String">Total</Data></Cell>
+        <Cell ss:StyleID="HighlightNumber"><Data ss:Type="Number">1379</Data></Cell>
+        <Cell ss:StyleID="HighlightCurrency"><Data ss:Type="Number">170627</Data></Cell>
+      </Row>
+    
+  </Table>
+ </Worksheet>
+</Workbook>
