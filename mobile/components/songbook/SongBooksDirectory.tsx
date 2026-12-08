@@ -6,6 +6,7 @@ import {
   Easing,
   Modal,
   Platform,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as DocumentPicker from 'expo-document-picker';
 import { useOrganization } from '../../hooks/useOrganization';
@@ -45,6 +47,7 @@ export default function SongBooksDirectory({
     startPollingImportJob,
   } = useSongbookStore();
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   // Upload modal state
   const [modalVisible, setModalVisible] = useState(false);
@@ -118,25 +121,33 @@ export default function SongBooksDirectory({
     if (!orgId) return;
     setLoading(true);
     try {
-      const [books, jobs] = await Promise.all([
-        SongbookService.listCustomSongbooks(orgId),
-        SongbookService.listImportJobs(orgId).catch(() => []),
-      ]);
+      const books = await SongbookService.listCustomSongbooks(orgId);
       setCustomBooks(books);
 
-      const runningServerJob = jobs.find((j) => j.status === 'processing');
-      if (runningServerJob && activeJob?.jobId !== runningServerJob.jobId) {
-        startPollingImportJob(orgId, runningServerJob);
+      if (isAdmin) {
+        const jobs = await SongbookService.listImportJobs(orgId).catch(() => []);
+        const runningServerJob = jobs.find((j) => j.status === 'processing');
+        if (runningServerJob && activeJob?.jobId !== runningServerJob.jobId) {
+          startPollingImportJob(orgId, runningServerJob);
+        }
       }
     } catch (err) {
       console.warn('[SongBooksDirectory] Failed to load custom songbooks:', err);
     } finally {
       setLoading(false);
     }
-  }, [orgId, setCustomBooks, activeJob?.jobId, startPollingImportJob]);
+  }, [orgId, isAdmin, setCustomBooks, activeJob?.jobId, startPollingImportJob]);
 
-  useEffect(() => {
-    fetchCustomBooks();
+  useFocusEffect(
+    useCallback(() => {
+      fetchCustomBooks();
+    }, [fetchCustomBooks])
+  );
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await fetchCustomBooks();
+    setRefreshing(false);
   }, [fetchCustomBooks]);
 
   const resetModal = () => {
@@ -369,6 +380,14 @@ export default function SongBooksDirectory({
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor="#a29bfe"
+            colors={['#6c5ce7']}
+          />
+        }
       >
         {renderJobBanner()}
 
