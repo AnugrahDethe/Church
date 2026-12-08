@@ -177,49 +177,46 @@ export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, o
         </View>
 
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          {/* Main Song Header */}
-          <View style={styles.header}>
-            <View style={styles.numberBadge}>
-              <Text style={styles.numberText}>{song.song_number}</Text>
-            </View>
-            <Text style={styles.titleText}>{song.title}</Text>
-            <View style={styles.metaRow}>
-              {Boolean(song.section && song.section.trim()) ? (
-                <View style={styles.sectionBadge}>
-                  <Text style={styles.sectionText}>{song.section}</Text>
-                </View>
-              ) : null}
-              {Boolean(song.printed_page && String(song.printed_page).trim()) ? (
-                <View style={styles.pageBadge}>
-                  <Text style={styles.pageText}>पृष्ठ {song.printed_page}</Text>
-                </View>
-              ) : null}
-            </View>
-          </View>
-
-          {/* Scripture Verse Quote */}
-          {Boolean(song.verse && song.verse.trim()) ? (
-            <View style={styles.verseBox}>
-              <Ionicons name="book-outline" size={18} color={ACCENT} style={styles.verseIcon} />
-              <Text style={styles.verseText}>{song.verse}</Text>
-            </View>
+          {/* Simple Scripture / Psalm Reference */}
+          {song.verse?.trim() ? (
+            <Text style={styles.simpleVerseText}>{song.verse.trim()}</Text>
           ) : null}
 
-          {/* Lyrics card */}
-          <View style={styles.lyricsCard}>
-            {stanzas.map((stanza, idx) => (
-              <View 
-                key={idx} 
-                style={[
-                  stanza.isChorus ? styles.chorusBlock : styles.stanzaBlock,
-                  idx === stanzas.length - 1 ? styles.lastBlock : null
-                ]}
-              >
-                <Text style={stanza.isChorus ? styles.chorusText : styles.stanzaText}>
-                  {stanza.text}
-                </Text>
-              </View>
-            ))}
+          {/* Clean, Simple Lyrics Layout */}
+          <View style={styles.simpleLyricsWrap}>
+            {stanzas.map((stanza, idx) => {
+              const numMatch = stanza.text.match(/^([0-9०-९]{1,2}\s*[.),]+)\s*([\s\S]+)$/);
+              if (stanza.isChorus) {
+                const cleanedChorus = stanza.text.replace(/^(?:॥\s*धृ\s*॥|धृ\.?:?|chorus\s*:?|कोरस\s*:?)\s*/i, '');
+                return (
+                  <View
+                    key={idx}
+                    style={[styles.simpleStanzaBlock, idx === stanzas.length - 1 ? styles.lastBlock : null]}
+                  >
+                    <Text style={styles.simpleChorusText}>
+                      <Text style={styles.simpleChorusLabel}>Chorus: </Text>
+                      {cleanedChorus}
+                    </Text>
+                  </View>
+                );
+              }
+
+              return (
+                <View
+                  key={idx}
+                  style={[styles.simpleStanzaBlock, idx === stanzas.length - 1 ? styles.lastBlock : null]}
+                >
+                  {numMatch ? (
+                    <Text style={styles.simpleStanzaText}>
+                      <Text style={styles.simpleStanzaNumber}>{numMatch[1]} </Text>
+                      {numMatch[2]}
+                    </Text>
+                  ) : (
+                    <Text style={styles.simpleStanzaText}>{stanza.text}</Text>
+                  )}
+                </View>
+              );
+            })}
           </View>
         </ScrollView>
       </View>
@@ -421,6 +418,39 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     lineHeight: 29,
     letterSpacing: 0.2,
+  },
+  simpleVerseText: {
+    color: '#60A5FA',
+    fontSize: 15,
+    fontWeight: '600',
+    marginBottom: 16,
+    lineHeight: 22,
+  },
+  simpleLyricsWrap: {
+    paddingBottom: 24,
+  },
+  simpleStanzaBlock: {
+    marginBottom: 22,
+  },
+  simpleChorusLabel: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+  },
+  simpleChorusText: {
+    color: '#F8FAFC',
+    fontSize: 18,
+    fontWeight: '600',
+    lineHeight: 29,
+  },
+  simpleStanzaNumber: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+  },
+  simpleStanzaText: {
+    color: '#E2E8F0',
+    fontSize: 18,
+    fontWeight: '400',
+    lineHeight: 29,
   },
   lastBlock: {
     marginBottom: 0,
