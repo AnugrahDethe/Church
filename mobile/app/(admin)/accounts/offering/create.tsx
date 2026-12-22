@@ -3,6 +3,7 @@ import {
   View,
   Text,
   StyleSheet,
+  useWindowDimensions,
   TouchableOpacity,
   TextInput,
   ScrollView,
@@ -87,6 +88,8 @@ function decomposeAmountToDenominations(amount: number) {
 }
 
 export default function CreateOfferingScreen() {
+  const { width, fontScale } = useWindowDimensions();
+  const compact = width < 460 || fontScale > 1.2;
   const router = useRouter();
   const { organization, orgId } = useOrganization();
 
@@ -673,7 +676,7 @@ export default function CreateOfferingScreen() {
             </View>
 
             <View style={styles.denomTable}>
-              <View style={styles.tableHeaderRow}>
+              <View style={[styles.tableHeaderRow, compact && { display: 'none' }]}>
                 <Text style={styles.thDenom}>Denomination</Text>
                 <Text style={styles.thQty}>Quantity</Text>
                 <Text style={styles.thSubtotal}>Subtotal</Text>
@@ -686,17 +689,18 @@ export default function CreateOfferingScreen() {
                 return (
                   <View
                     key={item.key}
-                    style={[styles.denomTableRow, idx % 2 === 1 && styles.denomTableRowAlt]}
+                    style={[styles.denomTableRow, compact && styles.compactRow, idx % 2 === 1 && styles.denomTableRowAlt]}
                   >
                     {/* Denomination badge */}
-                    <View style={styles.denomBadge}>
+                    <View style={[styles.denomBadge, compact && { width: 'auto' }]}>
                       <Text style={styles.denomBadgeText}>{item.label}</Text>
                     </View>
 
                     {/* Quantity Input with increment buttons */}
-                    <View style={styles.qtyControlRow}>
+                    <View style={[styles.qtyControlRow, compact && styles.compactControls]}>
                       <TouchableOpacity
                         style={styles.stepBtn}
+                        accessibilityLabel={`Decrease quantity of ${item.label}`}
                         onPress={() => stepQuantity(item.key, -1)}
                         disabled={qtyNum <= 0}
                       >
@@ -704,6 +708,7 @@ export default function CreateOfferingScreen() {
                       </TouchableOpacity>
 
                       <TextInput
+                        accessibilityLabel={`Quantity of ${item.label}`}
                         style={styles.qtyInput}
                         keyboardType="number-pad"
                         keyboardAppearance="dark"
@@ -715,6 +720,7 @@ export default function CreateOfferingScreen() {
 
                       <TouchableOpacity
                         style={styles.stepBtn}
+                        accessibilityLabel={`Increase quantity of ${item.label}`}
                         onPress={() => stepQuantity(item.key, 1)}
                       >
                         <Ionicons name="add" size={16} color={TEXT} />
@@ -722,8 +728,8 @@ export default function CreateOfferingScreen() {
                     </View>
 
                     {/* Subtotal */}
-                    <Text style={[styles.subtotalText, subtotal > 0 && styles.subtotalTextActive]}>
-                      {formatCurrency(subtotal)}
+                    <Text style={[styles.subtotalText, compact && { width: '100%' }, subtotal > 0 && styles.subtotalTextActive]}>
+                      {compact ? 'Subtotal  ' : ''}{formatCurrency(subtotal)}
                     </Text>
                   </View>
                 );
@@ -959,8 +965,9 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 14, fontWeight: 'bold', color: TEXT },
   fieldLabel: { fontSize: 12, color: MUTED, marginTop: 12, marginBottom: 6, fontWeight: '600' },
-  categoryRow: { flexDirection: 'row', gap: 8, width: '100%' },
+  categoryRow: { flexWrap: 'wrap', flexDirection: 'row', gap: 8, width: '100%' },
   categoryBtn: {
+    minWidth: 124,
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -979,7 +986,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#D97706',
     borderColor: '#F59E0B',
   },
-  categoryBtnText: { color: MUTED, fontSize: 13, fontWeight: '600' },
+  categoryBtnText: { flexShrink: 1, textAlign: 'center', color: MUTED, fontSize: 13, fontWeight: '600' },
   categoryBtnTextActive: { color: '#FFF', fontWeight: 'bold' },
   locationInputRow: {
     flexDirection: 'row',
@@ -1144,6 +1151,7 @@ const styles = StyleSheet.create({
 
   // Denominations Table Styles
   denomHeaderRow: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -1175,6 +1183,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
+  compactRow: { flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 6 },
+  compactControls: { flexGrow: 1, flexBasis: 168, marginHorizontal: 0, justifyContent: 'flex-end' },
   denomTableRowAlt: { backgroundColor: '#13162C' },
   denomBadge: {
     width: 65,
@@ -1195,9 +1205,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 8,
   },
   stepBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: '#1C1F3D',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1205,8 +1215,8 @@ const styles = StyleSheet.create({
     borderColor: BORDER,
   },
   qtyInput: {
-    width: 54,
-    height: 34,
+    width: 60,
+    minHeight: 48,
     backgroundColor: '#0D0F1E',
     borderRadius: 8,
     borderWidth: 1,
@@ -1228,6 +1238,7 @@ const styles = StyleSheet.create({
 
   // Live Total Banner
   totalBanner: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',

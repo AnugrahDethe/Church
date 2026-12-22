@@ -92,7 +92,9 @@ export default function RootLayout() {
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.background }}>
       <StatusBar style="light" />
-      <AuthGuard />
+      <View style={{ flex: 1, width: '100%', maxWidth: 960, alignSelf: 'center' }}>
+        <AuthGuard />
+      </View>
     </View>
   );
 }

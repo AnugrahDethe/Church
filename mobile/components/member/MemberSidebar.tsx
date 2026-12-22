@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   Animated,
   Pressable,
-  Dimensions,
+  useWindowDimensions,
   PanResponder,
   ScrollView,
   BackHandler,
@@ -26,8 +26,6 @@ const MEMBER_SIDEBAR_ROUTES: Record<string, string> = {
   announcements: '/(member)/announcements',
 };
 
-const { width } = Dimensions.get('window');
-const DRAWER_WIDTH = Math.min(width * 0.82, 320);
 
 const BG = '#0B111E';
 const CARD = '#121B2F';
@@ -64,8 +62,10 @@ export default function MemberSidebar({
   onNavigate,
 }: MemberSidebarProps) {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const drawerWidth = Math.min(width * 0.88, 360);
   const { t } = useLanguageStore();
-  const slideAnim = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
+  const slideAnim = useRef(new Animated.Value(-drawerWidth)).current;
   const overlayAnim = useRef(new Animated.Value(0)).current;
   const isVisibleRef = useRef(visible);
   const [rendered, setRendered] = useState(visible);
@@ -100,14 +100,14 @@ export default function MemberSidebar({
     if (visible) {
       setConfirmingLogout(false);
       if (!rendered) {
-        slideAnim.setValue(-DRAWER_WIDTH);
+        slideAnim.setValue(-drawerWidth);
         overlayAnim.setValue(0);
         setRendered(true);
       }
     } else if (rendered) {
       Animated.parallel([
         Animated.timing(slideAnim, {
-          toValue: -DRAWER_WIDTH,
+          toValue: -drawerWidth,
           duration: 180,
           useNativeDriver: true,
         }),
@@ -122,7 +122,7 @@ export default function MemberSidebar({
         }
       });
     }
-  }, [visible, rendered]);
+  }, [visible, rendered, drawerWidth]);
 
   useEffect(() => {
     if (visible && rendered) {
@@ -165,7 +165,7 @@ export default function MemberSidebar({
       <Animated.View
         style={[
           styles.panel,
-          { paddingTop: topPadding, transform: [{ translateX: slideAnim }] }
+          { width: drawerWidth, paddingTop: topPadding, transform: [{ translateX: slideAnim }] }
         ]}
         {...panResponder.panHandlers}
       >
@@ -262,7 +262,6 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     bottom: 0,
-    width: DRAWER_WIDTH,
     backgroundColor: BG,
     borderRightWidth: 1,
     borderRightColor: BORDER,

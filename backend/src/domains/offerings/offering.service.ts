@@ -372,38 +372,6 @@ export class OfferingService {
   }
 
   /**
-   * Delete / Soft remove an offering collection
-   */
-  async deleteOffering(orgId: string, userId: string, offeringId: string) {
-    const existing = await this.getOfferingById(orgId, offeringId);
-
-    const { error } = await supabaseAdmin
-      .from('offering_collections')
-      .delete()
-      .eq('organization_id', orgId)
-      .eq('id', offeringId);
-
-    if (error) {
-      throw internal('Failed to delete offering record');
-    }
-
-    // Log audit event
-    try {
-      await supabaseAdmin.from('audit_logs').insert({
-        organization_id: orgId,
-        user_id: userId,
-        action: 'offering.deleted',
-        entity_type: 'offering_collection',
-        entity_id: offeringId,
-      });
-    } catch (auditErr) {
-      logger.warn('Failed to write audit log for offering deletion:', auditErr);
-    }
-
-    return { success: true, id: offeringId, reference: existing.collection_reference };
-  }
-
-  /**
    * Generate Genuine Microsoft Excel (.xlsx) OpenXML Workbook matching the exact template layout
    */
   async exportOfferingsToSpreadsheet(orgId: string): Promise<{ buffer: Buffer; filename: string; contentType: string }> {

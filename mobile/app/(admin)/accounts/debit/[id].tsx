@@ -139,7 +139,7 @@ export default function DebitDetailsScreen() {
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Receipt Image</Text>
               <Text style={[styles.detailValue, { color: debit.has_receipt ? GREEN : MUTED }]}>
-                {debit.has_receipt ? 'Embedded in Excel Export' : 'None Attached'}
+                {debit.has_receipt ? 'Download link in Excel' : 'None Attached'}
               </Text>
             </View>
 

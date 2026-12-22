@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, PanResponder, Platform } from 'react-native';
+import { Image, View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, PanResponder, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { BUILTIN_SONGBOOK_ID, SongbookService, Song } from '../../services/songbook.service';
+import { HINDI_SONGBOOK_ID, BUILTIN_SONGBOOK_ID, SongbookService, Song } from '../../services/songbook.service';
 import { useOrganization } from '../../hooks/useOrganization';
 
 const BG = '#0D1521';
@@ -45,6 +45,7 @@ function parseLyrics(lyrics: string): StanzaItem[] {
 export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, onGoBack, onSelectSong }: SongDetailProps) {
   const insets = useSafeAreaInsets();
   const { orgId } = useOrganization();
+  const [showPrint, setShowPrint] = useState(false);
   const [song, setSong] = useState<Song | null>(null);
   const [songNumbers, setSongNumbers] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
@@ -99,6 +100,9 @@ export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, o
     }
   };
 
+  const navigation = useRef({ handleBack, handleNext });
+  navigation.current = { handleBack, handleNext };
+
   // PanResponder to handle horizontal swipe gestures (Swipe Right -> Back to list, Swipe Left -> Next song)
   const panResponder = useRef(
     PanResponder.create({
@@ -109,10 +113,10 @@ export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, o
       onPanResponderRelease: (_, gestureState) => {
         if (gestureState.dx > 60) {
           // Swipe Right -> Back to Song List
-          handleBack();
+          navigation.current.handleBack();
         } else if (gestureState.dx < -60) {
           // Swipe Left -> Next Song
-          handleNext();
+          navigation.current.handleNext();
         }
       },
     })
@@ -141,6 +145,10 @@ export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, o
     );
   }
 
+  const hindi = bookId === HINDI_SONGBOOK_ID;
+  const print = hindi && showPrint
+    ? (require('../../assets/data/hindi-print') as typeof import('../../assets/data/hindi-print')).hindiPrint[song.song_number]
+    : undefined;
   const stanzas = parseLyrics(song.lyrics);
 
   return (
@@ -150,7 +158,7 @@ export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, o
         <View style={styles.topNavHeader}>
           <TouchableOpacity style={styles.backHeaderBtn} onPress={handleBack} activeOpacity={0.7}>
             <Ionicons name="arrow-back" size={20} color={TEXT} />
-            <Text style={styles.backBtnText}>गीते (Songs)</Text>
+            <Text style={styles.backBtnText}>{hindi ? 'गीत सूची' : 'गीते (Songs)'}</Text>
           </TouchableOpacity>
 
           <View style={styles.songNavGroup}>
@@ -176,48 +184,72 @@ export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, o
           </View>
         </View>
 
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          {/* Simple Scripture / Psalm Reference */}
-          {song.verse?.trim() ? (
-            <Text style={styles.simpleVerseText}>{song.verse.trim()}</Text>
-          ) : null}
+        <ScrollView key={songNumber} style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          {hindi && (
+            <View style={styles.editionRow}>
+              <Text style={styles.pageNumber}>पृष्ठ {song.printed_page}</Text>
+              <TouchableOpacity
+                style={styles.printToggle}
+                accessibilityRole="button"
+                onPress={() => setShowPrint(value => !value)}
+              >
+                <Ionicons name={print ? 'text' : 'book-outline'} size={18} color={ACCENT} />
+                <Text style={styles.printLabel}>{print ? 'गीत का टेक्स्ट देखें' : 'मुद्रित गीत देखें'}</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          {print ? (
+            <Image
+              source={print.source}
+              accessibilityLabel={song.title}
+              resizeMode="contain"
+              style={{ width: '100%', aspectRatio: print.ratio, backgroundColor: '#fff' }}
+            />
+          ) : (
+            <>
+              {/* Simple Scripture / Psalm Reference */}
+              {song.verse?.trim() ? (
+                <Text style={styles.simpleVerseText}>{song.verse.trim()}</Text>
+              ) : null}
 
-          {/* Clean, Simple Lyrics Layout */}
-          <View style={styles.simpleLyricsWrap}>
-            {stanzas.map((stanza, idx) => {
-              const numMatch = stanza.text.match(/^([0-9०-९]{1,2}\s*[.),]+)\s*([\s\S]+)$/);
-              if (stanza.isChorus) {
-                const cleanedChorus = stanza.text.replace(/^(?:॥\s*धृ\s*॥|धृ\.?:?|chorus\s*:?|कोरस\s*:?)\s*/i, '');
-                return (
-                  <View
-                    key={idx}
-                    style={[styles.simpleStanzaBlock, idx === stanzas.length - 1 ? styles.lastBlock : null]}
-                  >
-                    <Text style={styles.simpleChorusText}>
-                      <Text style={styles.simpleChorusLabel}>Chorus: </Text>
-                      {cleanedChorus}
-                    </Text>
-                  </View>
-                );
-              }
+              {/* Clean, Simple Lyrics Layout */}
+              <View style={styles.simpleLyricsWrap}>
+                {stanzas.map((stanza, idx) => {
+                  const numMatch = stanza.text.match(/^([0-9०-९]{1,2}\s*[.),]+)\s*([\s\S]+)$/);
+                  if (stanza.isChorus) {
+                    const cleanedChorus = stanza.text.replace(/^(?:॥\s*धृ\s*॥|धृ\.?:?|chorus\s*:?|कोरस\s*:?)\s*/i, '');
+                    return (
+                      <View
+                        key={idx}
+                        style={[styles.simpleStanzaBlock, idx === stanzas.length - 1 ? styles.lastBlock : null]}
+                      >
+                        <Text style={styles.simpleChorusText}>
+                          <Text style={styles.simpleChorusLabel}>{hindi ? 'कोरस: ' : 'Chorus: '}</Text>
+                          {cleanedChorus}
+                        </Text>
+                      </View>
+                    );
+                  }
 
-              return (
-                <View
-                  key={idx}
-                  style={[styles.simpleStanzaBlock, idx === stanzas.length - 1 ? styles.lastBlock : null]}
-                >
-                  {numMatch ? (
-                    <Text style={styles.simpleStanzaText}>
-                      <Text style={styles.simpleStanzaNumber}>{numMatch[1]} </Text>
-                      {numMatch[2]}
-                    </Text>
-                  ) : (
-                    <Text style={styles.simpleStanzaText}>{stanza.text}</Text>
-                  )}
-                </View>
-              );
-            })}
-          </View>
+                  return (
+                    <View
+                      key={idx}
+                      style={[styles.simpleStanzaBlock, idx === stanzas.length - 1 ? styles.lastBlock : null]}
+                    >
+                      {numMatch ? (
+                        <Text style={styles.simpleStanzaText}>
+                          <Text style={styles.simpleStanzaNumber}>{numMatch[1]} </Text>
+                          {numMatch[2]}
+                        </Text>
+                      ) : (
+                        <Text style={styles.simpleStanzaText}>{stanza.text}</Text>
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
+            </>
+          )}
         </ScrollView>
       </View>
     </View>
@@ -419,6 +451,16 @@ const styles = StyleSheet.create({
     lineHeight: 29,
     letterSpacing: 0.2,
   },
+  editionRow: {
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center',
+    justifyContent: 'space-between', gap: 8, marginBottom: 12,
+  },
+  pageNumber: { fontSize: 14, color: MUTED },
+  printToggle: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    minHeight: 44, paddingHorizontal: 12, borderRadius: 12, backgroundColor: CARD,
+  },
+  printLabel: { color: TEXT, fontWeight: '600', flexShrink: 1 },
   simpleVerseText: {
     color: '#60A5FA',
     fontSize: 15,

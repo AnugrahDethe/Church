@@ -1,3 +1,4 @@
+import { receiptUrl } from '../debits/receipt-download';
 import { supabaseAdmin } from '../../config/supabase';
 import { logger } from '../../utils/logger';
 import { buildCombinedAccountsXlsx, buildCombinedAccountsCsv, CombinedOfferingItem, CombinedDebitItem } from './account.xlsx.generator';
@@ -51,36 +52,9 @@ export class AccountService {
   }
 
   /**
-   * Delete / Reset all offering collections and debit expense records for this organization
-   */
-  async clearAllRecords(orgId: string) {
-    const { error: offError } = await supabaseAdmin
-      .from('offering_collections')
-      .delete()
-      .or(`organization_id.eq.${orgId},organization_id.is.null`);
-
-    if (offError) {
-      logger.error('Failed to clear offerings:', offError);
-      throw new Error(offError.message || 'Failed to clear offering collections');
-    }
-
-    const { error: debError } = await supabaseAdmin
-      .from('debit_expenses')
-      .delete()
-      .or(`organization_id.eq.${orgId},organization_id.is.null`);
-
-    if (debError) {
-      logger.error('Failed to clear debits:', debError);
-      throw new Error(debError.message || 'Failed to clear debit expenses');
-    }
-
-    return { success: true, message: 'All cash offering and debit expense records cleared successfully.' };
-  }
-
-  /**
    * Export Combined Cash Statement (Credit vs Debit in one Excel workbook)
    */
-  async exportCombinedStatementToSpreadsheet(orgId: string): Promise<{
+  async exportCombinedStatementToSpreadsheet(orgId: string, origin?: string): Promise<{
     buffer: Buffer;
     filename: string;
     contentType: string;
@@ -97,27 +71,17 @@ export class AccountService {
     const churchName = org?.name || 'Local Church Accounts';
     logger.info(`[EXPORT] Church name resolved: "${churchName}"`);
 
-    // 2. Fetch ALL offerings (no org filter — filter in memory to avoid RLS issues)
     const { data: allRawOfferings, error: offError } = await supabaseAdmin
       .from('offering_collections')
       .select('*')
+      .eq('organization_id', orgId)
       .order('collection_date', { ascending: false });
 
     if (offError) {
       logger.error('[EXPORT] Failed to fetch offerings:', offError);
     }
 
-    logger.info(`[EXPORT] Total offerings fetched (all orgs): ${allRawOfferings?.length || 0}`);
-
-    // Filter by orgId in memory
-    const filteredOfferings = orgId
-      ? (allRawOfferings || []).filter((o: any) => o.organization_id === orgId)
-      : (allRawOfferings || []);
-
-    logger.info(`[EXPORT] Offerings for orgId "${orgId}": ${filteredOfferings.length}`);
-
-    // If no org-specific data, show all (for single-org setups)
-    const rawOfferings = filteredOfferings.length > 0 ? filteredOfferings : (allRawOfferings || []);
+    const rawOfferings = allRawOfferings || [];
     logger.info(`[EXPORT] Final offerings count: ${rawOfferings.length}`);
 
     const offerings: CombinedOfferingItem[] = rawOfferings.map((o: any) => ({
@@ -138,26 +102,17 @@ export class AccountService {
       created_at: o.created_at,
     }));
 
-    // 3. Fetch ALL debits (no org filter — filter in memory to avoid RLS issues)
     const { data: allRawDebits, error: debError } = await supabaseAdmin
       .from('debit_expenses')
       .select('*')
+      .eq('organization_id', orgId)
       .order('debit_date', { ascending: false });
 
     if (debError) {
       logger.error('[EXPORT] Failed to fetch debits:', debError);
     }
 
-    logger.info(`[EXPORT] Total debits fetched (all orgs): ${allRawDebits?.length || 0}`);
-
-    // Filter by orgId in memory
-    const filteredDebits = orgId
-      ? (allRawDebits || []).filter((d: any) => d.organization_id === orgId)
-      : (allRawDebits || []);
-
-    logger.info(`[EXPORT] Debits for orgId "${orgId}": ${filteredDebits.length}`);
-
-    const rawDebits = filteredDebits.length > 0 ? filteredDebits : (allRawDebits || []);
+    const rawDebits = allRawDebits || [];
     logger.info(`[EXPORT] Final debits count: ${rawDebits.length}`);
 
     const debits: CombinedDebitItem[] = rawDebits.map((d: any) => {
@@ -172,13 +127,12 @@ export class AccountService {
         payment_method: d.payment_method,
         amount: Number(d.amount || 0),
         has_receipt: Boolean(storedImage),
-        receipt_buffer: storedImage?.buffer || null,
-        receipt_extension: storedImage?.extension || null,
+        receipt_url: storedImage ? receiptUrl(origin, d.debit_reference, storedImage.buffer) : null,
         created_at: d.created_at,
       };
     });
 
-    // 4. Generate OpenXML XLSX Buffer with Embedded Receipt Images
+    // 4. Generate OpenXML XLSX Buffer with receipt download links
     logger.info(`[EXPORT] Building XLSX with ${offerings.length} offerings and ${debits.length} debits`);
     const buffer = buildCombinedAccountsXlsx(churchName, offerings, debits);
     const dateStr = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
@@ -205,6 +159,7 @@ export class AccountService {
     const { data: allRawOfferings } = await supabaseAdmin
       .from('offering_collections')
       .select('*')
+      .eq('organization_id', orgId)
       .order('collection_date', { ascending: false });
 
     const filteredOff = orgId
@@ -233,6 +188,7 @@ export class AccountService {
     const { data: allRawDebits } = await supabaseAdmin
       .from('debit_expenses')
       .select('*')
+      .eq('organization_id', orgId)
       .order('debit_date', { ascending: false });
 
     const filteredDeb = orgId
@@ -252,8 +208,6 @@ export class AccountService {
         payment_method: d.payment_method,
         amount: Number(d.amount || 0),
         has_receipt: Boolean(storedImage),
-        receipt_buffer: storedImage?.buffer || null,
-        receipt_extension: storedImage?.extension || null,
         created_at: d.created_at,
       };
     });

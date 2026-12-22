@@ -1,5 +1,6 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 // Bible search with 400ms debounce — shared between admin & member portals
-import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity, TextInput, FlatList, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, ActivityIndicator } from 'react-native';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -54,7 +55,7 @@ export default function BibleSearchView({ portal }: { portal: 'admin' | 'member'
   }, [query, doSearch]);
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.replace(bibleBase as any)} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={24} color={TEXT} />

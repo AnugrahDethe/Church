@@ -8,11 +8,10 @@ export default function AdminSongDetailScreen() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const songNumber = parseInt(id as string, 10);
-  const { selectedBookId, setSelectedSongNumber, setSelectedBookId } = useSongbookStore();
+  const { selectedBookId, setSelectedSongNumber } = useSongbookStore();
   
   const handleGoBack = () => {
     setSelectedSongNumber(null);
-    setSelectedBookId('sionachi-gite');
     router.replace('/(admin)/songs');
   };
 

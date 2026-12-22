@@ -54,7 +54,7 @@ export default function SettingsView({ portal }: { portal: 'admin' | 'member' })
     }
     try {
       await Share.share({
-        message: `Join ${organization.name} on GraceConnect with Invite Code: ${code}`,
+        message: `Join ${organization.name} with invite code: ${code}`,
       });
     } catch {
       Alert.alert(t('invite_code'), code);
@@ -123,7 +123,7 @@ export default function SettingsView({ portal }: { portal: 'admin' | 'member' })
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>GraceConnect</Text>
+          <Text style={styles.sectionTitle}>About</Text>
           <View style={[styles.row, { borderBottomWidth: 0 }]}>
             <Text style={styles.rowLabel}>{t('app_version')}</Text>
             <Text style={styles.rowValue}>1.0.0</Text>

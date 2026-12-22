@@ -247,7 +247,7 @@ export default function DebitHistoryScreen() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.excelBannerTitle}>Download & Share Excel Backup</Text>
-            <Text style={styles.excelBannerSub}>Includes embedded receipt images & payment breakdown</Text>
+            <Text style={styles.excelBannerSub}>Includes receipt download links & payment breakdown</Text>
           </View>
           <View style={styles.excelActionPill}>
             {exporting ? (
@@ -440,7 +440,7 @@ export default function DebitHistoryScreen() {
                       ]}
                     >
                       {selectedDebit.has_receipt
-                        ? 'Embedded in Excel Export'
+                        ? 'Download link in Excel'
                         : 'No Receipt Image'}
                     </Text>
                   </View>
@@ -483,7 +483,7 @@ export default function DebitHistoryScreen() {
               </View>
               <Text style={styles.exportModalTitle}>Download Debit Expenses Backup</Text>
               <Text style={styles.exportModalSubtitle}>
-                Export all debit records with embedded bill/receipt photos directly to your device
+                Export all debit records with receipt download links directly to your device
               </Text>
             </View>
 
@@ -504,7 +504,7 @@ export default function DebitHistoryScreen() {
                   </View>
                 </View>
                 <Text style={styles.exportOptionDesc}>
-                  Formatted .xlsx with Summary, records & embedded receipts
+                  Formatted .xlsx with Summary, records & receipt links
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={MUTED} />

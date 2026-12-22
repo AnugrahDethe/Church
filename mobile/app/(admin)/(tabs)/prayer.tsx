@@ -1,3 +1,4 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -5,7 +6,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   TextInput,
   ActivityIndicator,
   RefreshControl,
@@ -215,16 +215,16 @@ export default function AdminPrayerScreen() {
   const initial = (profile?.full_name?.charAt(0) ?? 'A').toUpperCase();
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       {/* Top Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <View style={styles.churchIcon}>
             <MaterialCommunityIcons name="hands-pray" size={20} color={ACCENT} />
           </View>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.headerTitle}>{t('prayer_title')}</Text>
-            <Text style={styles.headerSub}>{organization?.name ?? 'Admin Portal'}</Text>
+            <Text style={styles.headerSub} numberOfLines={2}>{organization?.name ?? 'Admin Portal'}</Text>
           </View>
         </View>
 
@@ -407,11 +407,11 @@ export default function AdminPrayerScreen() {
       </View>
 
       {/* Create Prayer Request Modal for Admin */}
-      <Modal visible={showCreateModal} transparent animationType="slide">
+      <Modal visible={showCreateModal} onRequestClose={() => setShowCreateModal(false)} transparent animationType="slide">
         <View style={styles.modalOverlay}>
           <View style={styles.createModalContent}>
             <View style={styles.modalHeader}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
                 <MaterialCommunityIcons name="hands-pray" size={22} color={ACCENT} style={{ marginRight: 8 }} />
                 <Text style={styles.modalTitle}>{t('add_prayer_request')}</Text>
               </View>
@@ -420,7 +420,7 @@ export default function AdminPrayerScreen() {
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+            <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
               <Text style={styles.label}>{t('name_label')}</Text>
               <TextInput
                 style={styles.input}
@@ -485,7 +485,7 @@ export default function AdminPrayerScreen() {
             </View>
 
             {selectedRequest && (
-              <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+              <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
                 {/* Meta info badges */}
                 <View style={styles.detailMetaRow}>
                   <View
@@ -631,6 +631,8 @@ const styles = StyleSheet.create({
     borderBottomColor: BORDER,
   },
   headerLeft: {
+    flex: 1,
+    marginRight: 8,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -836,11 +838,15 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   createModalContent: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
     backgroundColor: BG,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
-    height: '75%',
+    height: '90%',
+    maxHeight: 720,
     borderTopWidth: 1,
     borderColor: BORDER,
   },
@@ -854,6 +860,7 @@ const styles = StyleSheet.create({
     borderBottomColor: BORDER,
   },
   modalTitle: {
+    flexShrink: 1,
     color: TEXT,
     fontSize: 18,
     fontWeight: '700',
@@ -886,18 +893,24 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     backgroundColor: ACCENT,
-    height: 48,
+    minHeight: 48,
+    paddingVertical: 10,
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
   },
   submitBtnText: {
+    flexShrink: 1,
+    textAlign: 'center',
     color: '#FFF',
     fontSize: 15,
     fontWeight: '600',
   },
   detailContainer: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
     backgroundColor: BG,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,

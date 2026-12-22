@@ -71,7 +71,7 @@ export default function MemberAnnouncementsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       {/* Top Header */}
       <View style={styles.header}>
         <View style={{ flex: 1 }}>

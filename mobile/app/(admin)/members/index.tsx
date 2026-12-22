@@ -176,7 +176,7 @@ export default function AdminMembersScreen() {
     if (!organization?.church_code) return;
     try {
       await Share.share({
-        message: `Join our church "${organization.name}" on the GraceConnect app using Invite Code: ${organization.church_code}`,
+        message: `Join our church "${organization.name}" with invite code: ${organization.church_code}`,
       });
     } catch (e) {
       console.error(e);

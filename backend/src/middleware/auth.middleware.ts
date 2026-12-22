@@ -77,7 +77,7 @@ export const requireAuth = async (req: Request, res: Response, next: NextFunctio
   } else if (typeof req.query.token === 'string' && req.query.token.trim()) {
     token = req.query.token.trim();
   }
-  
+
   if (!token) {
     return next(unauthorized('Missing or invalid authorization token'));
   }

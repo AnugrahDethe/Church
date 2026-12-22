@@ -1,5 +1,6 @@
-﻿// Bible versions for a selected language — dynamically from API.Bible
-import { View, Text, StyleSheet, SafeAreaView, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
+﻿import { SafeAreaView } from 'react-native-safe-area-context';
+// Bible versions for a selected language — dynamically from API.Bible
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useEffect } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,7 +29,7 @@ export default function VersionsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.replace('/(member)/bible/languages')} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={24} color={TEXT} />

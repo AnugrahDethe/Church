@@ -1,5 +1,6 @@
-﻿// Admin — Chapters grid screen
-import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+﻿import { SafeAreaView } from 'react-native-safe-area-context';
+// Admin — Chapters grid screen
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useEffect } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,7 +24,7 @@ export default function AdminChaptersScreen() {
   }, [bibleId, bookId]);
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.replace('/(admin)/bible')} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={24} color={TEXT} />

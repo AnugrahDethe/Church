@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState, useRef } from 'react';
 import {
   View,
@@ -7,14 +8,14 @@ import {
   Modal,
   ScrollView,
   Animated,
-  Dimensions,
+  useWindowDimensions,
   Pressable,
   Platform,
 } from 'react-native';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNotificationStore, AppNotification, NotificationType } from '../../store/notification.store';
 
-const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
+
 
 const BG_MODAL = '#101726';
 const CARD_BG = '#162032';
@@ -118,7 +119,9 @@ export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props
 
   const [visible, setVisible] = useState(false);
   const [filter, setFilter] = useState<'ALL' | NotificationType>('ALL');
-  const slideAnim = useRef(new Animated.Value(SCREEN_H)).current;
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const slideAnim = useRef(new Animated.Value(height)).current;
   const backdropAnim = useRef(new Animated.Value(0)).current;
 
   const openPanel = () => {
@@ -146,7 +149,7 @@ export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props
         useNativeDriver: true,
       }),
       Animated.timing(slideAnim, {
-        toValue: SCREEN_H,
+        toValue: height,
         duration: 220,
         useNativeDriver: true,
       }),
@@ -208,6 +211,7 @@ export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props
           <Animated.View
             style={[
               styles.sheet,
+              { height: (height - insets.top) * (height < 640 ? 0.96 : 0.8), paddingBottom: insets.bottom },
               { transform: [{ translateY: slideAnim }] },
             ]}
           >
@@ -239,86 +243,84 @@ export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props
               </TouchableOpacity>
             </View>
 
-            {/* Filter Tabs */}
-            <View style={styles.tabRow}>
-              <TouchableOpacity
-                style={[styles.tabBtn, filter === 'ALL' && styles.tabBtnActive]}
-                onPress={() => setFilter('ALL')}
-              >
-                <Text style={[styles.tabText, filter === 'ALL' && styles.tabTextActive]}>
-                  All ({notifications.length})
-                </Text>
-              </TouchableOpacity>
+            <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+              {/* Filter Tabs */}
+              <View style={styles.tabRow}>
+                <TouchableOpacity
+                  style={[styles.tabBtn, filter === 'ALL' && styles.tabBtnActive]}
+                  onPress={() => setFilter('ALL')}
+                >
+                  <Text style={[styles.tabText, filter === 'ALL' && styles.tabTextActive]}>
+                    All ({notifications.length})
+                  </Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                style={[styles.tabBtn, filter === 'announcement' && styles.tabBtnActive]}
-                onPress={() => setFilter('announcement')}
-              >
-                <Text style={[styles.tabText, filter === 'announcement' && styles.tabTextActive]}>
-                  Announcements
-                </Text>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.tabBtn, filter === 'announcement' && styles.tabBtnActive]}
+                  onPress={() => setFilter('announcement')}
+                >
+                  <Text style={[styles.tabText, filter === 'announcement' && styles.tabTextActive]}>
+                    Announcements
+                  </Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                style={[styles.tabBtn, filter === 'prayer' && styles.tabBtnActive]}
-                onPress={() => setFilter('prayer')}
-              >
-                <Text style={[styles.tabText, filter === 'prayer' && styles.tabTextActive]}>
-                  Prayers
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* Quick Actions Bar */}
-            {notifications.length > 0 && (
-              <View style={styles.actionsBar}>
-                {unreadCount > 0 ? (
-                  <TouchableOpacity onPress={markAllRead} style={styles.actionBtn}>
-                    <Ionicons name="checkmark-done-outline" size={15} color={ACCENT} />
-                    <Text style={styles.actionBtnText}>Mark all as read</Text>
-                  </TouchableOpacity>
-                ) : (
-                  <View />
-                )}
-
-                <TouchableOpacity onPress={clearAll} style={styles.actionBtn}>
-                  <Ionicons name="trash-outline" size={14} color={MUTED} />
-                  <Text style={[styles.actionBtnText, { color: MUTED }]}>Clear all</Text>
+                <TouchableOpacity
+                  style={[styles.tabBtn, filter === 'prayer' && styles.tabBtnActive]}
+                  onPress={() => setFilter('prayer')}
+                >
+                  <Text style={[styles.tabText, filter === 'prayer' && styles.tabTextActive]}>
+                    Prayers
+                  </Text>
                 </TouchableOpacity>
               </View>
-            )}
 
-            {/* Content List */}
-            <View style={styles.contentBox}>
-              {filteredNotifications.length === 0 ? (
-                <View style={styles.emptyWrap}>
-                  <View style={styles.emptyIconCircle}>
-                    <Feather name="bell-off" size={32} color={MUTED} />
-                  </View>
-                  <Text style={styles.emptyTitle}>No notifications</Text>
-                  <Text style={styles.emptySub}>
-                    {filter === 'ALL'
-                      ? "You're all caught up! Announcements and prayer requests will appear here."
-                      : `No ${filter === 'announcement' ? 'announcements' : 'prayer requests'} found.`}
-                  </Text>
+              {/* Quick Actions Bar */}
+              {notifications.length > 0 && (
+                <View style={styles.actionsBar}>
+                  {unreadCount > 0 ? (
+                    <TouchableOpacity onPress={markAllRead} style={styles.actionBtn}>
+                      <Ionicons name="checkmark-done-outline" size={15} color={ACCENT} />
+                      <Text style={styles.actionBtnText}>Mark all as read</Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <View />
+                  )}
+
+                  <TouchableOpacity onPress={clearAll} style={styles.actionBtn}>
+                    <Ionicons name="trash-outline" size={14} color={MUTED} />
+                    <Text style={[styles.actionBtnText, { color: MUTED }]}>Clear all</Text>
+                  </TouchableOpacity>
                 </View>
-              ) : (
-                <ScrollView
-                  style={styles.listScroll}
-                  contentContainerStyle={styles.listContent}
-                  showsVerticalScrollIndicator={false}
-                >
-                  {filteredNotifications.map(item => (
-                    <NotificationItem
-                      key={item.id}
-                      item={item}
-                      onRead={handleRead}
-                      onDelete={handleDelete}
-                    />
-                  ))}
-                </ScrollView>
               )}
-            </View>
+
+              {/* Content List */}
+              <View style={styles.listContent}>
+                {filteredNotifications.length === 0 ? (
+                  <View style={styles.emptyWrap}>
+                    <View style={styles.emptyIconCircle}>
+                      <Feather name="bell-off" size={32} color={MUTED} />
+                    </View>
+                    <Text style={styles.emptyTitle}>No notifications</Text>
+                    <Text style={styles.emptySub}>
+                      {filter === 'ALL'
+                        ? "You're all caught up! Announcements and prayer requests will appear here."
+                        : `No ${filter === 'announcement' ? 'announcements' : 'prayer requests'} found.`}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={{ gap: 10 }}>
+                    {filteredNotifications.map(item => (
+                      <NotificationItem
+                        key={item.id}
+                        item={item}
+                        onRead={handleRead}
+                        onDelete={handleDelete}
+                      />
+                    ))}
+                  </View>
+                )}
+              </View>
+            </ScrollView>
           </Animated.View>
         </View>
       </Modal>
@@ -364,7 +366,8 @@ const styles = StyleSheet.create({
   },
   sheet: {
     width: '100%',
-    height: SCREEN_H * 0.76,
+    maxWidth: 640,
+    alignSelf: 'center',
     backgroundColor: BG_MODAL,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
@@ -397,6 +400,8 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   headerLeft: {
+    flex: 1,
+    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -410,6 +415,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sheetTitle: {
+    flexShrink: 1,
     fontSize: 18,
     fontWeight: '700',
     color: TEXT,
@@ -437,6 +443,7 @@ const styles = StyleSheet.create({
   },
 
   tabRow: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     paddingHorizontal: 16,
     gap: 8,
@@ -465,6 +472,7 @@ const styles = StyleSheet.create({
   },
 
   actionsBar: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -485,17 +493,11 @@ const styles = StyleSheet.create({
     color: ACCENT,
   },
 
-  contentBox: {
-    flex: 1,
-  },
-  listScroll: {
-    flex: 1,
-  },
   listContent: {
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 10,
-    paddingBottom: Platform.OS === 'ios' ? 44 : 24,
+    paddingBottom: 20,
   },
 
   notifItem: {

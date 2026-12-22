@@ -1,3 +1,4 @@
+import { receiptOrigin } from '../debits/receipt-download';
 import { Request, Response, NextFunction } from 'express';
 import { supabaseAdmin } from '../../config/supabase';
 import { accountService } from './account.service';
@@ -17,25 +18,11 @@ export class AccountController {
     }
   }
 
-  async clearAllRecords(req: Request, res: Response, next: NextFunction) {
-    try {
-      const orgId = req.organizationId!;
-      const result = await accountService.clearAllRecords(orgId);
-
-      res.status(200).json({
-        status: 'success',
-        data: result,
-      });
-    } catch (error) {
-      next(error);
-    }
-  }
-
   async exportCombinedExcel(req: Request, res: Response, next: NextFunction) {
     try {
       const orgId = req.organizationId!;
       const { buffer, filename, contentType } =
-        await accountService.exportCombinedStatementToSpreadsheet(orgId);
+        await accountService.exportCombinedStatementToSpreadsheet(orgId, receiptOrigin(req));
 
       res.setHeader('Content-Type', contentType);
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);

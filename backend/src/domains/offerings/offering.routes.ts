@@ -50,11 +50,4 @@ router.patch(
   offeringController.update
 );
 
-// Delete Offering Collection
-router.delete(
-  '/:id',
-  requirePermission('finance.offering_collection.delete'),
-  offeringController.delete
-);
-
 export default router;

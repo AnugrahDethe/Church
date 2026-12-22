@@ -1,3 +1,4 @@
+import { receiptUrl } from '../debits/receipt-download';
 import fs from 'fs';
 import path from 'path';
 import { supabaseAdmin } from '../../config/supabase';
@@ -36,7 +37,7 @@ if (!fs.existsSync(RECEIPT_STORAGE_DIR)) {
   fs.mkdirSync(RECEIPT_STORAGE_DIR, { recursive: true });
 }
 
-// In-memory volatile receipt store for Excel embedding (cache layer)
+// In-memory volatile receipt store for receipt downloads (cache layer)
 export const receiptImageStore = new Map<string, { buffer: Buffer; extension: string; timestamp: number }>();
 
 /**
@@ -78,7 +79,7 @@ setInterval(() => {
 
 export class DebitService {
   /**
-   * Store ephemeral receipt image for Excel embedding
+   * Store ephemeral receipt image for receipt downloads
    */
   storeReceiptImage(reference: string, base64Data: string) {
     try {
@@ -190,23 +191,11 @@ export class DebitService {
       qb = qb.range(query.offset, query.offset + (query.limit || 50) - 1);
     }
 
-    let { data: debits, error } = await qb;
+    const { data: debits, error } = await qb;
 
     if (error) {
       logger.error('Error fetching debit expenses:', error);
       throw internal('Failed to fetch debit records');
-    }
-
-    if ((!debits || debits.length === 0) && !query.payment_method && !query.date && !query.from_date && !query.to_date && !query.search) {
-      const { data: allDebs } = await supabaseAdmin
-        .from('debit_expenses')
-        .select('*')
-        .order('debit_date', { ascending: false })
-        .order('created_at', { ascending: false })
-        .limit(query.limit || 50);
-      if (allDebs && allDebs.length > 0) {
-        debits = allDebs;
-      }
     }
 
     if (!debits || debits.length === 0) {
@@ -280,12 +269,7 @@ export class DebitService {
     // 1. Generate unique reference
     const reference = await this.generateReference(orgId, dateStr);
 
-    // 2. If receipt image is attached, cache ephemerally for Excel embedding (NOT saved in Supabase)
-    if (input.receipt_image && input.receipt_image.trim().length > 0) {
-      this.storeReceiptImage(reference, input.receipt_image);
-    }
-
-    // 3. Insert record into database (NO image or location column)
+    // 2. Insert record into database (NO image or location column)
     const insertPayload = {
       organization_id: orgId,
       debit_reference: reference,
@@ -327,6 +311,8 @@ export class DebitService {
       throw internal('Failed to create debit expense: ' + (insertError?.message || 'Database error'));
     }
 
+    if (input.receipt_image?.trim()) this.storeReceiptImage(reference, input.receipt_image);
+
     // 4. Log audit event
     try {
       await supabaseAdmin.from('audit_logs').insert({
@@ -352,9 +338,9 @@ export class DebitService {
   }
 
   /**
-   * Generate Genuine Microsoft Excel (.xlsx) OpenXML Workbook with Embedded Receipt Images
+   * Generate Genuine Microsoft Excel (.xlsx) OpenXML Workbook with receipt download links
    */
-  async exportDebitsToSpreadsheet(orgId: string): Promise<{ buffer: Buffer; filename: string; contentType: string }> {
+  async exportDebitsToSpreadsheet(orgId: string, origin?: string): Promise<{ buffer: Buffer; filename: string; contentType: string }> {
     const debits = await this.getDebits(orgId, { limit: 1000, offset: 0 });
 
     const { data: org } = await supabaseAdmin
@@ -367,7 +353,7 @@ export class DebitService {
     const dateStamp = new Date().toISOString().split('T')[0];
     const filename = `Cash_Debit_Expenses_${dateStamp}.xlsx`;
 
-    // Map items and attach receipt image buffers if available (checks memory + disk)
+    // Map items and attach receipt links if available (checks memory + disk)
     const exportItems: DebitExportItem[] = debits.map((d) => {
       const storedImage = getStoredReceipt(d.debit_reference);
       return {
@@ -379,8 +365,7 @@ export class DebitService {
         paid_to: d.paid_to,
         payment_method: d.payment_method,
         amount: d.amount,
-        receipt_buffer: storedImage?.buffer || null,
-        receipt_extension: storedImage?.extension || null,
+        receipt_url: storedImage ? receiptUrl(origin, d.debit_reference, storedImage.buffer) : null,
       };
     });
 

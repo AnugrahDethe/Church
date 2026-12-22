@@ -1,10 +1,11 @@
-﻿import {
+﻿import { useCardGrid } from '../../../hooks/useCardGrid';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   PanResponder,
   Share,
 } from 'react-native';
@@ -54,6 +55,7 @@ const BANNERS = [
 ];
 
 export default function MemberHome() {
+  const grid = useCardGrid(4);
   const { profile } = useAuth();
   const { organization, orgId } = useOrganization();
   const { openMemberSidebar } = useSidebarStore();
@@ -81,7 +83,7 @@ export default function MemberHome() {
   const todayVerse = VERSES[new Date().getDay() % VERSES.length];
 
   return (
-    <SafeAreaView style={styles.safe} {...rightSwipePanResponder.panHandlers}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe} {...rightSwipePanResponder.panHandlers}>
       <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
 
         {/* ── Header ─────────────────────────────────────────── */}
@@ -94,9 +96,9 @@ export default function MemberHome() {
               </View>
               <View style={styles.onlineDot} />
             </TouchableOpacity>
-            <View style={{ marginLeft: 12 }}>
+            <View style={{ marginLeft: 12, flex: 1 }}>
               <Text style={styles.greeting}>{getGreeting(language)}</Text>
-              <Text style={styles.name}>{firstName}</Text>
+              <Text style={styles.name} numberOfLines={2}>{firstName}</Text>
               <Text style={styles.verseRef} numberOfLines={1}>
                 {todayVerse.ref}
               </Text>
@@ -134,11 +136,11 @@ export default function MemberHome() {
         {/* ── Quick Access ────────────────────────────────────── */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t('quick_access')}</Text>
-          <View style={styles.grid}>
-            <QuickTile onPress={() => router.push('/(member)/bible')} iconName="book-outline" IconComponent={Ionicons} label={t('tab_bible')} color="#C0392B" bg="#2D1515" iconColor="#E74C3C" />
-            <QuickTile onPress={() => router.push('/(member)/songs')} iconName="musical-notes-outline" IconComponent={Ionicons} label={t('tab_songs')} color="#1ABC9C" bg="#0D2A25" iconColor="#2ECC71" />
-            <QuickTile onPress={() => router.push('/(member)/prayer')} iconName="hands-pray" IconComponent={MaterialCommunityIcons} label={t('tab_prayer')} color="#E67E22" bg="#2A1E0D" iconColor="#F39C12" />
-            <QuickTile onPress={() => router.push('/(member)/announcements')} iconName="megaphone-outline" IconComponent={Ionicons} label={t('module_announcements')} color="#E74C3C" bg="#2A1010" iconColor="#E74C3C" />
+          <View style={styles.grid} onLayout={grid.onLayout}>
+            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/bible')} iconName="book-outline" IconComponent={Ionicons} label={t('tab_bible')} color="#C0392B" bg="#2D1515" iconColor="#E74C3C" />
+            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/songs')} iconName="musical-notes-outline" IconComponent={Ionicons} label={t('tab_songs')} color="#1ABC9C" bg="#0D2A25" iconColor="#2ECC71" />
+            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/prayer')} iconName="hands-pray" IconComponent={MaterialCommunityIcons} label={t('tab_prayer')} color="#E67E22" bg="#2A1E0D" iconColor="#F39C12" />
+            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/announcements')} iconName="megaphone-outline" IconComponent={Ionicons} label={t('module_announcements')} color="#E74C3C" bg="#2A1010" iconColor="#E74C3C" />
           </View>
         </View>
 
@@ -175,7 +177,7 @@ export default function MemberHome() {
               <View style={styles.churchLogo}>
                 <Ionicons name="home-outline" size={24} color="#5B8EFF" />
               </View>
-              <View>
+              <View style={{ flex: 1 }}>
                 <Text style={styles.churchName}>{organization.name}</Text>
                 <Text style={styles.churchCode}>Code: {organization.church_code}</Text>
               </View>
@@ -202,7 +204,7 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 12,
   },
-  headerLeft: { flexDirection: 'row', alignItems: 'center' },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 8 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatarWrap: { position: 'relative' },
   avatar: {
@@ -246,7 +248,7 @@ const styles = StyleSheet.create({
 
   heroWrap: { marginHorizontal: 16, marginBottom: 8 },
   heroBg: {
-    height: 210,
+    minHeight: 210,
     borderRadius: 20,
     backgroundColor: '#0A1628',
     overflow: 'hidden',
@@ -256,10 +258,6 @@ const styles = StyleSheet.create({
     borderColor: '#1E2D4A',
   },
   heroOverlay: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
     padding: 20,
     paddingBottom: 28,
     zIndex: 2,
@@ -316,7 +314,7 @@ const styles = StyleSheet.create({
 
   section: { paddingHorizontal: 16, marginTop: 20 },
   sectionTitle: { fontSize: 18, fontWeight: 'bold', color: TEXT, marginBottom: 12 },
-  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  sectionRow: { flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   seeAll: { fontSize: 14, color: ACCENT },
 
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },

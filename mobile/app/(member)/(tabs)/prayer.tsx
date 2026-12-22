@@ -145,12 +145,12 @@ export default function MemberPrayerScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       {/* Header */}
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>{t('prayer_title')}</Text>
-          <Text style={styles.headerSub}>
+          <Text style={styles.headerSub} numberOfLines={2}>
             {organization?.name ? `${organization.name}` : 'Church Wall'}
           </Text>
         </View>
@@ -261,12 +261,12 @@ export default function MemberPrayerScreen() {
       </View>
 
       {/* Create Prayer Request Modal */}
-      <Modal visible={showCreateModal} transparent animationType="slide">
+      <Modal visible={showCreateModal} onRequestClose={() => setShowCreateModal(false)} transparent animationType="slide">
         <View style={styles.modalOverlay}>
           <View style={styles.createModalContent}>
             {/* Modal Header */}
             <View style={styles.modalHeader}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
                 <MaterialCommunityIcons name="hands-pray" size={22} color={ACCENT} style={{ marginRight: 8 }} />
                 <Text style={styles.modalTitle}>{t('add_prayer_request')}</Text>
               </View>
@@ -275,7 +275,7 @@ export default function MemberPrayerScreen() {
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+            <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
               {/* Name Input */}
               <Text style={styles.label}>{t('name_label')}</Text>
               <TextInput
@@ -560,11 +560,15 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   createModalContent: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
     backgroundColor: BG,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
-    height: '75%',
+    height: '90%',
+    maxHeight: 720,
     borderTopWidth: 1,
     borderColor: BORDER,
   },
@@ -578,6 +582,7 @@ const styles = StyleSheet.create({
     borderBottomColor: BORDER,
   },
   modalTitle: {
+    flexShrink: 1,
     color: TEXT,
     fontSize: 18,
     fontWeight: '700',
@@ -610,18 +615,24 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     backgroundColor: ACCENT,
-    height: 48,
+    minHeight: 48,
+    paddingVertical: 10,
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
   },
   submitBtnText: {
+    flexShrink: 1,
+    textAlign: 'center',
     color: '#FFF',
     fontSize: 15,
     fontWeight: '600',
   },
   detailModalContent: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
     backgroundColor: BG,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,

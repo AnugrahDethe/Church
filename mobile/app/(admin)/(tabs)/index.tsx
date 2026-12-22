@@ -1,4 +1,6 @@
-﻿// ============================================================
+﻿import { useCardGrid } from '../../../hooks/useCardGrid';
+import { SafeAreaView } from 'react-native-safe-area-context';
+// ============================================================
 // Admin Home Screen
 // Uses separate AdminBottomNav and AdminSidebar components
 // ============================================================
@@ -9,7 +11,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   Dimensions,
   PanResponder,
   Share,
@@ -52,6 +53,7 @@ const QUICK_ACTIONS_DEFS = [
 ];
 
 export default function AdminHome() {
+  const grid = useCardGrid(3);
   const { profile } = useAuth();
   const { organization, orgId } = useOrganization();
   const { openAdminSidebar } = useSidebarStore();
@@ -73,7 +75,7 @@ export default function AdminHome() {
     }
     try {
       await Share.share({
-        message: `Join ${organization?.name || 'our church'} on GraceConnect using Invite Code: ${code}`,
+        message: `Join ${organization?.name || 'our church'} with invite code: ${code}`,
       });
     } catch {
       Alert.alert(t('invite_code'), code);
@@ -99,7 +101,7 @@ export default function AdminHome() {
   const initial = (profile?.full_name?.charAt(0) ?? 'A').toUpperCase();
 
   return (
-    <SafeAreaView style={styles.safe} {...rightSwipePanResponder.panHandlers}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe} {...rightSwipePanResponder.panHandlers}>
 
       {/* ── Top Header ───────────────────────────────────────── */}
       <View style={styles.header}>
@@ -109,7 +111,7 @@ export default function AdminHome() {
             <Text style={styles.avatarText}>{initial}</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.churchName} numberOfLines={1}>
+            <Text style={styles.churchName} numberOfLines={2}>
               {organization?.name ?? 'Church Portal'}
             </Text>
             <Text style={styles.adminLabel}>{t('app_portal')}</Text>
@@ -148,11 +150,11 @@ export default function AdminHome() {
         {/* ── Quick Actions ──────────────────────────────────── */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t('modules_title')}</Text>
-          <View style={styles.grid}>
+          <View style={styles.grid} onLayout={grid.onLayout}>
             {QUICK_ACTIONS_DEFS.map(action => (
               <TouchableOpacity 
                 key={action.id} 
-                style={styles.tile} 
+                style={[styles.tile, { width: grid.itemWidth }]}
                 activeOpacity={0.75}
                 onPress={() => {
                   if (action.id === 'accounts') {
@@ -174,10 +176,10 @@ export default function AdminHome() {
                   <Ionicons name={action.icon as any} size={22} color={action.color} />
                 </View>
                 <View style={styles.tileInfo}>
-                  <Text style={styles.tileLabel} numberOfLines={1}>
+                  <Text style={styles.tileLabel}>
                     {t(action.key)}
                   </Text>
-                  <Text style={styles.tileSub} numberOfLines={1}>
+                  <Text style={styles.tileSub}>
                     {t(action.subKey)}
                   </Text>
                 </View>
@@ -243,7 +245,8 @@ const styles = StyleSheet.create({
   // ── Hero ───────────────────────────────────────────────────
   hero: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
   heroBg: {
-    height: 220,
+    minHeight: 220,
+    justifyContent: 'flex-end',
     borderRadius: 20,
     backgroundColor: '#0A0C1E',
     overflow: 'hidden',
@@ -252,7 +255,6 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   heroContent: {
-    position: 'absolute', bottom: 0, left: 0, right: 0,
     padding: 20, paddingBottom: 24,
     backgroundColor: 'rgba(5,5,20,0.55)',
   },
@@ -280,7 +282,6 @@ const styles = StyleSheet.create({
   // ── Quick Actions grid ─────────────────────────────────────
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
   tile: {
-    width: '48%',
     backgroundColor: CARD,
     borderRadius: 16,
     padding: 14,

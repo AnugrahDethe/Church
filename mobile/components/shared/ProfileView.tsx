@@ -75,7 +75,7 @@ export default function ProfileView({ portal }: { portal: 'admin' | 'member' }) 
     }
     try {
       await Share.share({
-        message: `Join ${organization.name} on GraceConnect using Invite Code: ${code}`,
+        message: `Join ${organization.name} with invite code: ${code}`,
       });
     } catch {
       Alert.alert(t('invite_code'), code);

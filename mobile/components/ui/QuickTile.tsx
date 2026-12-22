@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
 interface QuickTileProps {
+  width: number | '100%';
   iconName: string;
   IconComponent: any;
   label: string;
@@ -10,20 +11,19 @@ interface QuickTileProps {
   onPress?: () => void;
 }
 
-export default function QuickTile({ iconName, IconComponent, label, color, bg, iconColor, onPress }: QuickTileProps) {
+export default function QuickTile({ width, iconName, IconComponent, label, color, bg, iconColor, onPress }: QuickTileProps) {
   return (
-    <TouchableOpacity style={styles.tile} activeOpacity={0.75} onPress={onPress}>
+    <TouchableOpacity style={[styles.tile, { width }, typeof width === 'number' && width < 220 && styles.compact]} activeOpacity={0.75} onPress={onPress}>
       <View style={[styles.tileIconWrap, { backgroundColor: bg }]}>
         <IconComponent name={iconName} size={22} color={iconColor} />
       </View>
-      <Text style={styles.tileLabel} numberOfLines={1} adjustsFontSizeToFit={true} minimumFontScale={0.7}>{label}</Text>
+      <Text style={styles.tileLabel}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   tile: {
-    width: '48%',
     backgroundColor: '#13192B', // CARD
     borderRadius: 16,
     flexDirection: 'row',
@@ -33,6 +33,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#1E2A3A',
   },
+  compact: { flexDirection: 'column', alignItems: 'flex-start', padding: 12, gap: 8 },
   tileIconWrap: {
     width: 44,
     height: 44,
@@ -40,5 +41,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  tileLabel: { fontSize: 15, fontWeight: '600', color: '#F0F4FF', flex: 1 },
+  tileLabel: { fontSize: 15, fontWeight: '600', color: '#F0F4FF', flexShrink: 1 },
 });

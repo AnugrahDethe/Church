@@ -4,6 +4,14 @@ import { authenticatedFetch, getValidSession } from '../lib/supabase';
 import { CONFIG } from '../constants/config';
 
 export const BUILTIN_SONGBOOK_ID = 'sionachi-gite';
+export const HINDI_SONGBOOK_ID = 'siyyon-ke-geet';
+
+export function isLegacyHindiImport(book: SongbookSummary): boolean {
+  // Only supersede the incomplete import of this edition. Preserve the uploaded file.
+  return book.language.toLowerCase() === 'hindi' && book.song_count === 545 &&
+    book.title.trim().toLowerCase() === 'zion ke geet' &&
+    book.pdf_filename.replace(/%20/g, ' ').toLowerCase() === 'hindi full.pdf';
+}
 
 export interface Song {
   song_number: number;
@@ -75,6 +83,9 @@ async function getSongsForBook(
 ): Promise<Song[]> {
   if (!bookId || bookId === BUILTIN_SONGBOOK_ID) {
     return getAllSongsSync();
+  }
+  if (bookId === HINDI_SONGBOOK_ID) {
+    return require('../assets/data/hindi-songs.json') as Song[];
   }
   if (!orgId) {
     return [];
@@ -252,16 +263,17 @@ export const SongbookService = {
       return allSongs;
     }
 
-    const q = query.trim().toLowerCase();
+    const q = query.trim().normalize('NFC').toLowerCase()
+      .replace(/[०-९]/g, digit => String(digit.charCodeAt(0) - 0x0966));
+    if (/^\d+$/.test(q)) {
+      return allSongs.filter(song => song.song_number === Number(q));
+    }
 
     return allSongs.filter((song) => {
-      if (song.song_number.toString() === q || song.song_number.toString().includes(q)) {
+      if (song.title.normalize('NFC').toLowerCase().includes(q)) {
         return true;
       }
-      if (song.title.toLowerCase().includes(q)) {
-        return true;
-      }
-      if (song.lyrics.toLowerCase().includes(q)) {
+      if (song.lyrics.normalize('NFC').toLowerCase().includes(q)) {
         return true;
       }
       if (song.section && song.section.toLowerCase().includes(q)) {

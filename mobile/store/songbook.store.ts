@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import {
   BUILTIN_SONGBOOK_ID,
+  HINDI_SONGBOOK_ID,
   SongbookImportJob,
   SongbookService,
   SongbookSummary,
@@ -10,6 +11,12 @@ export const BUILTIN_SONGBOOK_META = {
   id: BUILTIN_SONGBOOK_ID,
   title: 'सीयोनाची गीते',
   subtitle: 'मराठी (139 Songs • Sionachi Gite)',
+};
+
+export const HINDI_SONGBOOK_META = {
+  id: HINDI_SONGBOOK_ID,
+  title: 'सिय्योन के गीत',
+  subtitle: 'हिन्दी (755 Songs • Zion Ke Geet)',
 };
 
 let activePollTimer: ReturnType<typeof setTimeout> | null = null;
@@ -38,7 +45,7 @@ interface SongbookState {
 }
 
 export const useSongbookStore = create<SongbookState>((set, get) => ({
-  selectedBookId: BUILTIN_SONGBOOK_ID,
+  selectedBookId: null,
   selectedBookTitle: BUILTIN_SONGBOOK_META.title,
   selectedBookSubtitle: BUILTIN_SONGBOOK_META.subtitle,
   selectedSongNumber: null,

@@ -46,7 +46,7 @@ router.post(
   debitController.create
 );
 
-// Attach / Replace Receipt for an existing debit by reference
+// Attach the first receipt for an existing debit by reference
 router.post(
   '/:reference/receipt',
   requirePermission('finance.debit.create'),

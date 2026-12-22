@@ -35,6 +35,7 @@ def main() -> None:
     parser.add_argument("--lang", default="hin+eng", help="Tesseract language(s)")
     parser.add_argument("--tessdata-dir", default="", help="Path to tessdata directory")
     parser.add_argument("--dpi", type=int, default=230, help="Render DPI for OCR")
+    parser.add_argument("--pages", default="")
     args = parser.parse_args()
 
     pytesseract.pytesseract.tesseract_cmd = resolve_tesseract_cmd()
@@ -50,7 +51,8 @@ def main() -> None:
     total_pages = len(doc)
     tasks: list[tuple[int, int, bytes, str]] = []
 
-    for idx in range(total_pages):
+    selected = [int(n) - 1 for n in args.pages.split(",") if n]
+    for idx in selected or range(total_pages):
         page = doc.load_page(idx)
         pix = page.get_pixmap(dpi=args.dpi)
         # Detect 2-up landscape spreads (two facing book pages on one PDF page)

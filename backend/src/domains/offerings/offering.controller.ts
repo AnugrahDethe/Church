@@ -78,25 +78,6 @@ export class OfferingController {
     }
   }
 
-  async delete(req: Request, res: Response, next: NextFunction) {
-    try {
-      const orgId = req.organizationId!;
-      const userId = req.user!.id;
-      const { id } = req.params;
-      const idStr = Array.isArray(id) ? id[0] : (id as string);
-
-      const result = await offeringService.deleteOffering(orgId, userId, idStr);
-
-      res.status(200).json({
-        status: 'success',
-        message: 'Offering collection deleted successfully',
-        data: result,
-      });
-    } catch (error) {
-      next(error);
-    }
-  }
-
   async exportExcel(req: Request, res: Response, next: NextFunction) {
     try {
       const orgId = req.organizationId!;

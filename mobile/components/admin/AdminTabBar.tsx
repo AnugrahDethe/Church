@@ -86,7 +86,7 @@ export default function AdminTabBar({ state, descriptors, emitter, navigateToTab
             key={route.key}
             accessibilityRole="button"
             accessibilityState={isFocused ? { selected: true } : {}}
-            accessibilityLabel={options.tabBarAccessibilityLabel}
+            accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
             testID={options.tabBarButtonTestID}
             onPress={onPress}
             onLongPress={onLongPress}
@@ -99,7 +99,8 @@ export default function AdminTabBar({ state, descriptors, emitter, navigateToTab
             </View>
             <Text
               style={[styles.label, isFocused && styles.labelActive]}
-              numberOfLines={1}
+              numberOfLines={2}
+              adjustsFontSizeToFit minimumFontScale={0.85}
             >
               {label}
             </Text>
@@ -123,6 +124,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 48,
+    minWidth: 0,
     paddingVertical: 2,
     position: 'relative',
   },
@@ -135,12 +138,13 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   iconWrap: {
-    height: 26,
+    minHeight: 26,
     justifyContent: 'center',
     alignItems: 'center',
   },
   label: {
     color: MUTED,
+    maxWidth: '100%',
     fontSize: 11,
     marginTop: 2,
     fontWeight: '500',

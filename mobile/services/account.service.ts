@@ -30,22 +30,6 @@ class AccountService {
   }
 
   /**
-   * Clear / Reset all cash offering and debit records
-   */
-  async clearAllRecords(orgId: string): Promise<void> {
-    const response = await authenticatedFetch(
-      `${CONFIG.API_URL}/accounts/clear-all-records`,
-      { method: 'POST' },
-      orgId
-    );
-
-    const json = await response.json();
-    if (!response.ok) {
-      throw new Error(json.message || 'Failed to clear records');
-    }
-  }
-
-  /**
    * Export Combined Cash Statement (Credit Offerings on Left vs Debit Expenses on Right in one Excel file)
    */
   async exportCombinedExcel(orgId: string): Promise<void> {

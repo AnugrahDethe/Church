@@ -1,5 +1,6 @@
-﻿// Admin Bible Home — same as member but uses /(admin)/bible/ routes
-import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+﻿import { SafeAreaView } from 'react-native-safe-area-context';
+// Admin Bible Home — same as member but uses /(admin)/bible/ routes
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -48,7 +49,7 @@ export default function AdminBibleHome() {
 
   if (!initialized || (isLoading && books.length === 0)) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
         <View style={styles.center}>
           <ActivityIndicator color={ACCENT} size="large" />
           <Text style={styles.loadingText}>Loading Bible...</Text>
@@ -59,7 +60,7 @@ export default function AdminBibleHome() {
 
   if (!hasPreference) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
         <View style={styles.center}>
           <Ionicons name="book-outline" size={72} color={ACCENT} />
           <Text style={styles.welcomeTitle}>Choose Your Bible</Text>
@@ -78,7 +79,7 @@ export default function AdminBibleHome() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       {/* Header */}
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

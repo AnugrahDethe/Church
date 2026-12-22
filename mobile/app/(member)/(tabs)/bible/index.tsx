@@ -1,10 +1,11 @@
-﻿// ============================================================
+﻿import { SafeAreaView } from 'react-native-safe-area-context';
+// ============================================================
 // Bible Tab — Home / Entry point
 // Handles: first-time setup → select language/version
 //          returning user → show books
 // ============================================================
 
-import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -55,7 +56,7 @@ export default function BibleHome() {
 
   if (!initialized || (isLoading && books.length === 0)) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
         <View style={styles.center}>
           <ActivityIndicator color={ACCENT} size="large" />
           <Text style={styles.loadingText}>Loading Bible...</Text>
@@ -67,7 +68,7 @@ export default function BibleHome() {
   // First-time user — no Bible selected
   if (!hasPreference) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
         <View style={styles.center}>
           <Ionicons name="book-outline" size={72} color={ACCENT} />
           <Text style={styles.welcomeTitle}>Choose Your Bible</Text>
@@ -86,7 +87,7 @@ export default function BibleHome() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       {/* Header */}
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

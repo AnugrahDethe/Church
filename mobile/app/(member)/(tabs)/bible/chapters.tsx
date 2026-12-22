@@ -1,5 +1,6 @@
-﻿// Chapter grid for a selected book
-import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+﻿import { SafeAreaView } from 'react-native-safe-area-context';
+// Chapter grid for a selected book
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useEffect } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,7 +24,7 @@ export default function ChaptersScreen() {
   }, [bibleId, bookId]);
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.replace('/(member)/bible')} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={24} color={TEXT} />

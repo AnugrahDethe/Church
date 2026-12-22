@@ -1,3 +1,4 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useEffect, useRef } from 'react';
 import {
   StyleSheet,
@@ -5,8 +6,6 @@ import {
   View,
   Animated,
   TouchableOpacity,
-  SafeAreaView,
-  Platform,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNotificationStore } from '../../store/notification.store';
@@ -69,7 +68,7 @@ export default function NotificationBanner() {
   const typeLabel = isAnnouncement ? 'ANNOUNCEMENT' : 'PRAYER REQUEST';
 
   return (
-    <SafeAreaView pointerEvents="box-none" style={styles.safeContainer}>
+    <SafeAreaView edges={['top']} pointerEvents="box-none" style={styles.safeContainer}>
       <Animated.View
         style={[
           styles.bannerWrapper,
@@ -130,7 +129,7 @@ const styles = StyleSheet.create({
   bannerWrapper: {
     width: '92%',
     maxWidth: 420,
-    marginTop: Platform.OS === 'ios' ? 6 : 40,
+    marginTop: 6,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.45,

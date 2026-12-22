@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { watchPushRegistration } from '../lib/push';
 import { supabase, createRealtimeChannel } from '../lib/supabase';
 import { useNotificationStore, AppNotification } from '../store/notification.store';
 
@@ -10,6 +11,7 @@ import { useNotificationStore, AppNotification } from '../store/notification.sto
  * 3. Shows animated in-app notification banners when new events arrive.
  */
 export function useNotifications(orgId: string | null | undefined) {
+  useEffect(() => orgId ? watchPushRegistration(orgId) : undefined, [orgId]);
   const addNotification = useNotificationStore(s => s.addNotification);
   const setInitialNotifications = useNotificationStore(s => s.setInitialNotifications);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);

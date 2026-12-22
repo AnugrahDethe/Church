@@ -1,6 +1,15 @@
 import path from 'path';
 import { spawn } from 'child_process';
 import pdfParse from 'pdf-parse';
+import { createHash } from 'crypto';
+import hindi from './hindi-songs.json';
+import marathi from './songs.json';
+
+// Match file contents only. A renamed PDF is safe to reuse, a revised edition isn't.
+const editions = new Map<string, { songs: typeof hindi | typeof marathi; language: string }>([
+  ['0019697b60c9bbfc8c1bcc99687d80501f38b0192012f089558052b6384054ed', { songs: hindi, language: 'Hindi' }],
+  ['b2be78037c79036af346b28f446a54eab000df0e8a356c28cc6c066ebddc35f7', { songs: marathi, language: 'Marathi' }],
+]);
 
 export interface ParsedSong {
   song_number: number;
@@ -46,6 +55,7 @@ async function extractPagesFromPdf(buffer: Buffer): Promise<PageText[]> {
       const textContent = await pageData.getTextContent();
 
       const lines: string[] = [];
+      let lastEnd: number | null = null;
       let lastY: number | null = null;
       let currentLine = '';
 
@@ -57,10 +67,14 @@ async function extractPagesFromPdf(buffer: Buffer): Promise<PageText[]> {
           if (currentLine.trim()) lines.push(currentLine.trim());
           currentLine = text;
         } else {
-          currentLine +=
-            (currentLine && text && !currentLine.endsWith(' ') && !text.startsWith(' ') ? ' ' : '') +
-            text;
+          // PDF text runs can split a word, even between a letter and its vowel mark.
+          const x = item.transform?.[4];
+          const gap = typeof x === 'number' && lastEnd !== null ? x - lastEnd : 0;
+          if (gap > Math.max(0.5, item.height * 0.15) && currentLine && text &&
+              !/\s$/.test(currentLine) && !/^[\s\p{M}]/u.test(text)) currentLine += ' ';
+          currentLine += text;
         }
+        lastEnd = typeof item.width === 'number' ? item.transform?.[4] + item.width : null;
         if (y !== null) lastY = y;
       }
 
@@ -84,7 +98,8 @@ function resolveOcrLang(language: string): string {
 async function extractPagesWithOcr(
   buffer: Buffer,
   language: string,
-  onProgress?: (processedPages: number, totalPages: number) => void
+  onProgress?: (processedPages: number, totalPages: number) => void,
+  pageNumbers: number[] = []
 ): Promise<PageText[]> {
   const scriptPath = path.resolve(process.cwd(), 'scripts', 'ocr_pdf.py');
   const tessdataDir = path.resolve(process.cwd(), 'tessdata');
@@ -93,7 +108,7 @@ async function extractPagesWithOcr(
   return new Promise((resolve, reject) => {
     const child = spawn(
       'python',
-      [scriptPath, '--lang', ocrLang, '--tessdata-dir', tessdataDir],
+      [scriptPath, '--lang', ocrLang, '--tessdata-dir', tessdataDir, '--pages', pageNumbers.join(',')],
       { stdio: ['pipe', 'pipe', 'pipe'] }
     );
 
@@ -359,16 +374,31 @@ export async function parseSongsFromPdfBuffer(
   language = 'Hindi',
   onProgress?: (processedPages: number, totalPages: number) => void
 ): Promise<ParsedSong[]> {
-  let pages = await extractPagesFromPdf(buffer);
-  let totalNonEmptyLines = pages.reduce((sum, p) => sum + p.lines.length, 0);
-
-  if (totalNonEmptyLines === 0) {
-    pages = await extractPagesWithOcr(buffer, language, onProgress);
-    totalNonEmptyLines = pages.reduce((sum, p) => sum + p.lines.length, 0);
+  const edition = editions.get(createHash('sha256').update(buffer).digest('hex'));
+  if (edition) {
+    return edition.songs.map(song => ({
+      ...song, language: edition.language, printed_page: String(song.printed_page),
+    }));
   }
 
-  if (totalNonEmptyLines === 0) {
-    return [];
+  let pages = await extractPagesFromPdf(buffer);
+  const devanagari = ['hin', 'mar'].includes(resolveOcrLang(language));
+  // Scans sometimes have a searchable page number or an index. Legacy fonts
+  // can also expose Latin codes in place of the printed Devanagari.
+  const needsOcr = pages.filter(page => {
+    const text = page.lines.join('');
+    return !/\p{L}/u.test(text) || (devanagari && !/[\u0900-\u097f]/.test(text));
+  });
+  if (!pages.length || needsOcr.length) {
+    const recognized = await extractPagesWithOcr(buffer, language, onProgress, needsOcr.map(p => p.pageNumber));
+    const byPage = new Map<number, PageText[]>();
+    for (const page of recognized) {
+      if (!page.lines.length) continue;
+      const group = byPage.get(page.pageNumber) ?? [];
+      group.push(page);
+      byPage.set(page.pageNumber, group);
+    }
+    pages = pages.length ? pages.flatMap(page => byPage.get(page.pageNumber) ?? [page]) : recognized;
   }
 
   const defaultSection =

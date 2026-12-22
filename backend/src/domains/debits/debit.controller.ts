@@ -1,3 +1,4 @@
+import { receiptOrigin, validReceiptLink } from '../debits/receipt-download';
 import { Request, Response, NextFunction } from 'express';
 import { debitService, getStoredReceipt } from './debit.service';
 import {
@@ -62,7 +63,7 @@ export class DebitController {
     try {
       const orgId = req.organizationId!;
       const { buffer, filename, contentType } =
-        await debitService.exportDebitsToSpreadsheet(orgId);
+        await debitService.exportDebitsToSpreadsheet(orgId, receiptOrigin(req));
 
       res.setHeader('Content-Type', contentType);
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
@@ -110,13 +111,14 @@ export class DebitController {
     try {
       const ref = Array.isArray(req.params.reference) ? req.params.reference[0] : req.params.reference;
       const receipt = getStoredReceipt(ref);
-      if (!receipt) {
+      if (!receipt || !validReceiptLink(ref, receipt.buffer, req.query.sig)) {
         res.status(404).send('Receipt image not found');
         return;
       }
       const mime = receipt.extension === 'jpg' ? 'image/jpeg' : `image/${receipt.extension}`;
       res.setHeader('Content-Type', mime);
-      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.setHeader('Cache-Control', 'private, no-store');
+        res.attachment(`${ref}.${receipt.extension}`);
       res.send(receipt.buffer);
     } catch (error) {
       next(error);

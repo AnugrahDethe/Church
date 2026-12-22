@@ -169,10 +169,38 @@ export default function AddDebitScreen() {
         const file = e.target?.files?.[0];
         if (file) {
           const reader = new FileReader();
-          reader.onload = (event: any) => {
-            const result = event.target?.result as string;
-            setReceiptBase64(result);
-            setReceiptPreviewUri(result);
+          const showReadError = () => {
+            Alert.alert('Receipt Image', 'Could not read this image. Choose a JPEG or PNG receipt.');
+          };
+          reader.onerror = showReadError;
+          reader.onload = () => {
+            const source = reader.result as string;
+            if (/^data:image\/(jpeg|png);base64,/i.test(source)) {
+              setReceiptBase64(source);
+              setReceiptPreviewUri(source);
+              return;
+            }
+
+            const image = document.createElement('img');
+            image.onerror = showReadError;
+            image.onload = () => {
+              const canvas = document.createElement('canvas');
+              const scale = Math.min(1, 2000 / Math.max(image.naturalWidth, image.naturalHeight));
+              canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+              canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+              const context = canvas.getContext('2d');
+              if (!context) {
+                showReadError();
+                return;
+              }
+              context.fillStyle = '#ffffff';
+              context.fillRect(0, 0, canvas.width, canvas.height);
+              context.drawImage(image, 0, 0, canvas.width, canvas.height);
+              const receipt = canvas.toDataURL('image/jpeg', 0.85);
+              setReceiptBase64(receipt);
+              setReceiptPreviewUri(receipt);
+            };
+            image.src = source;
           };
           reader.readAsDataURL(file);
         }
@@ -193,7 +221,7 @@ export default function AddDebitScreen() {
             if (status !== 'granted') {
               Alert.alert(
                 'Camera Permission Required',
-                'Please enable camera access in Settings → GraceConnect → Camera to take receipt photos.',
+                'Please enable camera access in Settings → Church Management → Camera to take receipt photos.',
                 [{ text: 'OK' }]
               );
               return;
@@ -204,7 +232,7 @@ export default function AddDebitScreen() {
               quality: 0.75,
               base64: true,
             });
-            if (!result.canceled && result.assets.length > 0) {
+            if (!result.canceled && result.assets[0]?.base64) {
               const asset = result.assets[0];
               const b64 = `data:image/jpeg;base64,${asset.base64}`;
               setReceiptBase64(b64);
@@ -219,7 +247,7 @@ export default function AddDebitScreen() {
             if (status !== 'granted') {
               Alert.alert(
                 'Photo Library Permission Required',
-                'Please enable photo library access in Settings → GraceConnect → Photos to attach receipt images.',
+                'Please enable photo library access in Settings → Church Management → Photos to attach receipt images.',
                 [{ text: 'OK' }]
               );
               return;
@@ -230,7 +258,7 @@ export default function AddDebitScreen() {
               quality: 0.75,
               base64: true,
             });
-            if (!result.canceled && result.assets.length > 0) {
+            if (!result.canceled && result.assets[0]?.base64) {
               const asset = result.assets[0];
               const b64 = `data:image/jpeg;base64,${asset.base64}`;
               setReceiptBase64(b64);
@@ -535,7 +563,7 @@ export default function AddDebitScreen() {
         <View style={styles.sectionCard}>
           <View style={styles.receiptHeaderRow}>
             <Text style={styles.sectionTitle}>3. Bill / Receipt (Optional)</Text>
-            <Text style={styles.receiptNotice}>Embedded into Excel only</Text>
+            <Text style={styles.receiptNotice}>Download link in Excel</Text>
           </View>
 
           {receiptPreviewUri ? (
@@ -574,7 +602,7 @@ export default function AddDebitScreen() {
               <Ionicons name="camera-outline" size={24} color={MUTED} />
               <Text style={styles.uploadBtnText}>Attach Bill / Receipt Photo</Text>
               <Text style={styles.uploadBtnSub}>
-                Will be embedded directly into the Excel workbook export
+                Use the link in Excel to download this receipt
               </Text>
             </TouchableOpacity>
           )}
@@ -776,7 +804,7 @@ const styles = StyleSheet.create({
     backgroundColor: CARD_ALT,
     borderRadius: 10,
     paddingHorizontal: 12,
-    height: 44,
+    minHeight: 48,
     borderWidth: 1,
     borderColor: BORDER,
   },
@@ -790,7 +818,7 @@ const styles = StyleSheet.create({
     backgroundColor: CARD_ALT,
     borderRadius: 10,
     paddingHorizontal: 12,
-    height: 48,
+    minHeight: 48,
     borderWidth: 1,
     borderColor: BORDER,
   },
@@ -800,6 +828,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 0,
   },
   dropdownLeft: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -813,6 +842,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dropdownSelectedText: {
+    flexShrink: 1,
     color: TEXT,
     fontSize: 14,
     fontWeight: '600',
@@ -879,16 +909,16 @@ const styles = StyleSheet.create({
     borderColor: BORDER,
   },
   methodBtnActive: { backgroundColor: ACCENT, borderColor: ACCENT },
-  methodBtnText: { color: MUTED, fontSize: 12, fontWeight: '600' },
+  methodBtnText: { flexShrink: 1, textAlign: 'center', color: MUTED, fontSize: 12, fontWeight: '600' },
   methodBtnTextActive: { color: '#FFF', fontWeight: 'bold' },
 
   // Amount
-  amountInputBox: { height: 50, borderColor: 'rgba(239, 68, 68, 0.4)' },
+  amountInputBox: { minHeight: 50, borderColor: 'rgba(239, 68, 68, 0.4)' },
   currencyPrefix: { color: '#EF4444', fontSize: 20, fontWeight: 'bold', marginRight: 8 },
   amountInput: { fontSize: 20, fontWeight: 'bold', color: '#EF4444' },
 
   // Receipt
-  receiptHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  receiptHeaderRow: { flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   receiptNotice: { fontSize: 11, color: MUTED, fontStyle: 'italic' },
   uploadBtn: {
     borderWidth: 1.5,
@@ -936,7 +966,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: ACCENT,
     borderRadius: 14,
-    height: 50,
+    minHeight: 50,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
@@ -1002,7 +1032,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.3)',
     borderRadius: 12,
-    height: 44,
+    minHeight: 48,
     width: '100%',
     gap: 6,
     marginBottom: 8,
@@ -1040,7 +1070,7 @@ const styles = StyleSheet.create({
   successDoneBtn: {
     backgroundColor: '#272A45',
     borderRadius: 12,
-    height: 44,
+    minHeight: 48,
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',

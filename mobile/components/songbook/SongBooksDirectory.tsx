@@ -20,11 +20,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as DocumentPicker from 'expo-document-picker';
 import { useOrganization } from '../../hooks/useOrganization';
 import {
-  BUILTIN_SONGBOOK_ID,
+  isLegacyHindiImport,
   SongbookService,
   SongbookSummary,
 } from '../../services/songbook.service';
-import { BUILTIN_SONGBOOK_META, useSongbookStore } from '../../store/songbook.store';
+import { BUILTIN_SONGBOOK_META, HINDI_SONGBOOK_META, useSongbookStore } from '../../store/songbook.store';
 
 interface SongBooksDirectoryProps {
   isAdmin?: boolean;
@@ -391,33 +391,32 @@ export default function SongBooksDirectory({
       >
         {renderJobBanner()}
 
-        {/* Built-in Marathi Songbook Card */}
-        <TouchableOpacity
-          style={styles.mainCard}
-          onPress={() =>
-            onSelectBook({
-              id: BUILTIN_SONGBOOK_ID,
-              title: BUILTIN_SONGBOOK_META.title,
-              subtitle: BUILTIN_SONGBOOK_META.subtitle,
-            })
-          }
-          activeOpacity={0.85}
-        >
-          <View style={styles.cardIconBox}>
-            <Ionicons name="musical-notes" size={28} color="#a29bfe" />
-          </View>
-          <View style={styles.cardBody}>
-            <View style={styles.badgeRow}>
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>BUILT-IN</Text>
-              </View>
-              <Text style={styles.langTag}>Marathi</Text>
+        {[
+          { ...BUILTIN_SONGBOOK_META, language: 'Marathi' },
+          { ...HINDI_SONGBOOK_META, language: 'Hindi' },
+        ].map(book => (
+          <TouchableOpacity
+            key={book.id}
+            style={styles.mainCard}
+            onPress={() => onSelectBook(book)}
+            activeOpacity={0.85}
+          >
+            <View style={styles.cardIconBox}>
+              <Ionicons name="musical-notes" size={28} color="#a29bfe" />
             </View>
-            <Text style={styles.cardTitle}>{BUILTIN_SONGBOOK_META.title}</Text>
-            <Text style={styles.cardSubtitle}>{BUILTIN_SONGBOOK_META.subtitle}</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={22} color="#6c7280" />
-        </TouchableOpacity>
+            <View style={styles.cardBody}>
+              <View style={styles.badgeRow}>
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>BUILT-IN</Text>
+                </View>
+                <Text style={styles.langTag}>{book.language}</Text>
+              </View>
+              <Text style={styles.cardTitle}>{book.title}</Text>
+              <Text style={styles.cardSubtitle}>{book.subtitle}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={22} color="#6c7280" />
+          </TouchableOpacity>
+        ))}
 
         {/* Custom Uploaded Songbooks */}
         {loading && customBooks.length === 0 ? (
@@ -427,7 +426,7 @@ export default function SongBooksDirectory({
           </View>
         ) : null}
 
-        {customBooks.map((book) => (
+        {customBooks.filter(book => !isLegacyHindiImport(book)).map((book) => (
           <TouchableOpacity
             key={book.id}
             style={styles.customCard}

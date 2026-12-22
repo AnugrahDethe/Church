@@ -1,3 +1,4 @@
+import { ReceiptLinks } from '../debits/receipt-links';
 import zlib from 'zlib';
 
 /**
@@ -133,12 +134,11 @@ export interface DebitExportItem {
   paid_to?: string | null;
   payment_method: string;
   amount: number;
-  receipt_buffer?: Buffer | null;
-  receipt_extension?: string | null; // 'png' or 'jpeg'
+  receipt_url?: string | null;
 }
 
 /**
- * Generate a Genuine Microsoft Excel .xlsx Binary Workbook with Embedded Receipt Images
+ * Generate a Genuine Microsoft Excel .xlsx Binary Workbook with receipt download links
  */
 export function buildGenuineDebitXlsx(
   churchName: string,
@@ -146,23 +146,17 @@ export function buildGenuineDebitXlsx(
 ): Buffer {
   const zip = new SimpleZip();
 
-  // Images mapping
-  const images: { id: number; rId: string; filename: string; buffer: Buffer; rowIdx: number }[] = [];
-  let imageCounter = 1;
+  const links = new ReceiptLinks();
 
   // 1. [Content_Types].xml
   const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
-  <Default Extension="png" ContentType="image/png"/>
-  <Default Extension="jpeg" ContentType="image/jpeg"/>
-  <Default Extension="jpg" ContentType="image/jpeg"/>
   <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
   <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
-  <Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>
 </Types>`;
   zip.addFile('[Content_Types].xml', contentTypesXml);
 
@@ -203,12 +197,13 @@ export function buildGenuineDebitXlsx(
     'xl/styles.xml',
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-  <fonts count="5">
+  <fonts count="6">
     <font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/></font>
     <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font>
     <font><b/><sz val="16"/><color rgb="FF1E293B"/><name val="Calibri"/><family val="2"/></font>
     <font><b/><sz val="11"/><color rgb="FF991B1B"/><name val="Calibri"/><family val="2"/></font>
     <font><sz val="10"/><color rgb="FF64748B"/><name val="Calibri"/><family val="2"/></font>
+    <font><u/><sz val="11"/><color rgb="FF0563C1"/><name val="Calibri"/></font>
   </fonts>
   <fills count="4">
     <fill><patternFill patternType="none"/></fill>
@@ -222,13 +217,14 @@ export function buildGenuineDebitXlsx(
   <cellStyleXfs count="1">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
   </cellStyleXfs>
-  <cellXfs count="6">
+  <cellXfs count="7">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
     <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
     <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
     <xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
     <xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
   </cellXfs>
 </styleSheet>`
   );
@@ -330,25 +326,10 @@ export function buildGenuineDebitXlsx(
 
   let rowCounter = 3;
   debits.forEach((d) => {
-    const hasReceipt = Boolean(d.receipt_buffer && d.receipt_buffer.length > 0);
-    const rowHeight = hasReceipt ? 160 : 22;
-
-    if (hasReceipt && d.receipt_buffer) {
-      const ext = (d.receipt_extension || 'png').toLowerCase();
-      const filename = `image${imageCounter}.${ext === 'jpg' ? 'jpeg' : ext}`;
-      const rId = `rId${imageCounter}`;
-      images.push({
-        id: imageCounter,
-        rId,
-        filename,
-        buffer: d.receipt_buffer,
-        rowIdx: rowCounter - 1, // 0-indexed row for drawing anchor
-      });
-      imageCounter++;
-    }
+    const linked = links.add(`H${rowCounter}`, d.receipt_url);
 
     sheet2Rows += `
-      <row r="${rowCounter}" ht="${rowHeight}" customHeight="1">
+      <row r="${rowCounter}" ht="22" customHeight="1">
         <c r="A${rowCounter}" s="4" t="inlineStr"><is><t>${escapeXml(d.debit_reference)}</t></is></c>
         <c r="B${rowCounter}" s="4" t="inlineStr"><is><t>${escapeXml(d.debit_date)}</t></is></c>
         <c r="C${rowCounter}" t="inlineStr"><is><t>${escapeXml(d.expense)}</t></is></c>
@@ -356,7 +337,7 @@ export function buildGenuineDebitXlsx(
         <c r="E${rowCounter}" t="inlineStr"><is><t>${escapeXml(d.paid_to || '')}</t></is></c>
         <c r="F${rowCounter}" s="4" t="inlineStr"><is><t>${escapeXml(d.payment_method)}</t></is></c>
         <c r="G${rowCounter}"><v>${d.amount || 0}</v></c>
-        <c r="H${rowCounter}" s="5" t="inlineStr"><is><t>${hasReceipt ? '' : 'No Receipt'}</t></is></c>
+        <c r="H${rowCounter}" s="${linked ? 6 : 5}" t="inlineStr"><is><t>${linked ? 'Download receipt' : 'No Receipt'}</t></is></c>
       </row>
     `;
     rowCounter++;
@@ -372,12 +353,10 @@ export function buildGenuineDebitXlsx(
       <c r="E${rowCounter}" s="3"/>
       <c r="F${rowCounter}" s="3"/>
       <c r="G${rowCounter}" s="3"><v>${grandTotal}</v></c>
-      <c r="H${rowCounter}" s="3" t="inlineStr"><is><t>All Receipts</t></is></c>
+      <c r="H${rowCounter}" s="3" t="inlineStr"><is><t>${links.count} receipts</t></is></c>
     </row>
   `;
 
-  // Include drawing tag in sheet2 if there are images
-  const drawingXmlRef = images.length > 0 ? `<drawing r:id="rId1"/>` : '';
 
   zip.addFile(
     'xl/worksheets/sheet2.xml',
@@ -391,82 +370,15 @@ export function buildGenuineDebitXlsx(
     <col min="5" max="5" width="20" customWidth="1"/>
     <col min="6" max="6" width="18" customWidth="1"/>
     <col min="7" max="7" width="16" customWidth="1"/>
-    <col min="8" max="8" width="38" customWidth="1"/>
+    <col min="8" max="8" width="24" customWidth="1"/>
   </cols>
   <sheetData>
     ${sheet2Rows}
   </sheetData>
-  ${drawingXmlRef}
+  ${links.xml()}
 </worksheet>`
   );
 
-  // 8. Drawings & Images (if any receipts exist)
-  if (images.length > 0) {
-    // sheet2 rels linking to drawing1.xml
-    zip.addFile(
-      'xl/worksheets/_rels/sheet2.xml.rels',
-      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>
-</Relationships>`
-    );
-
-    // drawing1.xml.rels linking each image
-    let drawingRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`;
-    images.forEach((img) => {
-      drawingRelsXml += `
-  <Relationship Id="${img.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/${img.filename}"/>`;
-    });
-    drawingRelsXml += `\n</Relationships>`;
-    zip.addFile('xl/drawings/_rels/drawing1.xml.rels', drawingRelsXml);
-
-    // drawing1.xml positioning pictures in Column H (column index 7)
-    let drawingXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">`;
-
-    images.forEach((img) => {
-      // Column H is column index 7, Anchor row is img.rowIdx
-      drawingXml += `
-  <xdr:twoCellAnchor editAs="oneCell">
-    <xdr:from>
-      <xdr:col>7</xdr:col>
-      <xdr:colOff>18000</xdr:colOff>
-      <xdr:row>${img.rowIdx}</xdr:row>
-      <xdr:rowOff>18000</xdr:rowOff>
-    </xdr:from>
-    <xdr:to>
-      <xdr:col>8</xdr:col>
-      <xdr:colOff>-18000</xdr:colOff>
-      <xdr:row>${img.rowIdx + 1}</xdr:row>
-      <xdr:rowOff>-18000</xdr:rowOff>
-    </xdr:to>
-    <xdr:pic>
-      <xdr:nvPicPr>
-        <xdr:cNvPr id="${img.id}" name="Receipt_${img.id}"/>
-        <xdr:cNvPicPr>
-          <a:picLocks noChangeAspect="1"/>
-        </xdr:cNvPicPr>
-      </xdr:nvPicPr>
-      <xdr:blipFill>
-        <a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="${img.rId}"/>
-        <a:stretch><a:fillRect/></a:stretch>
-      </xdr:blipFill>
-      <xdr:spPr>
-        <a:xfrm><a:off x="0" y="0"/><a:ext cx="1200000" cy="800000"/></a:xfrm>
-        <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
-      </xdr:spPr>
-    </xdr:pic>
-    <xdr:clientData/>
-  </xdr:twoCellAnchor>`;
-
-      // Add image binary to zip in xl/media/
-      zip.addFile(`xl/media/${img.filename}`, img.buffer);
-    });
-
-    drawingXml += `\n</xdr:wsDr>`;
-    zip.addFile('xl/drawings/drawing1.xml', drawingXml);
-  }
-
+  if (links.count) zip.addFile('xl/worksheets/_rels/sheet2.xml.rels', links.relationships());
   return zip.generateBuffer();
 }

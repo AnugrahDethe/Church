@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "GraceConnect",
+    "name": "Church Management",
     "slug": "graceconnect",
     "scheme": "graceconnect",
     "version": "1.0.0",
@@ -11,9 +11,9 @@
       "bundleIdentifier": "com.graceconnect.app",
       "supportsTablet": true,
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "GraceConnect needs access to your photo library to attach receipt images to debit expenses.",
-        "NSCameraUsageDescription": "GraceConnect needs camera access to take photos of receipts for debit expenses.",
-        "NSPhotoLibraryAddUsageDescription": "GraceConnect needs access to save receipt images to your photo library."
+        "NSPhotoLibraryUsageDescription": "This app needs access to your photo library to attach receipt images to debit expenses.",
+        "NSCameraUsageDescription": "This app needs camera access to take photos of receipts for debit expenses.",
+        "NSPhotoLibraryAddUsageDescription": "This app needs access to save receipt images to your photo library."
       }
     },
     "android": {
@@ -38,11 +38,12 @@
     },
     "plugins": [
       "expo-router",
+      ["expo-notifications", { "defaultChannel": "church-updates" }],
       [
         "expo-image-picker",
         {
-          "photosPermission": "GraceConnect needs access to your photos to attach receipt images to debit expenses.",
-          "cameraPermission": "GraceConnect needs camera access to photograph receipts for debit records."
+          "photosPermission": "This app needs access to your photos to attach receipt images to debit expenses.",
+          "cameraPermission": "This app needs camera access to photograph receipts for debit records."
         }
       ],
       "expo-secure-store",

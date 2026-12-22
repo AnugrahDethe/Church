@@ -1,3 +1,4 @@
+import { useCardGrid } from '../../../../hooks/useCardGrid';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -45,6 +46,7 @@ const RED_BG = 'rgba(239, 68, 68, 0.14)';
 const AMBER = '#F59E0B';
 
 export default function AccountsReportsScreen() {
+  const grid = useCardGrid(2);
   const router = useRouter();
   const { organization, orgId } = useOrganization();
   const { t, language } = useLanguageStore();
@@ -321,9 +323,9 @@ export default function AccountsReportsScreen() {
             </View>
 
             {/* Top KPI Cards */}
-            <View style={styles.kpiGrid}>
+            <View style={styles.kpiGrid} onLayout={grid.onLayout}>
               {/* Total Offering Card */}
-              <View style={styles.kpiCard}>
+              <View style={[styles.kpiCard, { width: grid.itemWidth }]}>
                 <View style={styles.kpiCardHeader}>
                   <Text style={styles.kpiTitle}>TOTAL OFFERING</Text>
                   <View style={[styles.kpiIconWrap, { backgroundColor: GREEN_BG }]}>
@@ -339,7 +341,7 @@ export default function AccountsReportsScreen() {
               </View>
 
               {/* Total Debit Card */}
-              <View style={styles.kpiCard}>
+              <View style={[styles.kpiCard, { width: grid.itemWidth }]}>
                 <View style={styles.kpiCardHeader}>
                   <Text style={styles.kpiTitle}>TOTAL DEBIT</Text>
                   <View style={[styles.kpiIconWrap, { backgroundColor: RED_BG }]}>
@@ -757,7 +759,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   kpiCard: {
-    width: '48%',
     backgroundColor: CARD,
     borderRadius: 14,
     padding: 16,

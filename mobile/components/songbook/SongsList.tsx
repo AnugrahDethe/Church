@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, Activity
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { BUILTIN_SONGBOOK_ID, SongbookService, Song } from '../../services/songbook.service';
+import { HINDI_SONGBOOK_ID, BUILTIN_SONGBOOK_ID, SongbookService, Song } from '../../services/songbook.service';
 import { useOrganization } from '../../hooks/useOrganization';
 
 const BG = '#0D1521';
@@ -105,7 +105,7 @@ export default function SongsList({
             activeOpacity={0.7}
           >
             <Ionicons name="arrow-back" size={20} color={TEXT} />
-            <Text style={styles.backBtnText}>पुस्तके</Text>
+            <Text style={styles.backBtnText}>{bookId === HINDI_SONGBOOK_ID ? 'पुस्तकें' : 'पुस्तके'}</Text>
           </TouchableOpacity>
           <View style={styles.bookTitleBox}>
             <Text style={styles.mainBookTitle} numberOfLines={1}>{bookTitle}</Text>
@@ -118,7 +118,7 @@ export default function SongsList({
         <Ionicons name="search" size={20} color={MUTED} style={styles.searchIcon} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search by number or text..."
+          placeholder={bookId === HINDI_SONGBOOK_ID ? 'गीत संख्या या शब्द खोजें' : 'Search by number or text...'}
           placeholderTextColor={MUTED}
           value={query}
           onChangeText={handleSearch}
@@ -241,8 +241,9 @@ const styles = StyleSheet.create({
     borderColor: BORDER,
   },
   numberBadge: {
-    width: 38,
-    height: 38,
+    minWidth: 42,
+    minHeight: 42,
+    paddingHorizontal: 5,
     borderRadius: 19,
     backgroundColor: BORDER,
     justifyContent: 'center',

@@ -100,7 +100,7 @@ export default function AdminAnnouncementsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       {/* ── Top Header ────────────────────────────────────────── */}
       <View style={styles.header}>
         <View style={{ flex: 1 }}>

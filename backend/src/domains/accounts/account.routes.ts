@@ -29,11 +29,4 @@ router.get(
   accountController.getOverview
 );
 
-// Delete / Reset All Cash and Debit records for the organization
-router.post(
-  '/clear-all-records',
-  requirePermission('finance.offering_collection.delete'),
-  accountController.clearAllRecords
-);
-
 export default router;

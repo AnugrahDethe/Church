@@ -28,8 +28,6 @@ export default function AdminAccountsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [showClearModal, setShowClearModal] = useState(false);
-  const [clearing, setClearing] = useState(false);
 
   const loadOverview = useCallback(async () => {
     if (!orgId) return;
@@ -97,21 +95,6 @@ export default function AdminAccountsScreen() {
     }
   };
 
-  const handleClearAllRecords = async () => {
-    if (!orgId) return;
-    try {
-      setClearing(true);
-      await accountService.clearAllRecords(orgId);
-      setShowClearModal(false);
-      await loadOverview();
-      Alert.alert('Success', 'All cash offering and debit expense records have been cleared.');
-    } catch (error: any) {
-      Alert.alert('Reset Failed', error.message || 'Failed to clear records');
-    } finally {
-      setClearing(false);
-    }
-  };
-
   const formatCurrency = (val: number) => {
     return `₹${Number(val || 0).toLocaleString('en-IN')}`;
   };
@@ -138,14 +121,6 @@ export default function AdminAccountsScreen() {
           <Text style={styles.headerTitle}>{t('accounts_title')}</Text>
           <Text style={styles.headerSubtitle}>{organization?.name ?? 'Church Administration'}</Text>
         </View>
-
-        <TouchableOpacity
-          style={styles.trashHeaderBtn}
-          onPress={() => setShowClearModal(true)}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="trash-outline" size={18} color="#EF4444" />
-        </TouchableOpacity>
       </View>
 
       <ScrollView
@@ -199,7 +174,7 @@ export default function AdminAccountsScreen() {
           <View style={styles.combinedExcelIcon}>
             <Ionicons name="document-text" size={24} color="#10B981" />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 150 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Text style={styles.combinedExcelTitle}>{t('download_combined_stmt')}</Text>
             </View>
@@ -273,56 +248,7 @@ export default function AdminAccountsScreen() {
             </View>
           </View>
         </TouchableOpacity>
-
-        {/* ── Clear All Records Danger Button ──────────────────── */}
-        <TouchableOpacity
-          style={styles.clearAllBtn}
-          onPress={() => setShowClearModal(true)}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="trash-outline" size={16} color="#EF4444" />
-          <Text style={styles.clearAllBtnText}>{t('reset_all_records')}</Text>
-        </TouchableOpacity>
       </ScrollView>
-
-      {/* ── Clear Confirmation Modal ──────────────────────────── */}
-      {showClearModal && (
-        <View style={styles.modalOverlay}>
-          <View style={styles.confirmModalCard}>
-            <View style={styles.confirmIconCircle}>
-              <Ionicons name="warning" size={32} color="#EF4444" />
-            </View>
-            <Text style={styles.confirmModalTitle}>{t('delete_all_records_q')}</Text>
-            <Text style={styles.confirmModalSubtitle}>
-              {t('delete_all_records_sub')}
-            </Text>
-
-            <View style={styles.confirmBtnRow}>
-              <TouchableOpacity
-                style={styles.cancelModalBtn}
-                onPress={() => setShowClearModal(false)}
-                disabled={clearing}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.cancelModalBtnText}>{t('cancel')}</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.deleteModalBtn}
-                onPress={handleClearAllRecords}
-                disabled={clearing}
-                activeOpacity={0.8}
-              >
-                {clearing ? (
-                  <ActivityIndicator size="small" color="#FFF" />
-                ) : (
-                  <Text style={styles.deleteModalBtnText}>{t('yes_delete_all')}</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      )}
     </SafeAreaView>
   );
 }
@@ -359,6 +285,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   netHeaderRow: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -401,6 +328,8 @@ const styles = StyleSheet.create({
     borderTopColor: BORDER,
   },
   miniStat: {
+    maxWidth: '100%',
+    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -434,6 +363,7 @@ const styles = StyleSheet.create({
 
   // Combined Excel Export Banner
   combinedExcelBanner: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(16, 185, 129, 0.1)',
@@ -453,6 +383,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   combinedExcelTitle: {
+    flexShrink: 1,
     fontSize: 14,
     fontWeight: 'bold',
     color: '#10B981',
@@ -555,114 +486,5 @@ const styles = StyleSheet.create({
   },
   debitStatusPillText: {
     color: '#EF4444',
-  },
-
-  // Header Trash Button & Clear All Button
-  trashHeaderBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.3)',
-  },
-  clearAllBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(239, 68, 68, 0.08)',
-    borderRadius: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.25)',
-    gap: 8,
-    marginTop: 8,
-    marginBottom: 24,
-  },
-  clearAllBtnText: {
-    color: '#EF4444',
-    fontSize: 13,
-    fontWeight: 'bold',
-  },
-
-  // Confirmation Modal
-  modalOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-    zIndex: 9999,
-  },
-  confirmModalCard: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: '#0F172A',
-    borderRadius: 20,
-    padding: 24,
-    borderWidth: 1.5,
-    borderColor: 'rgba(239, 68, 68, 0.4)',
-    alignItems: 'center',
-  },
-  confirmIconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  confirmModalTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  confirmModalSubtitle: {
-    fontSize: 13,
-    color: '#94A3B8',
-    textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: 20,
-  },
-  confirmBtnRow: {
-    flexDirection: 'row',
-    width: '100%',
-    gap: 12,
-  },
-  cancelModalBtn: {
-    flex: 1,
-    backgroundColor: '#1E293B',
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  cancelModalBtnText: {
-    color: '#94A3B8',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  deleteModalBtn: {
-    flex: 1,
-    backgroundColor: '#EF4444',
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  deleteModalBtnText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: 'bold',
   },
 });

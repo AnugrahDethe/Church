@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { ScrollView, View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { COLORS, SPACING } from '../../constants/colors';
@@ -17,7 +17,7 @@ export default function VerifyEmailScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={{ backgroundColor: COLORS.background }} contentContainerStyle={styles.container}>
       <StatusBar style="light" />
       <View style={styles.card}>
         <Text style={styles.icon}>✉️</Text>
@@ -34,12 +34,12 @@ export default function VerifyEmailScreen() {
           <Text style={styles.backText}>Return to Login</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background, justifyContent: 'center', padding: SPACING.lg },
+  container: { flexGrow: 1, width: '100%', maxWidth: 520, alignSelf: 'center', backgroundColor: COLORS.background, justifyContent: 'center', padding: SPACING.lg },
   card: { backgroundColor: COLORS.surface, padding: SPACING.xl, borderRadius: 24, alignItems: 'center' },
   icon: { fontSize: 48, marginBottom: SPACING.md },
   title: { fontSize: 24, fontWeight: 'bold', color: COLORS.text, marginBottom: SPACING.sm },
