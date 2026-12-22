@@ -1,11 +1,16 @@
 {
   "expo": {
-    "name": "Church Management",
+    "name": "Faithly",
     "slug": "graceconnect",
-    "scheme": "graceconnect",
+    "scheme": "faithly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#061041"
+    },
     "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "com.graceconnect.app",
@@ -18,7 +23,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#061041",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
