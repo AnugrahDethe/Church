@@ -16,7 +16,7 @@ export const BUILTIN_SONGBOOK_META = {
 export const HINDI_SONGBOOK_META = {
   id: HINDI_SONGBOOK_ID,
   title: 'सिय्योन के गीत',
-  subtitle: 'हिन्दी (755 Songs • Zion Ke Geet)',
+  subtitle: 'हिन्दी (853 Songs • Zion Ke Geet)',
 };
 
 let activePollTimer: ReturnType<typeof setTimeout> | null = null;
