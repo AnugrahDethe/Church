@@ -1,3 +1,4 @@
+import { persistedLink, receiptVersions } from '../debits/receipt-storage';
 import { receiptUrl } from '../debits/receipt-download';
 import { supabaseAdmin } from '../../config/supabase';
 import { logger } from '../../utils/logger';
@@ -115,8 +116,11 @@ export class AccountService {
     const rawDebits = allRawDebits || [];
     logger.info(`[EXPORT] Final debits count: ${rawDebits.length}`);
 
+    const versions = await receiptVersions(orgId);
     const debits: CombinedDebitItem[] = rawDebits.map((d: any) => {
-      const storedImage = getStoredReceipt(d.debit_reference);
+      const version = versions.get(d.id);
+      const local = version ? undefined : getStoredReceipt(d.id);
+      const storedImage = version ? undefined : local || getStoredReceipt(d.debit_reference);
       return {
         id: d.id,
         debit_reference: d.debit_reference,
@@ -126,8 +130,9 @@ export class AccountService {
         paid_to: d.paid_to,
         payment_method: d.payment_method,
         amount: Number(d.amount || 0),
-        has_receipt: Boolean(storedImage),
-        receipt_url: storedImage ? receiptUrl(origin, d.debit_reference, storedImage.buffer) : null,
+        has_receipt: Boolean(version || storedImage),
+        receipt_url: version ? persistedLink(origin, d.debit_reference, orgId, d.id, version)
+          : storedImage ? receiptUrl(origin, local ? d.id : d.debit_reference, storedImage.buffer) : null,
         created_at: d.created_at,
       };
     });

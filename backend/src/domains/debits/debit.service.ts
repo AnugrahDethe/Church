@@ -1,3 +1,4 @@
+import { persistReceipt, persistedLink, receiptVersions } from './receipt-storage';
 import { receiptUrl } from '../debits/receipt-download';
 import fs from 'fs';
 import path from 'path';
@@ -79,9 +80,10 @@ setInterval(() => {
 
 export class DebitService {
   /**
-   * Store ephemeral receipt image for receipt downloads
+   * Keep a local fallback and persist receipts across deployments
    */
-  storeReceiptImage(reference: string, base64Data: string) {
+  async storeReceiptImage(org: string, id: string, base64Data: string) {
+    const reference = id;
     try {
       let cleanBase64 = base64Data;
       let extension = 'png';
@@ -112,6 +114,7 @@ export class DebitService {
         logger.warn(`Failed to persist receipt to disk for ${reference}:`, diskErr);
       }
 
+      await persistReceipt(org, id, buffer, extension);
       logger.info(`Stored receipt image for debit ${reference} (${buffer.length} bytes)`);
     } catch (err) {
       logger.warn(`Failed to process receipt image for ${reference}:`, err);
@@ -154,7 +157,7 @@ export class DebitService {
   /**
    * List debit expenses for an organization with filtering & search
    */
-  async getDebits(orgId: string, query: DebitQueryInput): Promise<DebitExpense[]> {
+  async getDebits(orgId: string, query: DebitQueryInput, receiptIndex?: Map<string, string>): Promise<DebitExpense[]> {
     let qb = supabaseAdmin
       .from('debit_expenses')
       .select('*')
@@ -217,9 +220,10 @@ export class DebitService {
       }
     }
 
+    const versions = receiptIndex ?? await receiptVersions(orgId);
     return debits.map((d: any) => ({
       ...d,
-      has_receipt: receiptImageStore.has(d.debit_reference),
+      has_receipt: versions.has(d.id) || !!getStoredReceipt(d.id) || !!getStoredReceipt(d.debit_reference),
       profiles: profilesMap.get(d.created_by) || null,
     })) as DebitExpense[];
   }
@@ -251,7 +255,7 @@ export class DebitService {
 
     return {
       ...debit,
-      has_receipt: receiptImageStore.has(debit.debit_reference),
+      has_receipt: (await receiptVersions(orgId, debit.id)).has(debit.id) || !!getStoredReceipt(debit.id) || !!getStoredReceipt(debit.debit_reference),
       profiles: profile,
     } as DebitExpense;
   }
@@ -311,7 +315,7 @@ export class DebitService {
       throw internal('Failed to create debit expense: ' + (insertError?.message || 'Database error'));
     }
 
-    if (input.receipt_image?.trim()) this.storeReceiptImage(reference, input.receipt_image);
+    if (input.receipt_image?.trim()) await this.storeReceiptImage(orgId, debit.id, input.receipt_image);
 
     // 4. Log audit event
     try {
@@ -333,7 +337,7 @@ export class DebitService {
 
     return {
       ...debit,
-      has_receipt: receiptImageStore.has(debit.debit_reference),
+      has_receipt: receiptImageStore.has(debit.id),
     } as DebitExpense;
   }
 
@@ -341,7 +345,8 @@ export class DebitService {
    * Generate Genuine Microsoft Excel (.xlsx) OpenXML Workbook with receipt download links
    */
   async exportDebitsToSpreadsheet(orgId: string, origin?: string): Promise<{ buffer: Buffer; filename: string; contentType: string }> {
-    const debits = await this.getDebits(orgId, { limit: 1000, offset: 0 });
+    const versions = await receiptVersions(orgId);
+    const debits = await this.getDebits(orgId, { limit: 1000, offset: 0 }, versions);
 
     const { data: org } = await supabaseAdmin
       .from('organizations')
@@ -353,9 +358,10 @@ export class DebitService {
     const dateStamp = new Date().toISOString().split('T')[0];
     const filename = `Cash_Debit_Expenses_${dateStamp}.xlsx`;
 
-    // Map items and attach receipt links if available (checks memory + disk)
     const exportItems: DebitExportItem[] = debits.map((d) => {
-      const storedImage = getStoredReceipt(d.debit_reference);
+      const version = versions.get(d.id);
+      const local = version ? undefined : getStoredReceipt(d.id);
+      const storedImage = version ? undefined : local || getStoredReceipt(d.debit_reference);
       return {
         id: d.id,
         debit_reference: d.debit_reference,
@@ -365,7 +371,8 @@ export class DebitService {
         paid_to: d.paid_to,
         payment_method: d.payment_method,
         amount: d.amount,
-        receipt_url: storedImage ? receiptUrl(origin, d.debit_reference, storedImage.buffer) : null,
+        receipt_url: version ? persistedLink(origin, d.debit_reference, orgId, d.id, version)
+          : storedImage ? receiptUrl(origin, local ? d.id : d.debit_reference, storedImage.buffer) : null,
       };
     });
 
@@ -403,7 +410,7 @@ export class DebitService {
     debits.forEach((d) => {
       const amt = Number(d.amount || 0);
       grandTotal += amt;
-      const hasReceipt = getStoredReceipt(d.debit_reference) ? 'Yes (In Excel)' : 'No';
+      const hasReceipt = d.has_receipt ? 'Yes (In Excel)' : 'No';
 
       rows.push(
         [
