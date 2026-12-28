@@ -1,3 +1,4 @@
+import { workbookPart } from '../workbook';
 import { createDebitSchema } from '../../src/domains/debits/debit.schema';
 import { buildGenuineDebitXlsx, DebitExportItem } from '../../src/domains/debits/debit.xlsx.generator';
 
@@ -74,7 +75,7 @@ describe('Cash Debit / Expense Feature Unit Tests', () => {
           paid_to: 'MSEDCL',
           payment_method: 'UPI',
           amount: 2500,
-          receipt_buffer: null,
+          receipt_url: null,
         },
         {
           id: 'deb-2',
@@ -85,8 +86,7 @@ describe('Cash Debit / Expense Feature Unit Tests', () => {
           paid_to: 'Caterer',
           payment_method: 'Cash',
           amount: 1200,
-          receipt_buffer: Buffer.from('FAKE_PNG_BINARY_DATA'),
-          receipt_extension: 'png',
+          receipt_url: 'https://example.org/receipt?sig=test&id=2',
         },
       ];
 
@@ -94,6 +94,14 @@ describe('Cash Debit / Expense Feature Unit Tests', () => {
 
       expect(Buffer.isBuffer(buffer)).toBe(true);
       expect(buffer.length).toBeGreaterThan(500);
+
+      const sheet = workbookPart(buffer, 'xl/worksheets/sheet2.xml');
+      expect(sheet).toContain('Download receipt');
+      expect(sheet).toContain('No Receipt');
+      expect(sheet).toContain('<hyperlink ref="H4" r:id="rId1"/>');
+      expect(sheet).not.toContain('<hyperlink ref="H3"');
+      expect(workbookPart(buffer, 'xl/worksheets/_rels/sheet2.xml.rels'))
+        .toContain('https://example.org/receipt?sig=test&amp;id=2');
 
       // Verify ZIP standard signature (PK\x03\x04)
       expect(buffer[0]).toBe(0x50);

@@ -1,3 +1,11 @@
+jest.mock('../../src/config/supabase', () => ({
+  supabaseAdmin: {
+    from: () => ({
+      select: () => ({ eq: () => ({ single: async () => ({ data: { name: 'Grace Church' } }) }) }),
+    }),
+  },
+}));
+import { workbookPart } from '../workbook';
 import { offeringService } from '../../src/domains/offerings/offering.service';
 import {
   createOfferingSchema,
@@ -89,7 +97,7 @@ describe('Cash Offering Collection Unit Tests', () => {
   });
 
   describe('3. Excel / Spreadsheet Export Generation', () => {
-    it('should generate valid XML Spreadsheet buffer structure', async () => {
+    it('should generate an XLSX sheet with collection date, total and location', async () => {
       // Mock getOfferings
       jest.spyOn(offeringService, 'getOfferings').mockResolvedValueOnce([
         {
@@ -121,13 +129,12 @@ describe('Cash Offering Collection Unit Tests', () => {
 
       const result = await offeringService.exportOfferingsToSpreadsheet('org-1');
       expect(result.buffer).toBeDefined();
-      expect(result.contentType).toBe('application/vnd.ms-excel');
+      expect(result.contentType).toBe('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
-      const xmlContent = result.buffer.toString('utf8');
-      expect(xmlContent).toContain('OFF-20260922-001');
+      const xmlContent = workbookPart(result.buffer, 'xl/worksheets/sheet2.xml');
+      expect(xmlContent).toContain('2026-09-22');
       expect(xmlContent).toContain('5850');
       expect(xmlContent).toContain('Panvel');
-      expect(xmlContent).toContain('Admin Test');
     });
   });
 });
