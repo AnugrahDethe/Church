@@ -1,4 +1,6 @@
 import express, { Request, Response } from 'express';
+import { readFileSync } from 'node:fs';
+import rateLimit from 'express-rate-limit';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
@@ -29,15 +31,28 @@ app.use(helmet({
   crossOriginOpenerPolicy: false,
 }));
 
+const meetingShell = readFileSync('meeting/index.html', 'utf8');
 app.use('/faithly/room', (req, res, next) => {
   // WebKit can require an explicit WebSocket source even for the page's own host.
   const host = req.get('host');
   if (!host || !/^[a-z0-9.-]+(:[0-9]{1,5})?$/i.test(host)) return res.sendStatus(400);
+  const large = req.path === '/large.html';
+  const media = large ? process.env.LIVEKIT_URL || '' : '';
+  if (large && (process.env.MEETING_PROVIDER !== 'sfu' || !/^wss:\/\/[a-z0-9.-]+(:[0-9]{1,5})?\/?$/i.test(media))) {
+    return res.sendStatus(503);
+  }
   res.set('Content-Security-Policy', [
     "default-src 'none'", "script-src 'self'", "style-src 'unsafe-inline'",
     "media-src 'self' blob:", "frame-ancestors 'none'", "base-uri 'none'",
-    "connect-src 'self' wss://" + host,
+    "connect-src 'self' wss://" + host + (large ? ' ' + media.replace(/\/$/, '') + ' ' + media.replace(/^wss:/,'https:').replace(/\/$/,'') : ''),
   ].join('; '));
+  if (large) {
+    return res.set('Cache-Control', 'no-store').type('html').send(meetingShell.replace(
+      '<script src="room.js"></script>',
+      '<script src="client.js"></script><script src="large.js" data-server="' + media + '"></script>'
+    ));
+  }
+  if (req.path === '/client.js') return res.sendFile(require.resolve('livekit-client'));
   next();
 }, express.static('meeting', { index: 'index.html' }));
 
@@ -61,7 +76,13 @@ app.use(morgan('combined', {
 }));
 
 // Rate limiting
-app.use('/api', globalLimiter);
+// Many attendees share a single church Wi-Fi address. Apply a per-account
+// limit after authentication in addition to a shared meeting traffic limit.
+const meetingTraffic = rateLimit({ windowMs: 60000, max: 1500, standardHeaders: true, legacyHeaders: false });
+app.use('/api', (req, res, next) => {
+  const path = '/' + env.API_VERSION + '/announcements/meetings';
+  return (req.path === path || req.path.startsWith(path + '/') ? meetingTraffic : globalLimiter)(req, res, next);
+});
 
 // Health check (lightweight endpoint for Render & UptimeRobot keep-awake pings)
 app.get('/health', (_req: Request, res: Response) => {

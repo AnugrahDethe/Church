@@ -8,14 +8,15 @@ import { z } from 'zod';
 import { requirePermission } from '../../middleware/org.middleware';
 import { AppError, forbidden, notFound } from '../../utils/errors';
 import { announcementService } from './announcement.service';
-import { meshEnabled, meshSession, closeRoom } from './mesh';
+import { meshEnabled, meshSession, closeRoom, activeMeshRooms } from './mesh';
 
 export const meetingRoutes = Router();
 const invitation = (id: string) => 'Join in Faithly · Meeting code: ' + id;
 const roomName = (org: string, id: string) => 'faithly-' + org + '-' + id;
+const largeRooms = () => process.env.MEETING_PROVIDER === 'sfu';
 
 function localVideo() {
-  return process.env.NODE_ENV === 'development' && process.env.LIVEKIT_URL === 'ws://127.0.0.1:7880';
+  return !largeRooms() && process.env.NODE_ENV === 'development' && process.env.LIVEKIT_URL === 'ws://127.0.0.1:7880';
 }
 
 // Only the optional local iPhone test process writes this file. Never trust a client-supplied host.
@@ -63,7 +64,7 @@ async function session(req: Request, video: ReturnType<typeof videoService>, id:
     ttl: '5m',
   });
   token.addGrant({ roomJoin: true, room: roomName(req.organizationId!, id), canPublish: true, canSubscribe: true });
-  return { id, title, host, serverUrl: video.url, token: await token.toJwt() };
+  return { id, title, host, serverUrl: video.url, token: await token.toJwt(), provider: largeRooms() ? 'sfu' : undefined };
 }
 
 async function existing(req: Request, video?: ReturnType<typeof videoService>) {
@@ -77,19 +78,45 @@ async function existing(req: Request, video?: ReturnType<typeof videoService>) {
     return { item, id, org, name, host: item.created_by === req.user!.id };
   }
   const item = await announcementService.getAnnouncementById(org, id);
-  if (item.message !== invitation(id) || !(Date.parse(item.expires_at) > Date.now())) {
+  // The invitation can age out of the announcement feed during an ongoing room.
+  if (item.message !== invitation(id) || (!meshEnabled() && !largeRooms() && !(Date.parse(item.expires_at) > Date.now()))) {
     throw notFound('This meeting invitation is no longer available.');
   }
   return { item, id, org, name: roomName(org, id), host: item.created_by === req.user!.id };
 }
 
 // Mounted after requireAuth and requireOrganization in the announcements router.
-meetingRoutes.get('/status', (_req, res) => {
-  if (meshEnabled()) return res.set('Cache-Control', 'no-store').json({ provider: 'webrtc', localOnly: false });
-  res.set('Cache-Control', 'no-store').json({ localOnly: localVideo(), wifi: !!testNetwork() });
+meetingRoutes.get('/status', async (req, res, next) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const org = req.organizationId!;
+    const list = req.query.rooms === '1';
+    if (meshEnabled()) return res.json({ provider: 'webrtc', localOnly: false,
+      rooms: list ? activeMeshRooms(org) : undefined });
+    const rooms = [];
+    if (list && !localVideo()) {
+      const prefix = roomName(org, '');
+      for (const room of await videoService(req).rooms.listRooms()) {
+        if (!room.name.startsWith(prefix)) continue;
+        const id = room.name.slice(prefix.length);
+        if (!z.string().uuid().safeParse(id).success) continue;
+        try {
+          const { title, startedAt } = JSON.parse(room.metadata);
+          if (typeof title === 'string' && Number.isFinite(startedAt)) {
+            rooms.push({ id, title, startedAt, participants: room.numParticipants });
+          }
+        } catch { /* Ignore rooms managed by another application. */ }
+      }
+    }
+    res.json({ provider: largeRooms() ? 'sfu' : undefined, localOnly: localVideo(), wifi: !!testNetwork(), rooms });
+  } catch (error) { next(error); }
 });
 
-meetingRoutes.post('/', requirePermission('announcements.create'), async (req, res, next) => {
+meetingRoutes.post('/', (req, res, next) => {
+  // These admin portal roles can host without granting them general announcement access.
+  if (['SECRETARY', 'WORSHIP_ADMIN'].includes(req.role?.name?.toUpperCase() || '')) return next();
+  return requirePermission('announcements.create')(req, res, next);
+}, async (req, res, next) => {
   try {
     const { title } = z.object({ title: z.string().trim().min(1).max(120) }).parse(req.body);
     if (meshEnabled()) {
@@ -97,7 +124,7 @@ meetingRoutes.post('/', requirePermission('announcements.create'), async (req, r
       const org = req.organizationId!;
       const data = meshSession(req, id, title, true, true);
       try {
-        await announcementService.createAnnouncement(org, req.user!.id, { title, message: invitation(id) }, id, data.expires);
+        await announcementService.createAnnouncement(org, req.user!.id, { title, message: invitation(id) }, id);
       } catch (error) {
         closeRoom(org + ':' + id);
         throw error;
@@ -112,7 +139,8 @@ meetingRoutes.post('/', requirePermission('announcements.create'), async (req, r
     // Do not notify the church if the media server cannot create a room.
     await video.rooms.createRoom({
       name, emptyTimeout: 600, departureTimeout: 300,
-      metadata: localVideo() ? JSON.stringify({ title, created_by: req.user!.id }) : undefined,
+      maxParticipants: largeRooms() ? 150 : undefined,
+      metadata: JSON.stringify({ title, created_by: req.user!.id, startedAt: Date.now() }),
     });
     try {
       if (!localVideo()) {

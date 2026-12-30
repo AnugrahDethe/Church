@@ -1,6 +1,6 @@
 # Phone notifications
 
-1. Apply database/migrations/20261222_church_push.sql to Supabase with pg_net available. The trigger uses the Expo push endpoint without an access token. If Expo push security is enabled, configure server-side authorization before rollout.
+1. If church_push_devices is absent, run database/setup-meeting-alerts.sql once in the Supabase SQL editor. This combines the Realtime and push migrations. If church push is already installed, apply only database/migrations/20261228_meeting_push.sql. The trigger uses the Expo push endpoint without an access token. If Expo push security is enabled, configure server-side authorization before rollout.
 2. For Android, register com.anonymous.graceconnect in Firebase. Provide the matching google-services.json as mobile/google-services.json locally or set GOOGLE_SERVICES_JSON to an EAS file variable containing it. Configure the Firebase Cloud Messaging v1 service account in EAS credentials. Keep the service account key out of the app.
 3. Configure Apple push credentials in EAS for com.graceconnect.app. Build and install a fresh native app for each target using the mobile directory. Existing installations need a native update. Expo Go skips registration.
 4. Sign in, select a church and allow notifications. Background the app and add an announcement and a church prayer from another device. Check the notification shade, then repeat with the app closed. Verify that an unrelated member receives no private prayer alert. Foreground alerts retain the existing in-app banner.
@@ -13,13 +13,20 @@ Registration follows the active church and Supabase session. Delivery is best ef
 
 Use the built-in WebRTC provider for an embedded call inside Faithly. No browser handoff or separate video account is needed. Both devices must run the updated JavaScript with React Native WebView available.
 
-1. Apply the church push migration and then `database/migrations/20261228_meeting_push.sql` for meeting notifications. Use a test church while testing. Starting a meeting creates a real announcement.
+1. Complete the notification setup above. Use a test church while testing. Starting a meeting creates a real announcement.
 2. Deploy one instance of the updated backend with `MEETING_PROVIDER=webrtc`. Serve the API and /faithly/room/ on the same trusted HTTPS origin and forward WebSocket upgrades at /faithly/signal. The backend Dockerfile includes the room assets. The Render blueprint sets the provider for new deployments. Set it manually for an existing service.
 3. For different networks, configure a self-hosted coturn relay with REST authentication. Set `MEETING_TURN_URL` to comma-separated TURN URLs and `MEETING_TURN_SECRET` to the matching shared secret on the backend only. Without the relay, calls rely on direct network connectivity. Participants may learn each other's network addresses.
 4. Point the app at the deployed API. For Expo Go with local Metro, set `EXPO_PUBLIC_MEETING_API_URL=https://your-api.example.org/api/v1` in mobile/.env.local using your real API hostname. Use the same database and authentication project as the main API. Restart Metro. Installed apps built without WebView require a rebuild.
-5. With two separate church accounts, start a meeting on one phone and join by code on the other. Enable the microphone and camera separately and grant permissions. Check sound and video both ways, turn each off, then test Leave and End for all. Verify on physical iOS and Android devices before rollout. Keep the app in the foreground.
+5. Have an admin start a room. On a member phone and a second admin phone, tap Join meeting under Live meetings or tap the alert. Enable the microphone and camera separately and grant permissions. Check sound and video both ways, turn each off, then test Leave and End for all. Verify on physical iOS and Android devices before rollout. Keep the app in the foreground.
 
-Rooms support four people for four hours. Signaling state is in memory. Restarting the API ends active calls and can leave expired room links visible until their announcements expire. For the alternative native LiveKit setup below, use MEETING_PROVIDER=livekit.
+Direct rooms support four people. Connected calls have no application duration cutoff. Empty direct rooms expire after five minutes. Signaling state is in memory. Restarting the API ends active calls and can leave expired room links visible until their announcements expire. For the alternative native LiveKit setup below, use MEETING_PROVIDER=livekit.
+
+### Large embedded rooms
+
+1. Provision a self-hosted LiveKit SFU with a trusted TLS hostname, public media connectivity and TURN for restricted networks. Render handles authorization and room discovery. The separate SFU handles media.
+2. Set LIVEKIT_URL to the bare wss:// hostname, LIVEKIT_API_KEY and LIVEKIT_API_SECRET in the backend environment. Keep credentials off devices. Set MEETING_PROVIDER=sfu on Render and in any blueprint managing it. Deploy when existing rooms are empty.
+3. The backend requests 150 seats per room. Phones show up to four tiles including the local preview and prioritize speakers. Active rooms have no application duration cutoff. The five-minute access token controls admission. Infrastructure and network limits still apply.
+4. Load-test in staging with 100 to 150 participants and realistic active speakers, Wi-Fi and cellular devices. Verify CPU, bandwidth and relay costs before rollout. To switch back, set MEETING_PROVIDER=webrtc after draining the rooms.
 
 ### LiveKit local Windows testing
 

@@ -14,6 +14,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { announcementService, Announcement } from '../../../services/announcement.service';
 import { useOrganization } from '../../../hooks/useOrganization';
+import { isMeetingInvite } from '../../../utils/meetings';
+import { joinMeetingNotification } from '../../../lib/meeting-notifications';
 import { useSidebarStore } from '../../../store/sidebar.store';
 import { useLanguageStore } from '../../../store/language.store';
 
@@ -113,7 +115,9 @@ export default function MemberAnnouncementsScreen() {
             <TouchableOpacity
               key={item.id}
               style={styles.card}
-              onPress={() => setSelectedAnnouncement(item)}
+              onPress={() => isMeetingInvite(item.message, item.id)
+                ? void joinMeetingNotification(item.id, item.organization_id)
+                : setSelectedAnnouncement(item)}
               activeOpacity={0.85}
             >
               <View style={styles.cardHeader}>
@@ -129,12 +133,12 @@ export default function MemberAnnouncementsScreen() {
                 <Ionicons name="chevron-forward" size={18} color={MUTED} />
               </View>
 
-              <Text style={styles.cardMessagePreview} numberOfLines={3}>
-                {item.message}
-              </Text>
+              {!isMeetingInvite(item.message, item.id) &&
+                <Text style={styles.cardMessagePreview} numberOfLines={3}>{item.message}</Text>}
 
               <View style={styles.cardFooter}>
-                <Text style={styles.readMoreText}>Tap to read full announcement</Text>
+                <Text style={styles.readMoreText}>{isMeetingInvite(item.message, item.id)
+                  ? (language === 'hi' ? 'मीटिंग में जुड़ें' : 'Join meeting') : 'Tap to read full announcement'}</Text>
               </View>
             </TouchableOpacity>
           ))

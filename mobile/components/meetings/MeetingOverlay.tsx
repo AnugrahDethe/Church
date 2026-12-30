@@ -12,7 +12,7 @@ export default function MeetingOverlay() {
   }, [call, orgId, leave]);
   if (!call || call.orgId !== orgId) return null;
   // Load native WebRTC only for an active meeting on a supported build.
-  const MeetingRoom = call.provider === 'webrtc'
+  const MeetingRoom = call.provider === 'webrtc' || call.provider === 'sfu'
     ? (require('./FaithlyMeet') as typeof import('./FaithlyMeet')).default
     : (require('./MeetingRoom') as typeof import('./MeetingRoom')).default;
   return (

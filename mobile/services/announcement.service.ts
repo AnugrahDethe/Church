@@ -26,9 +26,9 @@ class AnnouncementService {
   /**
    * Get active (unexpired) announcements for authorized church
    */
-  async getAnnouncements(orgId: string): Promise<Announcement[]> {
+  async getAnnouncements(orgId: string, api = CONFIG.API_URL): Promise<Announcement[]> {
     const response = await authenticatedFetch(
-      `${CONFIG.API_URL}/announcements`,
+      `${api}/announcements`,
       { method: 'GET' },
       orgId
     );

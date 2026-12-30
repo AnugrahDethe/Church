@@ -28,7 +28,8 @@ const app = express();
 app.use(express.json());
 app.use((req, _res, next) => {
   req.user = { id: req.get('user') || 'host', user_metadata: {} } as any;
-  req.organizationId = 'church';
+  req.organizationId = req.get('church') || 'church';
+  req.role = { id: 'test', name: req.get('role') || 'MEMBER', permissions: [] };
   next();
 });
 app.use(meetingRoutes);
@@ -110,9 +111,14 @@ it('authenticates peers, routes signals, caps rooms and disconnects everyone on 
     const join = (user:string) => request(app).post('/' + id + '/join').set('user',user);
     const host = connect(token);
     expect((await read(host)).peers).toEqual([]);
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 5 * 3600000);
+    const visible = await request(app).get('/status?rooms=1').set('user','member').expect(200);
+    expect(visible.body.rooms).toEqual([{ id, title: 'Prayer', participants: 1, startedAt: expect.any(Number) }]);
+    expect((await request(app).get('/status?rooms=1').set('church','other')).body.rooms).toEqual([]);
     expect((await once(connect(token), 'close'))[0]).toBe(4003);
     const member = connect((await join('member').expect(200)).body.data.token);
     expect((await read(member)).peers[0].id).toBe('host');
+    clock.mockRestore();
     const message = read(member);
     host.send(JSON.stringify({type:'offer',from:'fake',to:'member',value:'example'}));
     expect(await message).toEqual({type:'offer',from:'host',value:'example'});
@@ -125,10 +131,34 @@ it('authenticates peers, routes signals, caps rooms and disconnects everyone on 
     const closed = once(member, 'close');
     await request(app).post('/' + id + '/end').expect(204);
     expect((await closed)[0]).toBe(4001);
+    expect((await request(app).get('/status?rooms=1')).body.rooms).toEqual([]);
     await join('member').expect(404);
   } finally {
     for (const socket of hub.clients) socket.terminate();
     hub.close();
     server.close();
   }
+});
+
+it.each(['SECRETARY','WORSHIP_ADMIN'])('allows a %s to host and lists only their church SFU room', async role => {
+  process.env.MEETING_PROVIDER = 'sfu';
+  const create = jest.spyOn(RoomServiceClient.prototype, 'createRoom');
+  const { body: { data } } = await post().set('user','other-admin').set('role',role).expect(201);
+  expect(data.provider).toBe('sfu');
+  const { name, metadata, maxParticipants } = create.mock.calls[0][0];
+  expect(maxParticipants).toBe(150);
+  jest.spyOn(RoomServiceClient.prototype, 'listRooms').mockResolvedValue([
+    { name, metadata, numParticipants: 101 },
+    { name: 'faithly-other-' + data.id, metadata, numParticipants: 10 },
+  ] as any);
+  const visible = await request(app).get('/status?rooms=1').set('user','member').expect(200);
+  expect(visible.body.rooms).toEqual([{id:data.id, title:'Prayer', startedAt:expect.any(Number), participants:101}]);
+  const [, , invitation] = announcements.createAnnouncement.mock.calls[0];
+  announcements.getAnnouncementById.mockResolvedValue({
+    ...invitation, id:data.id, organization_id:'church', created_by:'other-admin',
+    expires_at:'2000-01-01', created_at:'', updated_at:'',
+  });
+  const joined = await request(app).post('/' + data.id + '/join').set('user','host').expect(200);
+  expect(joined.body.data.host).toBe(false);
+  expect(JSON.parse(joined.body.data.token).room).toBe(name);
 });

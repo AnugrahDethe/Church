@@ -14,6 +14,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { announcementService, Announcement } from '../../../services/announcement.service';
 import { useOrganization } from '../../../hooks/useOrganization';
+import { isMeetingInvite } from '../../../utils/meetings';
+import { joinMeetingNotification } from '../../../lib/meeting-notifications';
 import { useSidebarStore } from '../../../store/sidebar.store';
 import { useLanguageStore } from '../../../store/language.store';
 
@@ -175,6 +177,13 @@ export default function AdminAnnouncementsScreen() {
         ) : (
           announcements.map((item) => {
             const isDeleting = deletingId === item.id;
+            if (isMeetingInvite(item.message, item.id)) return (
+              <TouchableOpacity key={item.id} style={styles.card} accessibilityRole="button"
+                onPress={() => void joinMeetingNotification(item.id, item.organization_id)}>
+                <Text style={styles.cardTitle}>{item.title}</Text>
+                <Text style={styles.cardMessage}>{language === 'hi' ? 'मीटिंग में जुड़ें' : 'Join meeting'}</Text>
+              </TouchableOpacity>
+            );
 
             return (
               <View key={item.id} style={styles.card}>

@@ -1,15 +1,16 @@
 import { useCallback, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Platform, RefreshControl, ScrollView, Share,
+  ActivityIndicator, AppState, Platform, RefreshControl, ScrollView,
   StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { callingIssue, localMeetingMode, useMeetingStore } from '../../store/meeting.store';
+import { callingIssue, meetingStatus, type LiveRoom, type MeetingMode, meetingApi, useMeetingStore } from '../../store/meeting.store';
 import { useOrganization } from '../../hooks/useOrganization';
 import { useLanguageStore } from '../../store/language.store';
-import { Announcement, announcementService } from '../../services/announcement.service';
+import { useNotificationStore } from '../../store/notification.store';
+import { announcementService } from '../../services/announcement.service';
 import { isMeetingInvite } from '../../utils/meetings';
 
 type ActionProps = {
@@ -31,18 +32,20 @@ function Action({ icon, label, onPress, secondary, disabled }: ActionProps) {
 }
 
 export default function MeetingsView({ admin }: { admin: boolean }) {
-  const { orgId, organization } = useOrganization();
+  const { orgId, organization, role } = useOrganization();
   // Never carry an invitation or a room draft across churches.
-  return <ChurchMeetings key={orgId} orgId={orgId} name={organization?.name} admin={admin} />;
+  return <ChurchMeetings key={orgId} orgId={orgId} name={organization?.name}
+    admin={admin || role?.name === 'CHURCH_OWNER'} />;
 }
 
 function ChurchMeetings({ orgId, name, admin }: { orgId: string | null; name?: string; admin: boolean }) {
   const { t, language } = useLanguageStore();
   const hi = language === 'hi';
   const [input, setInput] = useState('');
-  const [mode, setMode] = useState<'remote' | 'desktop' | 'wifi' | 'webrtc' | null>(null);
+  const [mode, setMode] = useState<MeetingMode | null>(null);
   const localOnly = mode === 'desktop' || mode === 'wifi';
   const issue = [
+    !mode && (hi ? 'मीटिंग सर्वर से कनेक्ट नहीं हुआ।' : 'Meeting server unavailable. Tap refresh to retry.'),
     mode && callingIssue(mode),
     mode === 'desktop' && Platform.OS !== 'web'
       ? (hi ? 'अभी मीटिंग केवल सर्वर वाले कंप्यूटर पर उपलब्ध हैं।' : 'The meeting server currently accepts calls only on the server computer.')
@@ -50,7 +53,7 @@ function ChurchMeetings({ orgId, name, admin }: { orgId: string | null; name?: s
   ].filter(Boolean).join('\n');
   const [draft, setDraft] = useState(false);
   const [title, setTitle] = useState('');
-  const [invites, setInvites] = useState<Announcement[]>([]);
+  const [invites, setInvites] = useState<LiveRoom[]>([]);
   const [loading, setLoading] = useState(false);
   const posting = useMeetingStore(s => s.busy);
   const call = useMeetingStore(s => s.call);
@@ -61,29 +64,48 @@ function ChurchMeetings({ orgId, name, admin }: { orgId: string | null; name?: s
   const join = hi ? 'जुड़ें' : 'Join meeting';
   const roomTitle = title.trim() || (hi ? 'चर्च मीटिंग' : 'Church meeting');
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (silent = false) => {
     if (!orgId) return;
     const id = ++request.current;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setFailed(false);
+    let serverReached = false;
     try {
-      const local = await localMeetingMode(orgId);
+      const { mode: local, rooms } = await meetingStatus(orgId, true);
       if (id !== request.current) return;
+      serverReached = true;
       setMode(local);
-      const items = local !== 'remote' ? [] : await announcementService.getAnnouncements(orgId);
-      if (id === request.current) {
-        setInvites(items.filter(item => item.organization_id === orgId && isMeetingInvite(item.message, item.id)));
+      if (rooms) {
+        setInvites([...rooms].sort((a,b) => b.startedAt - a.startedAt));
+      } else if (!['desktop', 'wifi'].includes(local)) {
+        // Older deployments only publish the room through announcements.
+        const items = await announcementService.getAnnouncements(orgId, meetingApi);
+        if (id === request.current) setInvites(items
+          .filter(item => item.organization_id === orgId && isMeetingInvite(item.message, item.id))
+          .map(item => ({ id: item.id, title: item.title, startedAt: Date.parse(item.created_at) })));
       }
     } catch {
-      if (id === request.current) setFailed(true);
+      if (id === request.current) {
+        if (!serverReached) setMode(null);
+        setFailed(true);
+      }
     } finally {
       if (id === request.current) setLoading(false);
     }
   }, [orgId]);
 
   useFocusEffect(useCallback(() => {
-    if (!call) void refresh();
-    return () => { request.current++; };
+    if (call) return;
+    void refresh();
+    const unsubscribe = useNotificationStore.subscribe((state, prev) => {
+      const banner = state.activeBanner;
+      if (banner && banner !== prev.activeBanner && isMeetingInvite(banner.message, banner.sourceId)) void refresh(true);
+    });
+    const foreground = AppState.addEventListener('change', state => {
+      if (state === 'active') void refresh(true);
+    });
+    const tick = setInterval(() => { if (AppState.currentState === 'active') void refresh(true); }, 30000);
+    return () => { request.current++; unsubscribe(); foreground.remove(); clearInterval(tick); };
   }, [refresh, call]));
 
   async function open(id?: string) {
@@ -99,23 +121,10 @@ function ChurchMeetings({ orgId, name, admin }: { orgId: string | null; name?: s
     }
   }
 
-  async function share(item: Announcement) {
-    try {
-      if (Platform.OS === 'web') {
-        await navigator.clipboard.writeText(item.id);
-        setNotice(hi ? 'कोड कॉपी हुआ।' : 'Code copied.');
-      } else {
-        await Share.share({ message: item.title + '\n' + item.message });
-      }
-    } catch {
-      setNotice(hi ? 'कोड कॉपी नहीं हुआ।' : 'Could not share the meeting code.');
-    }
-  }
-
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={s.page}>
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor="#a78bfa" />}>
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void refresh()} tintColor="#a78bfa" />}>
         <View style={s.header}>
           <View style={s.badge}><Ionicons name="videocam" size={26} color="#c4b5fd" /></View>
           <View style={s.flex}>
@@ -132,14 +141,39 @@ function ChurchMeetings({ orgId, name, admin }: { orgId: string | null; name?: s
         {mode === 'webrtc' && <Text style={s.hint}>{hi
           ? 'Faithly Meet में अधिकतम 4 लोग जुड़ सकते हैं। सीधे कॉल में दूसरे प्रतिभागी आपका नेटवर्क पता देख सकते हैं।'
           : 'Up to 4 people can join. Direct calls may share your network address with participants.'}</Text>}
-        {!!issue && <Text accessibilityRole="alert" style={s.link}>{issue}</Text>}
-        {admin && mode && !issue && !draft && (
-          <Action icon="add-circle-outline" label={hi ? 'नई मीटिंग' : 'New meeting'} onPress={() => {
+        {!!issue && (mode || failed) && <Text accessibilityRole="alert" style={s.link}>{issue}</Text>}
+        {(!localOnly || failed) && <>
+        <View style={s.header}>
+          <Text style={[s.heading, s.flex]}>{hi ? 'लाइव मीटिंग' : 'Live meetings'}</Text>
+          {loading ? <ActivityIndicator color="#c4b5fd" /> : (
+            <TouchableOpacity accessibilityLabel={hi ? 'रीफ़्रेश करें' : 'Refresh meetings'}
+              accessibilityRole="button" hitSlop={12} onPress={() => void refresh()}>
+              <Ionicons name="refresh" color="#c4b5fd" size={22} />
+            </TouchableOpacity>
+          )}
+        </View>
+        {failed && mode && <Text style={s.hint}>{hi ? 'निमंत्रण लोड नहीं हुए। रीफ़्रेश करें।' : 'Could not load live meetings. Tap refresh to retry.'}</Text>}
+        {!failed && !loading && !invites.length && <Text style={s.hint}>{hi
+          ? 'अभी कोई लाइव मीटिंग नहीं है।'
+          : 'No live meetings right now.'}</Text>}
+        {invites.map(item => (
+          <View key={item.id} style={s.card}>
+            <Text style={s.heading}>{item.title}</Text>
+            <Text style={s.hint}>{hi ? 'लाइव' : 'Live'} · {new Date(item.startedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+              {item.participants !== undefined ? ' · ' + item.participants + (hi ? ' जुड़े हैं' : ' connected') : ''}</Text>
+            <Action icon="videocam-outline" disabled={!!issue || posting} label={join} onPress={() => open(item.id)} />
+
+          </View>
+        ))}
+        </>}
+        {admin && !draft && (
+          <Action icon="videocam" label={hi ? 'मीटिंग शुरू करें' : 'Start meeting'} onPress={() => {
             setNotice('');
             setDraft(true);
+            if (!mode && !loading) void refresh();
           }} />
         )}
-        {draft && admin && !issue && (
+        {draft && admin && (
           <View style={s.card}>
             <View style={s.header}>
               <Text style={[s.heading, s.flex]}>{hi ? 'नई मीटिंग' : 'New meeting'}</Text>
@@ -152,45 +186,23 @@ function ChurchMeetings({ orgId, name, admin }: { orgId: string | null; name?: s
               placeholder={hi ? 'मीटिंग का नाम (वैकल्पिक)' : 'Meeting title (optional)'}
               maxLength={120} placeholderTextColor="#94a3b8" />
             <Text style={s.hint}>{hi ? 'केवल आपके चर्च के सदस्य जुड़ सकते हैं।' : 'Only members of your church can join.'}</Text>
-            <Action icon="videocam" disabled={posting || !orgId} onPress={() => open()}
+            {issue && <Action secondary icon="refresh" disabled={loading || !orgId} onPress={() => void refresh()}
+              label={loading ? t('loading') : hi ? 'सर्वर फिर से जाँचें' : 'Retry connection'} />}
+            <Action icon="videocam" disabled={!!issue || posting || !orgId} onPress={() => open()}
               label={posting ? t('loading') : localOnly ? 'Start local test meeting' : (hi ? 'मीटिंग शुरू करें और सभी को सूचित करें' : 'Start meeting & notify church')} />
           </View>
         )}
 
         {!!notice && <Text accessibilityRole="alert" style={s.link}>{notice}</Text>}
-        <View style={s.card}>
+        {localOnly && <View style={s.card}>
           <Text style={s.heading}>{hi ? 'कोड से जुड़ें' : 'Join with a code'}</Text>
           <TextInput style={s.input} editable={!issue && !posting} autoCapitalize="none" autoCorrect={false} value={input}
             onChangeText={value => { setNotice(''); setInput(value); }} onSubmitEditing={() => open(input)}
             placeholder={hi ? 'Faithly मीटिंग कोड' : 'Faithly meeting code'}
             placeholderTextColor="#94a3b8" returnKeyType="go" />
           <Action icon="enter-outline" label={join} disabled={!!issue || posting || !input.trim()} onPress={() => open(input)} />
-        </View>
+        </View>}
 
-        {(!localOnly || failed) && <>
-        <View style={s.header}>
-          <Text style={[s.heading, s.flex]}>{hi ? 'चर्च के निमंत्रण' : 'Church invitations'}</Text>
-          {loading ? <ActivityIndicator color="#c4b5fd" /> : (
-            <TouchableOpacity accessibilityLabel={hi ? 'रीफ़्रेश करें' : 'Refresh invitations'}
-              accessibilityRole="button" hitSlop={12} onPress={refresh}>
-              <Ionicons name="refresh" color="#c4b5fd" size={22} />
-            </TouchableOpacity>
-          )}
-        </View>
-        {failed && <Text style={s.hint}>{hi ? 'निमंत्रण लोड नहीं हुए। रीफ़्रेश करें।' : 'Could not load invitations. Tap refresh to retry.'}</Text>}
-        {!failed && !loading && !invites.length && <Text style={s.hint}>{hi
-          ? 'चर्च की घोषणाओं में पोस्ट किए गए मीटिंग निमंत्रण यहाँ दिखेंगे।'
-          : 'Meetings started by your church will appear here.'}</Text>}
-        {invites.map(item => (
-          <View key={item.id} style={s.card}>
-            <Text style={s.heading}>{item.title}</Text>
-            <Text style={s.hint}>{hi ? 'प्रकाशित' : 'Posted'} · {new Date(item.created_at).toLocaleString()}</Text>
-            <Action icon="videocam-outline" disabled={!!issue || posting} label={join} onPress={() => open(item.id)} />
-            {admin && <Action secondary icon="share-outline" onPress={() => share(item)}
-              label={Platform.OS === 'web' ? (hi ? 'कोड कॉपी करें' : 'Copy code') : (hi ? 'निमंत्रण भेजें' : 'Share invitation')} />}
-          </View>
-        ))}
-        </>}
       </ScrollView>
     </SafeAreaView>
   );

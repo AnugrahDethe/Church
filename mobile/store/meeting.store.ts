@@ -10,7 +10,7 @@ export type Call = {
   id: string;
   orgId: string;
   title: string;
-  provider?: 'webrtc';
+  provider?: 'webrtc' | 'sfu';
   serverUrl: string;
   token: string;
   host: boolean;
@@ -25,14 +25,18 @@ type State = {
   end: () => Promise<void>;
 };
 
-const api = process.env.EXPO_PUBLIC_MEETING_API_URL || CONFIG.API_URL;
-export const roomPage = api.split('/api/')[0] + '/faithly/room/';
-const endpoint = api + '/announcements/meetings';
+// Metro's LAN origin is HTTP. Native calls need a secure origin even in Expo Go.
+const configuredApi = process.env.EXPO_PUBLIC_MEETING_API_URL?.trim() || CONFIG.API_URL;
+export const meetingApi = (Platform.OS !== 'web' && !configuredApi.startsWith('https://')
+  ? 'https://church-3da4.onrender.com/api/v1'
+  : configuredApi).replace(/\/+$/, '');
+export const roomPage = new URL('/faithly/room/', meetingApi).href;
+const endpoint = meetingApi + '/announcements/meetings';
 
 export function callingIssue(mode: string) {
-  if (mode === 'webrtc') {
+  if (mode === 'webrtc' || mode === 'sfu') {
     if (Platform.OS === 'web') return 'Join Faithly Meet from the iPhone or Android app.';
-    return api.startsWith('https://') ? null : 'Faithly Meet needs an HTTPS meeting server for camera and microphone access.';
+    return null;
   }
   if (Platform.OS === 'web') return null;
   if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
@@ -44,12 +48,15 @@ export function callingIssue(mode: string) {
   return null;
 }
 
-export async function localMeetingMode(orgId: string) {
-  const res = await authenticatedFetch(endpoint + '/status', {}, orgId);
+export type LiveRoom = { id: string; title: string; startedAt: number; participants?: number };
+export type MeetingMode = 'remote' | 'desktop' | 'wifi' | 'webrtc' | 'sfu';
+export async function meetingStatus(orgId: string, list = false): Promise<{mode: MeetingMode; rooms?: LiveRoom[]}> {
+  const res = await authenticatedFetch(endpoint + (list ? '/status?rooms=1' : '/status'), {}, orgId);
   if (!res.ok) throw new Error('Cannot check meeting server.');
   const status = await res.json();
-  if (status.provider === 'webrtc') return 'webrtc';
-  return status.localOnly ? (status.wifi ? 'wifi' : 'desktop') : 'remote';
+  const mode = status.provider === 'webrtc' || status.provider === 'sfu' ? status.provider
+    : status.localOnly ? (status.wifi ? 'wifi' : 'desktop') : 'remote';
+  return { mode, rooms: status.rooms };
 }
 
 export const useMeetingStore = create<State>((set, get) => ({
@@ -62,7 +69,7 @@ export const useMeetingStore = create<State>((set, get) => ({
     if ('id' in request && !id) throw new Error('Enter a valid Faithly meeting code.');
     set({ busy: true });
     try {
-      const issue = callingIssue(await localMeetingMode(orgId));
+      const issue = callingIssue((await meetingStatus(orgId)).mode);
       if (issue) throw new Error(issue);
       const response = await authenticatedFetch(id ? endpoint + '/' + id + '/join' : endpoint, {
         method: 'POST', body: JSON.stringify(id ? {} : request),

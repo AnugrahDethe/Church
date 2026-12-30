@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { roomPage, useMeetingStore, type Call } from '../../store/meeting.store';
@@ -8,7 +8,8 @@ export default function FaithlyMeet({ call }: { call: Call }) {
   const leave = useMeetingStore(s => s.leave);
   const end = useMeetingStore(s => s.end);
   const [failed, setFailed] = useState(false);
-  const uri = roomPage + '#' + encodeURIComponent(call.token);
+  const page = call.provider === 'sfu' ? roomPage + 'large.html' : roomPage;
+  const uri = page + '#' + encodeURIComponent(call.token);
   function confirmEnd() {
     Alert.alert('End meeting for everyone?', 'Everyone will be disconnected.', [
       { text: 'Cancel', style: 'cancel' },
@@ -30,18 +31,12 @@ export default function FaithlyMeet({ call }: { call: Call }) {
         allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false}
         mediaCapturePermissionGrantType="prompt"
         javaScriptCanOpenWindowsAutomatically={false}
-        onShouldStartLoadWithRequest={({ url }) => url === roomPage || url === uri}
+        onShouldStartLoadWithRequest={({ url }) => url === page || url === uri}
         onError={() => setFailed(true)} onHttpError={() => setFailed(true)}
         onContentProcessDidTerminate={() => setFailed(true)}
         onRenderProcessGone={() => setFailed(true)} />}
     <View style={s.row}>
-      <Pressable accessibilityRole="button" style={s.flex} onPress={() => {
-        void Share.share({message: 'Join in Faithly · Meeting code: ' + call.id})
-          .catch(() => Alert.alert('Could not share the meeting code.'));
-      }}>
-        <Text style={s.brand}>Share meeting code</Text>
-        <Text selectable style={s.code}>{call.id}</Text>
-      </Pressable>
+      <Text style={[s.code, s.flex]}>Church members can join from Meetings.</Text>
       {call.host && <Pressable accessibilityRole="button" onPress={confirmEnd} style={s.leave}>
         <Text style={s.label}>End for all</Text>
       </Pressable>}

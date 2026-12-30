@@ -8,9 +8,18 @@ export const meshEnabled = () => process.env.MEETING_PROVIDER
   ? process.env.MEETING_PROVIDER === 'webrtc'
   : !process.env.LIVEKIT_URL;
 type Peer = { socket: WebSocket; name: string };
-type Room = { expires: number; peers: Map<string, Peer> };
+type Room = { title: string; startedAt: number; emptySince: number; peers: Map<string, Peer> };
 const rooms = new Map<string, Room>();
 const passes = new Map<string, { room: Room; user: string; name: string; until: number }>();
+
+// Only empty rooms time out. A connected meeting has no wall-clock deadline.
+const abandoned = (room: Room) => !room.peers.size && Date.now() - room.emptySince >= 300000;
+export function activeMeshRooms(org: string) {
+  const prefix = org + ':';
+  return Array.from(rooms).filter(([key, room]) => key.startsWith(prefix) && !abandoned(room))
+    .map(([key, room]) => ({ id: key.slice(prefix.length), title: room.title,
+      startedAt: room.startedAt, participants: room.peers.size }));
+}
 
 export function closeRoom(key: string) {
   const room = rooms.get(key);
@@ -22,16 +31,16 @@ export function closeRoom(key: string) {
 
 export function meshSession(req: Request, id: string, title: string, host: boolean, create = false) {
   const key = req.organizationId + ':' + id;
-  if (create) rooms.set(key, { expires: Date.now() + 4 * 3600000, peers: new Map() });
+  if (create) rooms.set(key, { title, startedAt: Date.now(), emptySince: Date.now(), peers: new Map() });
   const room = rooms.get(key);
-  if (!room || room.expires <= Date.now()) throw new AppError('This meeting has ended.', 404);
+  if (!room || abandoned(room)) throw new AppError('This meeting has ended.', 404);
   const user = req.user!.id;
   if (room.peers.size >= 4 && !room.peers.has(user)) throw new AppError('All four seats are taken.', 409);
   const name = req.user!.user_metadata?.full_name;
   const token = randomUUID();
   for (const [old, pass] of passes) if (pass.room === room && pass.user === user) passes.delete(old);
   passes.set(token, { room, user, name: typeof name === 'string' && name.trim() ? name.trim().slice(0,80) : 'Church member', until: Date.now() + 90000 });
-  return { id, title, host, token, provider: 'webrtc', expires: room.expires };
+  return { id, title, host, token, provider: 'webrtc' };
 }
 
 function iceServers() {
@@ -47,7 +56,7 @@ export function attachMeetings(server: Server) {
   const alive = new WeakSet<WebSocket>();
   const timer = setInterval(() => {
     for (const [token, pass] of passes) if (pass.until <= Date.now()) passes.delete(token);
-    for (const [key, room] of rooms) if (room.expires <= Date.now()) closeRoom(key);
+    for (const [key, room] of rooms) if (abandoned(room)) closeRoom(key);
     for (const socket of hub.clients) {
       if (!alive.delete(socket)) socket.terminate();
       else socket.ping();
@@ -73,12 +82,13 @@ export function attachMeetings(server: Server) {
         const msg = JSON.parse(raw.toString());
         if (!room) {
           const pass = passes.get(msg.token);
-          if (!pass || pass.until <= Date.now() || pass.room.expires <= Date.now()) return socket.close(4003);
+          if (!pass || pass.until <= Date.now() || abandoned(pass.room)) return socket.close(4003);
           passes.delete(msg.token);
           clearTimeout(deadline);
           room = pass.room;
           user = pass.user;
-          const peers = room.peers;
+          const current = pass.room;
+          const peers = current.peers;
           if (peers.has(user)) return socket.close(4009);
           if (peers.size >= 4) return socket.close(4004);
           socket.send(JSON.stringify({ type: 'ready', iceServers: iceServers(), peers: Array.from(peers, ([id,p]) => ({ id, name:p.name })) }));
@@ -86,6 +96,7 @@ export function attachMeetings(server: Server) {
           peers.set(user, { socket, name: pass.name });
           socket.once('close', () => {
             peers.delete(user);
+            if (!peers.size) current.emptySince = Date.now();
             for (const p of peers.values()) p.socket.send(JSON.stringify({ type:'leave', id:user }));
           });
           return;
