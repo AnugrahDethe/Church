@@ -4,6 +4,7 @@ import {
   Alert,
   Animated,
   Easing,
+  Image,
   Modal,
   Platform,
   RefreshControl,
@@ -32,6 +33,11 @@ interface SongBooksDirectoryProps {
 }
 
 const LANGUAGES = ['Hindi', 'Marathi', 'English', 'Other'] as const;
+
+const COVER_IMAGES: Record<string, any> = {
+  [BUILTIN_SONGBOOK_META.id]: require('../../assets/images/sionachi_gite_cover.png'),
+  [HINDI_SONGBOOK_META.id]: require('../../assets/images/zion_ke_geet_cover.png'),
+};
 
 export default function SongBooksDirectory({
   isAdmin = false,
@@ -81,13 +87,13 @@ export default function SongBooksDirectory({
           toValue: 0.45,
           duration: 750,
           easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
         Animated.timing(pulseAnim, {
           toValue: 1,
           duration: 750,
           easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
       ])
     );
@@ -391,85 +397,85 @@ export default function SongBooksDirectory({
       >
         {renderJobBanner()}
 
-        {[
-          { ...BUILTIN_SONGBOOK_META, language: 'Marathi' },
-          { ...HINDI_SONGBOOK_META, language: 'Hindi' },
-        ].map(book => (
-          <TouchableOpacity
-            key={book.id}
-            style={styles.mainCard}
-            onPress={() => onSelectBook(book)}
-            activeOpacity={0.85}
-          >
-            <View style={styles.cardIconBox}>
-              <Ionicons name="musical-notes" size={28} color="#a29bfe" />
-            </View>
-            <View style={styles.cardBody}>
-              <View style={styles.badgeRow}>
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>BUILT-IN</Text>
-                </View>
-                <Text style={styles.langTag}>{book.language}</Text>
+        <View style={styles.booksGrid}>
+          {[
+            { ...BUILTIN_SONGBOOK_META, language: 'Marathi', shortSub: 'मराठी • 139 Songs' },
+            { ...HINDI_SONGBOOK_META, language: 'Hindi', shortSub: 'हिन्दी • 853 Songs' },
+          ].map((book) => (
+            <TouchableOpacity
+              key={book.id}
+              style={styles.bookGridItem}
+              onPress={() => onSelectBook(book)}
+              activeOpacity={0.85}
+            >
+              <View style={styles.bookCoverFrame}>
+                <Image
+                  source={COVER_IMAGES[book.id]}
+                  style={styles.bookCoverImage}
+                  resizeMode="cover"
+                />
               </View>
-              <Text style={styles.cardTitle}>{book.title}</Text>
-              <Text style={styles.cardSubtitle}>{book.subtitle}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={22} color="#6c7280" />
-          </TouchableOpacity>
-        ))}
+              <Text style={styles.bookGridTitle} numberOfLines={1}>
+                {book.title}
+              </Text>
+              <Text style={styles.bookGridSub} numberOfLines={1}>
+                {book.shortSub}
+              </Text>
+            </TouchableOpacity>
+          ))}
 
-        {/* Custom Uploaded Songbooks */}
+          {customBooks
+            .filter((book) => !isLegacyHindiImport(book))
+            .map((book) => (
+              <TouchableOpacity
+                key={book.id}
+                style={styles.bookGridItem}
+                onPress={() =>
+                  onSelectBook({
+                    id: book.id,
+                    title: book.title,
+                    subtitle: book.subtitle || `${book.language} (${book.song_count} Songs)`,
+                  })
+                }
+                activeOpacity={0.85}
+              >
+                <View style={[styles.bookCoverFrame, styles.customCoverFrame]}>
+                  <View style={styles.customCoverInner}>
+                    <Ionicons name="book" size={40} color="#55efc4" />
+                    <Text style={styles.customCoverTitle} numberOfLines={3}>
+                      {book.title}
+                    </Text>
+                    <View style={styles.customCoverBadge}>
+                      <Text style={styles.customCoverBadgeText}>{book.language}</Text>
+                    </View>
+                  </View>
+                  {isAdmin && (
+                    <TouchableOpacity
+                      style={styles.gridDeleteBtn}
+                      onPress={() => handleDeleteBook(book)}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    >
+                      <Ionicons name="trash-outline" size={16} color="#ff7675" />
+                    </TouchableOpacity>
+                  )}
+                </View>
+                <Text style={styles.bookGridTitle} numberOfLines={1}>
+                  {book.title}
+                </Text>
+                <Text style={styles.bookGridSub} numberOfLines={1}>
+                  {book.language} • {book.song_count} Songs
+                </Text>
+              </TouchableOpacity>
+            ))}
+        </View>
+
+        {/* Loading indicator */}
         {loading && customBooks.length === 0 ? (
           <View style={styles.loadingRow}>
             <ActivityIndicator size="small" color="#a29bfe" />
             <Text style={styles.loadingText}>Loading church songbooks...</Text>
           </View>
         ) : null}
-
-        {customBooks.filter(book => !isLegacyHindiImport(book)).map((book) => (
-          <TouchableOpacity
-            key={book.id}
-            style={styles.customCard}
-            onPress={() =>
-              onSelectBook({
-                id: book.id,
-                title: book.title,
-                subtitle: book.subtitle || `${book.language} (${book.song_count} Songs)`,
-              })
-            }
-            activeOpacity={0.85}
-          >
-            <View style={[styles.cardIconBox, styles.customIconBox]}>
-              <Ionicons name="book" size={26} color="#55efc4" />
-            </View>
-            <View style={styles.cardBody}>
-              <View style={styles.badgeRow}>
-                <View style={[styles.badge, styles.customBadge]}>
-                  <Text style={[styles.badgeText, styles.customBadgeText]}>PDF BOOK</Text>
-                </View>
-                <Text style={styles.langTag}>{book.language}</Text>
-              </View>
-              <Text style={styles.cardTitle} numberOfLines={1}>
-                {book.title}
-              </Text>
-              <Text style={styles.cardSubtitle} numberOfLines={1}>
-                {book.subtitle || `${book.language} (${book.song_count} Songs)`}
-              </Text>
-            </View>
-
-            {isAdmin ? (
-              <TouchableOpacity
-                style={styles.deleteBtn}
-                onPress={() => handleDeleteBook(book)}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              >
-                <Ionicons name="trash-outline" size={20} color="#ff7675" />
-              </TouchableOpacity>
-            ) : (
-              <Ionicons name="chevron-forward" size={22} color="#6c7280" />
-            )}
-          </TouchableOpacity>
-        ))}
 
         {customBooks.length === 0 && !loading && isAdmin && !activeJob && (
           <View style={styles.hintCard}>
@@ -642,7 +648,89 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: 16,
     paddingBottom: 40,
-    gap: 12,
+    gap: 16,
+  },
+  booksGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 20,
+  },
+  bookGridItem: {
+    width: '47.5%',
+    alignItems: 'center',
+  },
+  bookCoverFrame: {
+    width: '100%',
+    aspectRatio: 0.72,
+    borderRadius: 14,
+    overflow: 'hidden',
+    backgroundColor: '#1a1d2e',
+    borderWidth: 1,
+    borderColor: '#2d3250',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 5,
+    marginBottom: 8,
+  },
+  bookCoverImage: {
+    width: '100%',
+    height: '100%',
+  },
+  customCoverFrame: {
+    backgroundColor: '#14192c',
+    borderColor: '#2a3356',
+  },
+  customCoverInner: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 14,
+    gap: 10,
+  },
+  customCoverTitle: {
+    color: '#ffffff',
+    fontSize: 15,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  customCoverBadge: {
+    backgroundColor: 'rgba(85, 239, 196, 0.16)',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  customCoverBadgeText: {
+    color: '#55efc4',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  gridDeleteBtn: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(15, 17, 26, 0.85)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 118, 117, 0.4)',
+  },
+  bookGridTitle: {
+    color: '#ffffff',
+    fontSize: 15,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  bookGridSub: {
+    color: '#9aa0a6',
+    fontSize: 12,
+    marginTop: 2,
+    textAlign: 'center',
   },
   jobBanner: {
     backgroundColor: '#171b2d',
