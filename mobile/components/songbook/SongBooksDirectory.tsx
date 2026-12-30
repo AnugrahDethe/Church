@@ -399,7 +399,7 @@ export default function SongBooksDirectory({
 
         <View style={styles.booksGrid}>
           {[
-            { ...BUILTIN_SONGBOOK_META, language: 'Marathi', shortSub: 'मराठी • 139 Songs' },
+            { ...BUILTIN_SONGBOOK_META, language: 'Marathi', shortSub: 'मराठी • 140 Songs' },
             { ...HINDI_SONGBOOK_META, language: 'Hindi', shortSub: 'हिन्दी • 853 Songs' },
           ].map((book) => (
             <TouchableOpacity

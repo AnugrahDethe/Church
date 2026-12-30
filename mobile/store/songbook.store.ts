@@ -9,13 +9,13 @@ import {
 
 export const BUILTIN_SONGBOOK_META = {
   id: BUILTIN_SONGBOOK_ID,
-  title: 'सीयोनाची गीते',
-  subtitle: 'मराठी (139 Songs • Sionachi Gite)',
+  title: 'सीयोनाची गीते 2025',
+  subtitle: 'मराठी (140 Songs • Sionachi Gite)',
 };
 
 export const HINDI_SONGBOOK_META = {
   id: HINDI_SONGBOOK_ID,
-  title: 'सिय्योन के गीत',
+  title: 'सिय्योन के गीत 2025',
   subtitle: 'हिन्दी (853 Songs • Zion Ke Geet)',
 };
 

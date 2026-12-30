@@ -25,8 +25,8 @@ export default function SongsList({
   bookId = BUILTIN_SONGBOOK_ID,
   onSongPress, 
   onBackToBooks,
-  bookTitle = "सीयोनाची गीते",
-  bookSubtitle = "मराठी (139 Songs)"
+  bookTitle = "सीयोनाची गीते 2025",
+  bookSubtitle = "मराठी (140 Songs)"
 }: SongsListProps) {
   const insets = useSafeAreaInsets();
   const { orgId } = useOrganization();
