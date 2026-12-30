@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faithly Meet</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1022;color:white;font:15px system-ui;display:flex;flex-direction:column;height:100dvh;padding:10px;gap:10px}
+main{display:grid;flex:1;min-height:0;grid-auto-rows:1fr;gap:8px}
+main:has(article:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr))}
+article{position:relative;min-height:0;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at top,#3a3767,#191d37);display:grid;place-items:center}
+strong{font-size:40px;color:#d6d3ff}
+video{position:absolute;width:100%;height:100%;object-fit:cover}
+article:first-child video{transform:scaleX(-1)}
+span{position:absolute;bottom:10px;left:10px;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#070a19cc;border-radius:14px;padding:5px 10px}
+p{color:#c7c9ee;margin:0;text-align:center}
+footer{display:flex;gap:8px}
+button{flex:1;min-height:50px;background:#282e4c;color:white;border:0;border-radius:16px;font:600 14px system-ui}
+button[aria-pressed=true]{background:#6152ce}
+button:disabled{opacity:.5}
+</style></head><body>
+<main></main><p role="status">Connecting…</p>
+<footer><button id="audio" aria-pressed="false">Mic off</button>
+<button id="video" aria-pressed="false">Camera off</button>
+<button id="sound" hidden>Play sound</button></footer>
+<script src="room.js"></script></body></html>

@@ -20,3 +20,5 @@ services:
         sync: false
       - key: CORS_ORIGINS
         value: "*"
+      - key: MEETING_PROVIDER
+        value: webrtc

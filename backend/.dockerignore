@@ -1,4 +1,5 @@
 node_modules
+.local-video
 dist
 storage
 .env

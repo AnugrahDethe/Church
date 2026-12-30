@@ -70,21 +70,23 @@ export class AnnouncementService {
 
   /**
    * Create new announcement
-   * Automatically calculates expires_at = created_at + 7 days
+   * Ordinary announcements expire after seven days.
    */
   async createAnnouncement(
     orgId: string,
     userId: string,
-    input: CreateAnnouncementInput
+    input: CreateAnnouncementInput,
+    meetingId?: string,
+    meetingExpiry?: number
   ): Promise<AnnouncementItem> {
     const now = new Date();
     const createdAtIso = now.toISOString();
     
-    // Exactly 7 days expiration calculation
-    const expiresAtDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const expiresAtDate = new Date(meetingExpiry ?? now.getTime() + 7 * 24 * 60 * 60 * 1000);
     const expiresAtIso = expiresAtDate.toISOString();
 
     const payload = {
+      ...(meetingId ? { id: meetingId } : {}),
       organization_id: orgId,
       title: input.title,
       message: input.message,

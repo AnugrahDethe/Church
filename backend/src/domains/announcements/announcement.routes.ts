@@ -1,3 +1,4 @@
+import { meetingRoutes } from './meeting.routes';
 import { Router } from 'express';
 import { announcementController } from './announcement.controller';
 import { requireAuth } from '../../middleware/auth.middleware';
@@ -7,6 +8,7 @@ const router = Router();
 
 // All announcement routes require authenticated user + active organization context
 router.use(requireAuth, requireOrganization);
+router.use('/meetings', meetingRoutes);
 
 // List active announcements (accessible to all active organization members)
 router.get('/', announcementController.list);

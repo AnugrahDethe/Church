@@ -21,6 +21,7 @@ RUN npm ci
 COPY tsconfig.json ./
 COPY src ./src
 COPY scripts ./scripts
+COPY meeting ./meeting
 COPY tessdata ./tessdata
 
 RUN npm run build

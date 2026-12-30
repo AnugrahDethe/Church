@@ -1,4 +1,5 @@
 import app from './app';
+import { attachMeetings, meshEnabled } from './domains/announcements/mesh';
 import { env } from './config/env';
 import { logger } from './utils/logger';
 
@@ -8,6 +9,8 @@ const server = app.listen(port, '0.0.0.0', () => {
   logger.info(`Server running in ${env.NODE_ENV} mode on port ${port} (0.0.0.0)`);
   logger.info(`API available at /api/${env.API_VERSION}`);
 });
+
+if (meshEnabled()) attachMeetings(server);
 
 // Handle unhandled promise rejections
 process.on('unhandledRejection', (err: Error) => {

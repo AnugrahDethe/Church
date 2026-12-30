@@ -29,6 +29,18 @@ app.use(helmet({
   crossOriginOpenerPolicy: false,
 }));
 
+app.use('/faithly/room', (req, res, next) => {
+  // WebKit can require an explicit WebSocket source even for the page's own host.
+  const host = req.get('host');
+  if (!host || !/^[a-z0-9.-]+(:[0-9]{1,5})?$/i.test(host)) return res.sendStatus(400);
+  res.set('Content-Security-Policy', [
+    "default-src 'none'", "script-src 'self'", "style-src 'unsafe-inline'",
+    "media-src 'self' blob:", "frame-ancestors 'none'", "base-uri 'none'",
+    "connect-src 'self' wss://" + host,
+  ].join('; '));
+  next();
+}, express.static('meeting', { index: 'index.html' }));
+
 // CORS
 app.use(cors({
   origin: (origin, callback) => callback(null, true),
