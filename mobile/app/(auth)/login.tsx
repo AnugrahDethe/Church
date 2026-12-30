@@ -1,4 +1,5 @@
 import { authStyles as styles } from '../../constants/authStyles';
+import DeveloperCredit from '../../components/shared/DeveloperCredit';
 import {
   View,
   Text,
@@ -28,6 +29,7 @@ export default function LoginScreen() {
   const [error, setError] = useState('');
 
   const handleLogin = async () => {
+    if (loading) return;
     if (!email || !password) {
       setError('Please fill in all fields');
       return;
@@ -37,7 +39,7 @@ export default function LoginScreen() {
     
     try {
       const { error } = await supabase.auth.signInWithPassword({
-        email,
+        email: email.trim(),
         password,
       });
 
@@ -158,6 +160,7 @@ export default function LoginScreen() {
               </View>
             </View>
 
+            <DeveloperCredit />
           </ScrollView>
         </KeyboardAvoidingView>
       </View>

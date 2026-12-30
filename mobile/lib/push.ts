@@ -1,12 +1,16 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { AppState, Platform } from 'react-native';
 import { supabase } from './supabase';
+import { joinMeetingNotification } from './meeting-notifications';
+import type { NotificationResponse } from 'expo-notifications';
 
 export function watchPushRegistration(orgId: string) {
   if (Platform.OS === 'web' || Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return;
   let stopped = false;
   let busy = false;
   let listener: { remove(): void } | undefined;
+  let taps: { remove(): void } | undefined;
+  let handled: string | undefined;
 
   async function register(prompt = false) {
     if (busy || stopped) return;
@@ -14,6 +18,21 @@ export function watchPushRegistration(orgId: string) {
     try {
       const notifications = await import('expo-notifications');
       if (stopped) return;
+      if (!taps) {
+        const handleTap = (response: NotificationResponse | null) => {
+          if (stopped || !response || response.actionIdentifier !== notifications.DEFAULT_ACTION_IDENTIFIER) return;
+          const { identifier, content } = response.notification.request;
+          const data = content.data;
+          if (data?.type !== 'church-meeting' || data.orgId !== orgId || handled === identifier) return;
+          if (typeof data.announcementId !== 'string' ||
+              !/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(data.announcementId)) return;
+          handled = identifier;
+          notifications.clearLastNotificationResponse();
+          void joinMeetingNotification(data.announcementId, orgId);
+        };
+        taps = notifications.addNotificationResponseReceivedListener(handleTap);
+        handleTap(notifications.getLastNotificationResponse());
+      }
       notifications.setNotificationHandler({
         handleNotification: async () => ({
           shouldShowBanner: false, // Realtime supplies the foreground banner.
@@ -24,7 +43,7 @@ export function watchPushRegistration(orgId: string) {
       });
       if (Platform.OS === 'android') {
         await notifications.setNotificationChannelAsync('church-updates', {
-          name: 'Announcements and prayer requests',
+          name: 'Meetings, announcements and prayer requests',
           importance: notifications.AndroidImportance.HIGH,
         });
       }
@@ -54,5 +73,6 @@ export function watchPushRegistration(orgId: string) {
     stopped = true;
     resume.remove();
     listener?.remove();
+    taps?.remove();
   };
 }

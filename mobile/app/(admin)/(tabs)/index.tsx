@@ -46,7 +46,7 @@ function getDate() {
 const QUICK_ACTIONS_DEFS = [
   { id: 'accounts',      key: 'module_accounts',      subKey: 'module_accounts_sub',      icon: 'wallet-outline',         color: '#10B981' },
   { id: 'members',       key: 'module_members',       subKey: 'module_members_sub',       icon: 'people-outline',         color: ACCENT },
-  { id: 'bible',         key: 'module_bible',         subKey: 'module_bible_sub',         icon: 'book-outline',           color: '#5B8EFF' },
+  { id: 'meetings',         key: 'module_meetings',         subKey: 'module_meetings_sub',         icon: 'videocam-outline',           color: '#5B8EFF' },
   { id: 'songs',         key: 'module_songs',         subKey: 'module_songs_sub',         icon: 'musical-notes-outline',  color: '#F66B5B' },
   { id: 'prayer',        key: 'module_prayer',        subKey: 'module_prayer_sub',        icon: 'hand-left-outline',      color: ACCENT2 },
   { id: 'announcements', key: 'module_announcements', subKey: 'module_announcements_sub', icon: 'megaphone-outline',      color: '#F6C85B' },
@@ -161,8 +161,8 @@ export default function AdminHome() {
                     router.push('/(admin)/accounts');
                   } else if (action.id === 'members') {
                     router.push('/(admin)/members');
-                  } else if (action.id === 'bible') {
-                    router.push('/(admin)/bible');
+                  } else if (action.id === 'meetings') {
+                    router.push('/(admin)/meetings');
                   } else if (action.id === 'songs') {
                     router.push('/(admin)/songs');
                   } else if (action.id === 'announcements') {

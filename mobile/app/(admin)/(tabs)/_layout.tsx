@@ -12,7 +12,8 @@ export default function AdminTabsLayout() {
       tabBar={props => <AdminTabBar {...props} />}
     >
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
-      <Tabs.Screen name="bible" options={{ title: 'Bible' }} />
+      <Tabs.Screen name="meetings" options={{ title: 'Meetings' }} />
+      <Tabs.Screen name="bible" options={{ href: null }} />
       <Tabs.Screen name="songs" options={{ title: 'Songs' }} />
       <Tabs.Screen name="prayer" options={{ title: 'Prayer' }} />
       <Tabs.Screen name="announcements" options={{ title: 'Updates' }} />

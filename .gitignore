@@ -10,6 +10,7 @@ node_modules/
 
 # Build outputs & caches
 backend/dist/
+backend/.local-video/
 backend/storage/
 backend/logs/
 *.log

@@ -5,12 +5,17 @@ import {
   Text,
   View,
   Animated,
+  Platform,
   TouchableOpacity,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNotificationStore } from '../../store/notification.store';
+import { isMeetingInvite } from '../../utils/meetings';
+import { joinMeetingNotification } from '../../lib/meeting-notifications';
+import { useLanguageStore } from '../../store/language.store';
 
 export default function NotificationBanner() {
+  const hi = useLanguageStore(s => s.language === 'hi');
   const activeBanner = useNotificationStore((s) => s.activeBanner);
   const hideBanner = useNotificationStore((s) => s.hideBanner);
   const translateY = useRef(new Animated.Value(-120)).current;
@@ -25,14 +30,14 @@ export default function NotificationBanner() {
       Animated.parallel([
         Animated.spring(translateY, {
           toValue: 0,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
           tension: 80,
           friction: 9,
         }),
         Animated.timing(opacity, {
           toValue: 1,
           duration: 250,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
       ]).start();
 
@@ -48,12 +53,12 @@ export default function NotificationBanner() {
       Animated.timing(translateY, {
         toValue: -120,
         duration: 250,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
       Animated.timing(opacity, {
         toValue: 0,
         duration: 200,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
     ]).start(() => {
       hideBanner();
@@ -63,9 +68,10 @@ export default function NotificationBanner() {
   if (!activeBanner) return null;
 
   const isAnnouncement = activeBanner.type === 'announcement';
+  const meeting = isAnnouncement && isMeetingInvite(activeBanner.message, activeBanner.sourceId);
   const iconColor = isAnnouncement ? '#7B5CF6' : '#F59E0B';
   const iconBg = isAnnouncement ? 'rgba(123, 92, 246, 0.2)' : 'rgba(245, 158, 11, 0.2)';
-  const typeLabel = isAnnouncement ? 'ANNOUNCEMENT' : 'PRAYER REQUEST';
+  const typeLabel = meeting ? (hi ? 'मीटिंग' : 'MEETING') : isAnnouncement ? 'ANNOUNCEMENT' : 'PRAYER REQUEST';
 
   return (
     <SafeAreaView edges={['top']} pointerEvents="box-none" style={styles.safeContainer}>
@@ -81,11 +87,14 @@ export default function NotificationBanner() {
         <TouchableOpacity
           activeOpacity={0.9}
           style={styles.banner}
-          onPress={dismiss}
+          onPress={() => {
+            dismiss();
+            if (meeting) void joinMeetingNotification(activeBanner.sourceId);
+          }}
         >
           <View style={[styles.iconBox, { backgroundColor: iconBg }]}>
             {isAnnouncement ? (
-              <Ionicons name="megaphone-outline" size={20} color={iconColor} />
+              <Ionicons name={meeting ? 'videocam' : 'megaphone-outline'} size={20} color={iconColor} />
             ) : (
               <MaterialCommunityIcons name="hands-pray" size={20} color={iconColor} />
             )}
@@ -103,12 +112,12 @@ export default function NotificationBanner() {
             </Text>
             {activeBanner.message ? (
               <Text style={styles.message} numberOfLines={2}>
-                {activeBanner.message}
+                {meeting ? (hi ? 'जुड़ने के लिए टैप करें' : 'Tap to join meeting') : activeBanner.message}
               </Text>
             ) : null}
           </View>
 
-          <TouchableOpacity onPress={dismiss} style={styles.closeBtn}>
+          <TouchableOpacity onPress={event => { event.stopPropagation(); dismiss(); }} style={styles.closeBtn}>
             <Ionicons name="close" size={16} color="#8A9BC4" />
           </TouchableOpacity>
         </TouchableOpacity>

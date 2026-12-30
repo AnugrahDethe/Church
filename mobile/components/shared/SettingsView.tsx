@@ -15,6 +15,7 @@ import { useRouter } from 'expo-router';
 import { useOrganization } from '../../hooks/useOrganization';
 import { useLanguageStore } from '../../store/language.store';
 import { SUPPORTED_LANGUAGES } from '../../i18n/translations';
+import { DEVELOPER_NAME } from './DeveloperCredit';
 
 const BG = '#0D0F1E';
 const CARD = '#13152A';
@@ -124,6 +125,10 @@ export default function SettingsView({ portal }: { portal: 'admin' | 'member' })
 
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>About</Text>
+          <View style={styles.row}>
+            <Text style={styles.rowLabel}>{t('developed_by')}</Text>
+            <Text style={styles.rowValue}>{DEVELOPER_NAME}</Text>
+          </View>
           <View style={[styles.row, { borderBottomWidth: 0 }]}>
             <Text style={styles.rowLabel}>{t('app_version')}</Text>
             <Text style={styles.rowValue}>1.0.0</Text>

@@ -14,6 +14,9 @@ import {
 } from 'react-native';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNotificationStore, AppNotification, NotificationType } from '../../store/notification.store';
+import { isMeetingInvite } from '../../utils/meetings';
+import { joinMeetingNotification } from '../../lib/meeting-notifications';
+import { useLanguageStore } from '../../store/language.store';
 
 
 
@@ -44,24 +47,26 @@ function timeAgo(iso: string): string {
 
 interface NotificationItemProps {
   item: AppNotification;
-  onRead: (id: string) => void;
+  onRead: (item: AppNotification) => void;
   onDelete: (id: string) => void;
 }
 
 function NotificationItem({ item, onRead, onDelete }: NotificationItemProps) {
   const isAnnouncement = item.type === 'announcement';
+  const meeting = isAnnouncement && isMeetingInvite(item.message, item.sourceId);
+  const hi = useLanguageStore(s => s.language === 'hi');
   const iconColor = isAnnouncement ? ACCENT : AMBER;
   const iconBg = isAnnouncement ? ACCENT_BG : AMBER_BG;
 
   return (
     <TouchableOpacity
       style={[styles.notifItem, !item.read && styles.notifItemUnread]}
-      onPress={() => onRead(item.id)}
+      onPress={() => onRead(item)}
       activeOpacity={0.7}
     >
       <View style={[styles.notifIcon, { backgroundColor: iconBg }]}>
         {isAnnouncement ? (
-          <Ionicons name="megaphone-outline" size={18} color={iconColor} />
+          <Ionicons name={meeting ? 'videocam' : 'megaphone-outline'} size={18} color={iconColor} />
         ) : (
           <MaterialCommunityIcons name="hands-pray" size={18} color={iconColor} />
         )}
@@ -71,7 +76,7 @@ function NotificationItem({ item, onRead, onDelete }: NotificationItemProps) {
         <View style={styles.notifTitleRow}>
           <View style={styles.tagWrap}>
             <Text style={[styles.tagText, { color: iconColor }]}>
-              {isAnnouncement ? 'ANNOUNCEMENT' : 'PRAYER'}
+              {meeting ? (hi ? 'मीटिंग' : 'MEETING') : isAnnouncement ? 'ANNOUNCEMENT' : 'PRAYER'}
             </Text>
           </View>
           <Text style={styles.notifTime}>{timeAgo(item.timestamp)}</Text>
@@ -83,7 +88,7 @@ function NotificationItem({ item, onRead, onDelete }: NotificationItemProps) {
 
         {item.message ? (
           <Text style={styles.notifMessage} numberOfLines={3}>
-            {item.message}
+            {meeting ? (hi ? 'जुड़ने के लिए टैप करें' : 'Tap to join meeting') : item.message}
           </Text>
         ) : null}
       </View>
@@ -91,7 +96,7 @@ function NotificationItem({ item, onRead, onDelete }: NotificationItemProps) {
       <View style={styles.itemRight}>
         {!item.read && <View style={styles.unreadDot} />}
         <TouchableOpacity
-          onPress={() => onDelete(item.id)}
+          onPress={event => { event.stopPropagation(); onDelete(item.id); }}
           style={styles.deleteBtn}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
@@ -130,13 +135,13 @@ export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props
       Animated.timing(backdropAnim, {
         toValue: 1,
         duration: 220,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
       Animated.spring(slideAnim, {
         toValue: 0,
         tension: 65,
         friction: 10,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
     ]).start();
   };
@@ -146,18 +151,23 @@ export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props
       Animated.timing(backdropAnim, {
         toValue: 0,
         duration: 180,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
       Animated.timing(slideAnim, {
         toValue: height,
         duration: 220,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
     ]).start(() => setVisible(false));
   };
 
-  const handleRead = (id: string) => {
-    markRead(id);
+  const handleRead = (item: AppNotification) => {
+    if (item.type === 'announcement' && isMeetingInvite(item.message, item.sourceId)) {
+      closePanel();
+      void joinMeetingNotification(item.sourceId);
+    } else {
+      void markRead(item.id);
+    }
   };
 
   const handleDelete = (id: string) => {

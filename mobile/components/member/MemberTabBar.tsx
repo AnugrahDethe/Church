@@ -14,7 +14,7 @@ export default function MemberTabBar({ state, descriptors, emitter, navigateToTa
   const insets = useSafeAreaInsets();
   const { t } = useLanguageStore();
   // Only show the 5 main navigation tabs, never dynamic sub-routes like songs/[id]
-  const mainTabKeys = ['index', 'bible', 'songs', 'prayer', 'announcements'];
+  const mainTabKeys = ['index', 'meetings', 'songs', 'prayer', 'announcements'];
 
   const visibleRoutes = state.routes.filter(route => {
     const options = descriptors[route.key].options as TabsScreenOptions;
@@ -38,7 +38,7 @@ export default function MemberTabBar({ state, descriptors, emitter, navigateToTa
 
         let label = t('tab_home');
         if (baseName === 'index') label = t('tab_home');
-        else if (baseName === 'bible') label = t('tab_bible');
+        else if (baseName === 'meetings') label = t('tab_meetings');
         else if (baseName === 'songs') label = t('tab_songs');
         else if (baseName === 'prayer') label = t('tab_prayer');
         else if (baseName === 'announcements') label = t('tab_updates');
@@ -68,8 +68,8 @@ export default function MemberTabBar({ state, descriptors, emitter, navigateToTa
           if (baseName === 'index') {
             return <Ionicons name={isFocused ? 'home' : 'home-outline'} size={22} color={color} />;
           }
-          if (baseName === 'bible') {
-            return <Ionicons name={isFocused ? 'book' : 'book-outline'} size={22} color={color} />;
+          if (baseName === 'meetings') {
+            return <Ionicons name={isFocused ? 'videocam' : 'videocam-outline'} size={22} color={color} />;
           }
           if (baseName === 'songs') {
             return <Ionicons name={isFocused ? 'musical-notes' : 'musical-notes-outline'} size={22} color={color} />;

@@ -137,7 +137,7 @@ export default function MemberHome() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t('quick_access')}</Text>
           <View style={styles.grid} onLayout={grid.onLayout}>
-            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/bible')} iconName="book-outline" IconComponent={Ionicons} label={t('tab_bible')} color="#C0392B" bg="#2D1515" iconColor="#E74C3C" />
+            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/meetings')} iconName="videocam-outline" IconComponent={Ionicons} label={t('tab_meetings')} color="#C0392B" bg="#2D1515" iconColor="#E74C3C" />
             <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/songs')} iconName="musical-notes-outline" IconComponent={Ionicons} label={t('tab_songs')} color="#1ABC9C" bg="#0D2A25" iconColor="#2ECC71" />
             <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/prayer')} iconName="hands-pray" IconComponent={MaterialCommunityIcons} label={t('tab_prayer')} color="#E67E22" bg="#2A1E0D" iconColor="#F39C12" />
             <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/announcements')} iconName="megaphone-outline" IconComponent={Ionicons} label={t('module_announcements')} color="#E74C3C" bg="#2A1010" iconColor="#E74C3C" />

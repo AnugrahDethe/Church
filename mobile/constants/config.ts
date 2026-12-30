@@ -10,6 +10,9 @@ const getDevApiUrl = (): string => {
 
   // 2. Web browser: always use the browser hostname or localhost
   if (Platform.OS === 'web') {
+    if (typeof window !== 'undefined' && window.location.protocol === 'https:') {
+      return envUrl?.startsWith('https://') ? envUrl : window.location.origin + '/api/v1';
+    }
     const host = typeof window !== 'undefined' && window.location?.hostname ? window.location.hostname : 'localhost';
     return `http://${host}:3000/api/v1`;
   }

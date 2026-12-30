@@ -4,6 +4,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Animated,
+  Platform,
   Pressable,
   useWindowDimensions,
   PanResponder,
@@ -21,7 +22,7 @@ const MEMBER_SIDEBAR_ROUTES: Record<string, string> = {
   settings: '/(member)/settings',
   help: '/(member)/help',
   songs: '/(member)/songs',
-  bible: '/(member)/bible',
+  meetings: '/(member)/meetings',
   prayer: '/(member)/prayer',
   announcements: '/(member)/announcements',
 };
@@ -109,12 +110,12 @@ export default function MemberSidebar({
         Animated.timing(slideAnim, {
           toValue: -drawerWidth,
           duration: 180,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
         Animated.timing(overlayAnim, {
           toValue: 0,
           duration: 180,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
       ]).start(() => {
         if (!isVisibleRef.current) {
@@ -129,14 +130,14 @@ export default function MemberSidebar({
       Animated.parallel([
         Animated.spring(slideAnim, {
           toValue: 0,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
           tension: 65,
           friction: 11,
         }),
         Animated.timing(overlayAnim, {
           toValue: 1,
           duration: 200,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
       ]).start();
     }

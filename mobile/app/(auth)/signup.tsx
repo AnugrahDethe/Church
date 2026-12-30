@@ -1,4 +1,5 @@
 import { authStyles as styles } from '../../constants/authStyles';
+import DeveloperCredit from '../../components/shared/DeveloperCredit';
 import {
   View,
   Text,
@@ -46,13 +47,14 @@ export default function SignupScreen() {
   };
 
   const handleSignup = async () => {
+    if (loading) return;
     if (!validate()) return;
     setError('');
     setLoading(true);
     
     try {
-      const { error } = await supabase.auth.signUp({
-        email,
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
         password,
         options: {
           data: {
@@ -61,11 +63,13 @@ export default function SignupScreen() {
         },
       });
 
+      if (error?.code === 'user_already_exists' || error?.code === 'email_exists' ||
+          (!error && data.user?.identities?.length === 0)) {
+        setError('This email is already registered. Sign in or reset your password.');
+        return;
+      }
       if (error) throw error;
-      
-      // If email confirmations are enabled in Supabase, we should route to a verify screen
-      // For now, let's just route to login or let AuthGuard handle it
-      router.replace('/(auth)/verify-email');
+      if (!data.session) router.replace('/(auth)/verify-email');
     } catch (err: any) {
       setError(err.message || 'Failed to sign up');
     } finally {
@@ -229,6 +233,7 @@ export default function SignupScreen() {
             <Text style={styles.footer}>
               By creating an account, you agree to our Terms of Service
             </Text>
+            <DeveloperCredit />
           </ScrollView>
         </KeyboardAvoidingView>
       </View>

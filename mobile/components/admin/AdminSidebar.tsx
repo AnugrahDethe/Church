@@ -4,6 +4,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Animated,
+  Platform,
   Pressable,
   useWindowDimensions,
   ScrollView,
@@ -22,7 +23,7 @@ const ADMIN_SIDEBAR_ROUTES: Record<string, string> = {
   accounts: '/(admin)/accounts',
   reports: '/(admin)/accounts/reports',
   songs: '/(admin)/songs',
-  bible: '/(admin)/bible',
+  meetings: '/(admin)/meetings',
   announcements: '/(admin)/announcements',
   prayer: '/(admin)/prayer',
   settings: '/(admin)/settings',
@@ -126,12 +127,12 @@ export default function AdminSidebar({
         Animated.timing(slideAnim, {
           toValue: -drawerWidth,
           duration: 180,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
         Animated.timing(overlayAnim, {
           toValue: 0,
           duration: 180,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
       ]).start(() => {
         if (!isVisibleRef.current) {
@@ -146,14 +147,14 @@ export default function AdminSidebar({
       Animated.parallel([
         Animated.spring(slideAnim, {
           toValue: 0,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
           tension: 65,
           friction: 11,
         }),
         Animated.timing(overlayAnim, {
           toValue: 1,
           duration: 200,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
       ]).start();
     }

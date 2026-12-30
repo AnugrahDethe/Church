@@ -19,9 +19,9 @@ interface HelpTopic {
 
 const COMMON_TOPICS: HelpTopic[] = [
   {
-    icon: 'book-outline',
-    title: 'Holy Bible Reader',
-    description: 'Select any Bible language & version, browse Old & New Testament chapters, or search verses using the search icon.',
+    icon: 'videocam-outline',
+    title: 'Meetings',
+    description: 'Tap a meeting notification or enter a Faithly meeting code. Use the microphone and camera buttons inside the call. Only members of your church can join.',
   },
   {
     icon: 'musical-notes-outline',

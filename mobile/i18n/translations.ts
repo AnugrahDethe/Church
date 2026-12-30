@@ -51,8 +51,8 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     module_accounts_sub: 'Offerings & Bills',
     module_members: 'Members Directory',
     module_members_sub: 'Directory & Profiles',
-    module_bible: 'Holy Bible',
-    module_bible_sub: 'Multi-version Reader',
+    module_meetings: 'Meetings',
+    module_meetings_sub: 'Host or join a video call',
     module_songs: 'Song Books',
     module_songs_sub: 'Sionachi Gite (139)',
     module_prayer: 'Prayer Wall',
@@ -259,6 +259,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     help_support: 'Help & Support',
     terms_privacy: 'Privacy & Terms',
     app_version: 'Version',
+    developed_by: 'Developed by',
 
     // ── Sidebar ──────────────────────────────────────────────
     menu_members: 'Members Directory',
@@ -274,7 +275,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
 
     // ── Tabs ─────────────────────────────────────────────────
     tab_home: 'Home',
-    tab_bible: 'Bible',
+    tab_meetings: 'Meetings',
     tab_songs: 'Songs',
     tab_prayer: 'Prayer',
     tab_updates: 'Updates',
@@ -337,8 +338,8 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     module_accounts_sub: 'दान एवं खर्च',
     module_members: 'सदस्य निर्देशिका',
     module_members_sub: 'निर्देशिका एवं प्रोफाइल',
-    module_bible: 'पवित्र बाइबिल',
-    module_bible_sub: 'बहु-संस्करण पाठक',
+    module_meetings: 'मीटिंग',
+    module_meetings_sub: 'वीडियो कॉल शुरू करें या जुड़ें',
     module_songs: 'गीत पुस्तिका',
     module_songs_sub: 'सियोनाची गीते (139)',
     module_prayer: 'प्रार्थना सूची',
@@ -545,6 +546,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
     help_support: 'सहायता और समर्थन',
     terms_privacy: 'गोपनीयता एवं शर्तें',
     app_version: 'संस्करण',
+    developed_by: 'विकासकर्ता',
 
     // ── Sidebar ──────────────────────────────────────────────
     menu_members: 'सदस्य निर्देशिका',
@@ -560,7 +562,7 @@ export const TRANSLATIONS: Record<LanguageCode, Record<string, string>> = {
 
     // ── Tabs ─────────────────────────────────────────────────
     tab_home: 'होम',
-    tab_bible: 'बाइबिल',
+    tab_meetings: 'मीटिंग',
     tab_songs: 'गीत',
     tab_prayer: 'प्रार्थना',
     tab_updates: 'अपडेट्स',

@@ -7,6 +7,7 @@ import { COLORS } from '../constants/colors';
 import { isAdminRole } from '../utils/roles';
 import { useNotifications } from '../hooks/useNotifications';
 import NotificationBanner from '../components/ui/NotificationBanner';
+import MeetingOverlay from '../components/meetings/MeetingOverlay';
 
 function AuthGuard() {
   const { isInitialized, isAuthenticated, memberships, activeMembership } = useAuth();
@@ -84,6 +85,7 @@ function AuthGuard() {
     <>
       <NotificationBanner />
       <Slot />
+      <MeetingOverlay />
     </>
   );
 }
