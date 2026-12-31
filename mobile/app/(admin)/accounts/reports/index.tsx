@@ -1,3 +1,4 @@
+import { useTheme } from '../../../../store/theme.store';
 import { useCardGrid } from '../../../../hooks/useCardGrid';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -46,6 +47,7 @@ const RED_BG = 'rgba(239, 68, 68, 0.14)';
 const AMBER = '#F59E0B';
 
 export default function AccountsReportsScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const grid = useCardGrid(2);
   const router = useRouter();
   const { organization, orgId } = useOrganization();
@@ -185,7 +187,7 @@ export default function AccountsReportsScreen() {
           style={styles.backBtn}
           onPress={() => router.replace('/(admin)/accounts')}
         >
-          <Ionicons name="arrow-back" size={22} color={TEXT} />
+          <Ionicons name="arrow-back" size={22} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 10 }}>
           <Text style={styles.headerTitle}>{t('reports_title')}</Text>
@@ -214,7 +216,7 @@ export default function AccountsReportsScreen() {
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ACCENT} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={themeColor(ACCENT)} />
         }
       >
         {/* Period Filter Buttons */}
@@ -309,16 +311,16 @@ export default function AccountsReportsScreen() {
 
         {loading ? (
           <View style={styles.centerLoading}>
-            <ActivityIndicator size="large" color={ACCENT} />
+            <ActivityIndicator size="large" color={themeColor(ACCENT)} />
             <Text style={styles.loadingText}>Calculating financial metrics...</Text>
           </View>
         ) : (
           <>
             {/* Active Range Banner */}
             <View style={styles.rangeBanner}>
-              <Ionicons name="calendar-outline" size={16} color={ACCENT} />
+              <Ionicons name="calendar-outline" size={16} color={themeColor(ACCENT)} />
               <Text style={styles.rangeBannerText}>
-                Active Range: <Text style={{ color: TEXT, fontWeight: '700' }}>{summary?.period_label}</Text> ({summary?.date_range.from} — {summary?.date_range.to})
+                Active Range: <Text style={{ color: themeColor(TEXT), fontWeight: '700' }}>{summary?.period_label}</Text> ({summary?.date_range.from} — {summary?.date_range.to})
               </Text>
             </View>
 
@@ -328,11 +330,11 @@ export default function AccountsReportsScreen() {
               <View style={[styles.kpiCard, { width: grid.itemWidth }]}>
                 <View style={styles.kpiCardHeader}>
                   <Text style={styles.kpiTitle}>TOTAL OFFERING</Text>
-                  <View style={[styles.kpiIconWrap, { backgroundColor: GREEN_BG }]}>
-                    <Ionicons name="arrow-down-circle-outline" size={18} color={GREEN} />
+                  <View style={[styles.kpiIconWrap, { backgroundColor: themeColor(GREEN_BG, 'backgroundColor') }]}>
+                    <Ionicons name="arrow-down-circle-outline" size={18} color={themeColor(GREEN)} />
                   </View>
                 </View>
-                <Text style={[styles.kpiAmount, { color: GREEN }]}>
+                <Text style={[styles.kpiAmount, { color: themeColor(GREEN) }]}>
                   {formatCurrency(summary?.total_offering)}
                 </Text>
                 <Text style={styles.kpiSub}>
@@ -344,11 +346,11 @@ export default function AccountsReportsScreen() {
               <View style={[styles.kpiCard, { width: grid.itemWidth }]}>
                 <View style={styles.kpiCardHeader}>
                   <Text style={styles.kpiTitle}>TOTAL DEBIT</Text>
-                  <View style={[styles.kpiIconWrap, { backgroundColor: RED_BG }]}>
-                    <Ionicons name="arrow-up-circle-outline" size={18} color={RED} />
+                  <View style={[styles.kpiIconWrap, { backgroundColor: themeColor(RED_BG, 'backgroundColor') }]}>
+                    <Ionicons name="arrow-up-circle-outline" size={18} color={themeColor(RED)} />
                   </View>
                 </View>
-                <Text style={[styles.kpiAmount, { color: RED }]}>
+                <Text style={[styles.kpiAmount, { color: themeColor(RED) }]}>
                   {formatCurrency(summary?.total_debit)}
                 </Text>
                 <Text style={styles.kpiSub}>
@@ -366,20 +368,20 @@ export default function AccountsReportsScreen() {
                   <View
                     style={[
                       styles.kpiIconWrap,
-                      { backgroundColor: (summary?.net_movement || 0) >= 0 ? GREEN_BG : RED_BG },
+                      { backgroundColor: themeColor((summary?.net_movement || 0) >= 0 ? GREEN_BG : RED_BG, 'backgroundColor') },
                     ]}
                   >
                     <MaterialCommunityIcons
                       name={(summary?.net_movement || 0) >= 0 ? 'chart-line-variant' : 'chart-timeline-variant'}
                       size={20}
-                      color={(summary?.net_movement || 0) >= 0 ? GREEN : RED}
+                      color={themeColor((summary?.net_movement || 0) >= 0 ? GREEN : RED)}
                     />
                   </View>
                 </View>
                 <Text
                   style={[
                     styles.kpiAmountLarge,
-                    { color: (summary?.net_movement || 0) >= 0 ? GREEN : RED },
+                    { color: themeColor((summary?.net_movement || 0) >= 0 ? GREEN : RED) },
                   ]}
                 >
                   {formatCurrency(summary?.net_movement)}
@@ -390,7 +392,7 @@ export default function AccountsReportsScreen() {
             {/* Yearly Financial Comparison Graph */}
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
-                <MaterialCommunityIcons name="chart-bar" size={20} color={ACCENT} />
+                <MaterialCommunityIcons name="chart-bar" size={20} color={themeColor(ACCENT)} />
                 <Text style={styles.sectionTitle}>Year-to-Year Comparison</Text>
               </View>
 
@@ -400,11 +402,11 @@ export default function AccountsReportsScreen() {
                 <View style={styles.chartWrap}>
                   <View style={styles.legendRow}>
                     <View style={styles.legendItem}>
-                      <View style={[styles.legendDot, { backgroundColor: GREEN }]} />
+                      <View style={[styles.legendDot, { backgroundColor: themeColor(GREEN, 'backgroundColor') }]} />
                       <Text style={styles.legendLabel}>Offering</Text>
                     </View>
                     <View style={styles.legendItem}>
-                      <View style={[styles.legendDot, { backgroundColor: RED }]} />
+                      <View style={[styles.legendDot, { backgroundColor: themeColor(RED, 'backgroundColor') }]} />
                       <Text style={styles.legendLabel}>Debit</Text>
                     </View>
                   </View>
@@ -417,10 +419,10 @@ export default function AccountsReportsScreen() {
                       <View key={item.year} style={styles.chartBarGroup}>
                         <View style={styles.chartBarRow}>
                           <View style={styles.barCol}>
-                            <View style={[styles.barFill, { height: `${Math.max(offH, 4)}%`, backgroundColor: GREEN }]} />
+                            <View style={[styles.barFill, { height: `${Math.max(offH, 4)}%`, backgroundColor: themeColor(GREEN, 'backgroundColor') }]} />
                           </View>
                           <View style={styles.barCol}>
-                            <View style={[styles.barFill, { height: `${Math.max(debH, 4)}%`, backgroundColor: RED }]} />
+                            <View style={[styles.barFill, { height: `${Math.max(debH, 4)}%`, backgroundColor: themeColor(RED, 'backgroundColor') }]} />
                           </View>
                         </View>
                         <Text style={styles.chartXLabel}>{item.year}</Text>
@@ -435,7 +437,7 @@ export default function AccountsReportsScreen() {
             {/* Net Movement Trend Graph */}
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
-                <MaterialCommunityIcons name="trending-up" size={20} color={ACCENT} />
+                <MaterialCommunityIcons name="trending-up" size={20} color={themeColor(ACCENT)} />
                 <Text style={styles.sectionTitle}>Net Movement Trend</Text>
               </View>
 
@@ -456,7 +458,7 @@ export default function AccountsReportsScreen() {
                               styles.netFill,
                               {
                                 width: `${Math.max(pct, 5)}%`,
-                                backgroundColor: isPositive ? GREEN : RED,
+                                backgroundColor: themeColor(isPositive ? GREEN : RED, 'backgroundColor'),
                               },
                             ]}
                           />
@@ -464,7 +466,7 @@ export default function AccountsReportsScreen() {
                         <Text
                           style={[
                             styles.netValText,
-                            { color: isPositive ? GREEN : RED },
+                            { color: themeColor(isPositive ? GREEN : RED) },
                           ]}
                         >
                           {formatCurrency(item.net_movement)}
@@ -479,7 +481,7 @@ export default function AccountsReportsScreen() {
             {/* Yearly Financial Summary Table */}
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
-                <Ionicons name="grid-outline" size={20} color={ACCENT} />
+                <Ionicons name="grid-outline" size={20} color={themeColor(ACCENT)} />
                 <Text style={styles.sectionTitle}>Yearly Summary Table</Text>
               </View>
 
@@ -493,16 +495,16 @@ export default function AccountsReportsScreen() {
               {yearly.map((y) => (
                 <View key={y.year} style={styles.tableRow}>
                   <Text style={[styles.tableTd, { flex: 1, fontWeight: '700' }]}>{y.year}</Text>
-                  <Text style={[styles.tableTd, { flex: 1.5, textAlign: 'right', color: GREEN }]}>
+                  <Text style={[styles.tableTd, { flex: 1.5, textAlign: 'right', color: themeColor(GREEN) }]}>
                     {formatCurrency(y.offering)}
                   </Text>
-                  <Text style={[styles.tableTd, { flex: 1.5, textAlign: 'right', color: RED }]}>
+                  <Text style={[styles.tableTd, { flex: 1.5, textAlign: 'right', color: themeColor(RED) }]}>
                     {formatCurrency(y.debit)}
                   </Text>
                   <Text
                     style={[
                       styles.tableTd,
-                      { flex: 1.8, textAlign: 'right', fontWeight: '700', color: y.net_movement >= 0 ? GREEN : RED },
+                      { flex: 1.8, textAlign: 'right', fontWeight: '700', color: themeColor(y.net_movement >= 0 ? GREEN : RED) },
                     ]}
                   >
                     {formatCurrency(y.net_movement)}
@@ -514,7 +516,7 @@ export default function AccountsReportsScreen() {
             {/* Location-wise Offering Breakdown */}
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
-                <Ionicons name="location-outline" size={20} color={GREEN} />
+                <Ionicons name="location-outline" size={20} color={themeColor(GREEN)} />
                 <Text style={styles.sectionTitle}>Offering Analysis by Location</Text>
               </View>
 
@@ -525,7 +527,7 @@ export default function AccountsReportsScreen() {
                   <View key={loc.location} style={styles.breakdownRow}>
                     <View style={styles.breakdownLabelRow}>
                       <Text style={styles.breakdownName}>{loc.location}</Text>
-                      <Text style={[styles.breakdownVal, { color: GREEN }]}>
+                      <Text style={[styles.breakdownVal, { color: themeColor(GREEN) }]}>
                         {formatCurrency(loc.total_amount)} ({loc.percentage}%)
                       </Text>
                     </View>
@@ -533,7 +535,7 @@ export default function AccountsReportsScreen() {
                       <View
                         style={[
                           styles.breakdownFill,
-                          { width: `${Math.min(100, Math.max(loc.percentage, 4))}%`, backgroundColor: GREEN },
+                          { width: `${Math.min(100, Math.max(loc.percentage, 4))}%`, backgroundColor: themeColor(GREEN, 'backgroundColor') },
                         ]}
                       />
                     </View>
@@ -546,7 +548,7 @@ export default function AccountsReportsScreen() {
             {/* Expense Breakdown */}
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
-                <Ionicons name="receipt-outline" size={20} color={RED} />
+                <Ionicons name="receipt-outline" size={20} color={themeColor(RED)} />
                 <Text style={styles.sectionTitle}>Debit Expense Breakdown</Text>
               </View>
 
@@ -557,7 +559,7 @@ export default function AccountsReportsScreen() {
                   <View key={exp.expense} style={styles.breakdownRow}>
                     <View style={styles.breakdownLabelRow}>
                       <Text style={styles.breakdownName}>{exp.expense}</Text>
-                      <Text style={[styles.breakdownVal, { color: RED }]}>
+                      <Text style={[styles.breakdownVal, { color: themeColor(RED) }]}>
                         {formatCurrency(exp.total_amount)} ({exp.percentage}%)
                       </Text>
                     </View>
@@ -565,7 +567,7 @@ export default function AccountsReportsScreen() {
                       <View
                         style={[
                           styles.breakdownFill,
-                          { width: `${Math.min(100, Math.max(exp.percentage, 4))}%`, backgroundColor: RED },
+                          { width: `${Math.min(100, Math.max(exp.percentage, 4))}%`, backgroundColor: themeColor(RED, 'backgroundColor') },
                         ]}
                       />
                     </View>
@@ -578,7 +580,7 @@ export default function AccountsReportsScreen() {
             {/* Payment Method Breakdown */}
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
-                <Ionicons name="card-outline" size={20} color={ACCENT} />
+                <Ionicons name="card-outline" size={20} color={themeColor(ACCENT)} />
                 <Text style={styles.sectionTitle}>Debit by Payment Method</Text>
               </View>
 
@@ -589,7 +591,7 @@ export default function AccountsReportsScreen() {
                   <View key={pm.payment_method} style={styles.breakdownRow}>
                     <View style={styles.breakdownLabelRow}>
                       <Text style={styles.breakdownName}>{pm.payment_method}</Text>
-                      <Text style={[styles.breakdownVal, { color: TEXT }]}>
+                      <Text style={[styles.breakdownVal, { color: themeColor(TEXT) }]}>
                         {formatCurrency(pm.total_amount)} ({pm.percentage}%)
                       </Text>
                     </View>
@@ -597,7 +599,7 @@ export default function AccountsReportsScreen() {
                       <View
                         style={[
                           styles.breakdownFill,
-                          { width: `${Math.min(100, Math.max(pm.percentage, 4))}%`, backgroundColor: ACCENT },
+                          { width: `${Math.min(100, Math.max(pm.percentage, 4))}%`, backgroundColor: themeColor(ACCENT, 'backgroundColor') },
                         ]}
                       />
                     </View>
@@ -613,7 +615,7 @@ export default function AccountsReportsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: BG,

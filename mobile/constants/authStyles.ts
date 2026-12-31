@@ -8,7 +8,7 @@ export const authStyles = StyleSheet.create({
   keyboardView: { flex: 1 },
   scroll: { flexGrow: 1, justifyContent: 'center', alignItems: 'center' },
   card: { width: '100%', maxWidth: 400 },
-  title: { fontSize: 31, fontWeight: '700', letterSpacing: -0.8, color: '#fff', marginBottom: 24 },
+  title: { fontSize: 31, fontWeight: '700', letterSpacing: -0.8, color: '#F0F4FF', marginBottom: 24 },
   errorBox: {
     flexDirection: 'row', gap: 10, padding: 14, backgroundColor: '#412332',
     marginBottom: 18, borderRadius: 12,
@@ -21,7 +21,7 @@ export const authStyles = StyleSheet.create({
     backgroundColor: COLORS.surface, borderRadius: 12, borderWidth: 1, borderColor: '#475569',
   },
   focused: { borderColor: accent },
-  input: { flex: 1, minHeight: 52, paddingVertical: 12, paddingRight: 10, color: '#fff', fontSize: 16 },
+  input: { flex: 1, minHeight: 52, paddingVertical: 12, paddingRight: 10, color: '#F0F4FF', fontSize: 16 },
   eyeButton: { width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   forgotRow: { alignSelf: 'flex-end', marginTop: -14, minHeight: 44, justifyContent: 'center', marginBottom: 12 },
   forgotText: { color: accent, fontSize: 14, fontWeight: '600' },

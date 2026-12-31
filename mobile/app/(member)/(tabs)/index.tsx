@@ -1,3 +1,4 @@
+import { useTheme } from '../../../store/theme.store';
 ﻿import { useCardGrid } from '../../../hooks/useCardGrid';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -16,6 +17,7 @@ import { useAuth } from '../../../hooks/useAuth';
 import { useOrganization } from '../../../hooks/useOrganization';
 import { useSidebarStore } from '../../../store/sidebar.store';
 import QuickTile from '../../../components/ui/QuickTile';
+import ThemeToggle from '../../../components/ui/ThemeToggle';
 import NotificationBell from '../../../components/ui/NotificationBell';
 import LanguageSelector from '../../../components/ui/LanguageSelector';
 import { useLanguageStore } from '../../../store/language.store';
@@ -55,6 +57,7 @@ const BANNERS = [
 ];
 
 export default function MemberHome() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const grid = useCardGrid(4);
   const { profile } = useAuth();
   const { organization, orgId } = useOrganization();
@@ -108,7 +111,8 @@ export default function MemberHome() {
           {/* Language Switcher Button (आ / EN) + Live Notification Bell */}
           <View style={styles.headerRight}>
             <LanguageSelector />
-            <NotificationBell size={24} color={TEXT} />
+            <ThemeToggle />
+            <NotificationBell size={24} color={themeColor(TEXT)} />
           </View>
         </View>
 
@@ -137,10 +141,10 @@ export default function MemberHome() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t('quick_access')}</Text>
           <View style={styles.grid} onLayout={grid.onLayout}>
-            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/meetings')} iconName="videocam-outline" IconComponent={Ionicons} label={t('tab_meetings')} color="#C0392B" bg="#2D1515" iconColor="#E74C3C" />
-            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/songs')} iconName="musical-notes-outline" IconComponent={Ionicons} label={t('tab_songs')} color="#1ABC9C" bg="#0D2A25" iconColor="#2ECC71" />
-            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/prayer')} iconName="hands-pray" IconComponent={MaterialCommunityIcons} label={t('tab_prayer')} color="#E67E22" bg="#2A1E0D" iconColor="#F39C12" />
-            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/announcements')} iconName="megaphone-outline" IconComponent={Ionicons} label={t('module_announcements')} color="#E74C3C" bg="#2A1010" iconColor="#E74C3C" />
+            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/meetings')} iconName="videocam-outline" IconComponent={Ionicons} label={t('tab_meetings')} color={themeColor("#C0392B")} bg="#2D1515" iconColor="#E74C3C" />
+            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/songs')} iconName="musical-notes-outline" IconComponent={Ionicons} label={t('tab_songs')} color={themeColor("#1ABC9C")} bg="#0D2A25" iconColor="#2ECC71" />
+            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/prayer')} iconName="hands-pray" IconComponent={MaterialCommunityIcons} label={t('tab_prayer')} color={themeColor("#E67E22")} bg="#2A1E0D" iconColor="#F39C12" />
+            <QuickTile width={grid.itemWidth} onPress={() => router.push('/(member)/announcements')} iconName="megaphone-outline" IconComponent={Ionicons} label={t('module_announcements')} color={themeColor("#E74C3C")} bg="#2A1010" iconColor="#E74C3C" />
           </View>
         </View>
 
@@ -164,7 +168,7 @@ export default function MemberHome() {
               <Text style={styles.verseRefCard}>{todayVerse.ref}</Text>
             </View>
             <TouchableOpacity onPress={() => setSavedVerse(!savedVerse)} style={styles.bookmark}>
-              <Ionicons name={savedVerse ? 'bookmark' : 'bookmark-outline'} size={24} color={savedVerse ? ACCENT : MUTED} />
+              <Ionicons name={savedVerse ? 'bookmark' : 'bookmark-outline'} size={24} color={themeColor(savedVerse ? ACCENT : MUTED)} />
             </TouchableOpacity>
           </View>
         </View>
@@ -175,7 +179,7 @@ export default function MemberHome() {
             <Text style={styles.sectionTitle}>{t('my_church')}</Text>
             <View style={styles.churchCard}>
               <View style={styles.churchLogo}>
-                <Ionicons name="home-outline" size={24} color="#5B8EFF" />
+                <Ionicons name="home-outline" size={24} color={themeColor("#5B8EFF")} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.churchName}>{organization.name}</Text>
@@ -192,7 +196,7 @@ export default function MemberHome() {
 }
 
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   scroll: { flex: 1 },
 
@@ -205,7 +209,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   headerLeft: { flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 8 },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   avatarWrap: { position: 'relative' },
   avatar: {
     width: 52,

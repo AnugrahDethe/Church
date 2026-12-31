@@ -1,3 +1,4 @@
+import { useTheme } from '../../../../store/theme.store';
 ﻿import { SafeAreaView } from 'react-native-safe-area-context';
 // Admin — Languages screen
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
@@ -14,6 +15,7 @@ const MUTED = '#8A9BC4';
 const BORDER = '#1E2A3A';
 
 export default function AdminLanguagesScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const { languages, loadLanguages, selectLanguage, isLoading, error } = useBibleStore();
 
   useEffect(() => { loadLanguages(); }, []);
@@ -22,7 +24,7 @@ export default function AdminLanguagesScreen() {
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.replace('/(admin)/bible')} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={TEXT} />
+          <Ionicons name="chevron-back" size={24} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <Text style={styles.title}>Select Language</Text>
         <View style={{ width: 40 }} />
@@ -30,14 +32,14 @@ export default function AdminLanguagesScreen() {
 
       {isLoading && (
         <View style={styles.center}>
-          <ActivityIndicator color={ACCENT} size="large" />
+          <ActivityIndicator color={themeColor(ACCENT)} size="large" />
           <Text style={styles.loadingText}>Loading languages...</Text>
         </View>
       )}
 
       {error && !isLoading && (
         <View style={styles.center}>
-          <Ionicons name="alert-circle-outline" size={48} color="#FF6B6B" />
+          <Ionicons name="alert-circle-outline" size={48} color={themeColor("#FF6B6B")} />
           <Text style={styles.errorText}>Unable to load Bible languages.</Text>
           <TouchableOpacity onPress={loadLanguages} style={styles.retryBtn}>
             <Text style={styles.retryText}>Try Again</Text>
@@ -72,7 +74,7 @@ export default function AdminLanguagesScreen() {
                   <Text style={styles.langLocal}>{item.nameLocal}</Text>
                 )}
               </View>
-              <Ionicons name="chevron-forward" size={16} color={MUTED} />
+              <Ionicons name="chevron-forward" size={16} color={themeColor(MUTED)} />
             </TouchableOpacity>
           )}
         />
@@ -81,7 +83,7 @@ export default function AdminLanguagesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: { flexDirection: 'row', alignItems: 'center', padding: 16, paddingTop: 12 },
   backBtn: { width: 40, height: 40, justifyContent: 'center' },

@@ -1,3 +1,4 @@
+import { useTheme } from '../../../../store/theme.store';
 ﻿import { SafeAreaView } from 'react-native-safe-area-context';
 // Admin — Versions screen
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
@@ -15,6 +16,7 @@ const MUTED = '#8A9BC4';
 const BORDER = '#1E2A3A';
 
 export default function AdminVersionsScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const { languageId, languageName } = useLocalSearchParams<{ languageId: string; languageName: string }>();
   const { bibles, loadBiblesByLanguage, selectBible, selectedBibleId, isLoading, error } = useBibleStore();
 
@@ -31,7 +33,7 @@ export default function AdminVersionsScreen() {
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.replace('/(admin)/bible/languages')} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={TEXT} />
+          <Ionicons name="chevron-back" size={24} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>{languageName || 'Select Bible'}</Text>
@@ -42,14 +44,14 @@ export default function AdminVersionsScreen() {
 
       {isLoading && (
         <View style={styles.center}>
-          <ActivityIndicator color={ACCENT} size="large" />
+          <ActivityIndicator color={themeColor(ACCENT)} size="large" />
           <Text style={styles.loadingText}>Loading versions...</Text>
         </View>
       )}
 
       {error && !isLoading && (
         <View style={styles.center}>
-          <Ionicons name="alert-circle-outline" size={48} color="#FF6B6B" />
+          <Ionicons name="alert-circle-outline" size={48} color={themeColor("#FF6B6B")} />
           <Text style={styles.errorText}>Unable to load Bible versions.</Text>
         </View>
       )}
@@ -75,7 +77,7 @@ export default function AdminVersionsScreen() {
                   <View style={styles.rowTop}>
                     <Text style={styles.abbr}>{item.abbreviation}</Text>
                     {isSelected && (
-                      <Ionicons name="checkmark-circle" size={18} color={ACCENT} />
+                      <Ionicons name="checkmark-circle" size={18} color={themeColor(ACCENT)} />
                     )}
                   </View>
                   <Text style={styles.versionName}>{item.name}</Text>
@@ -92,7 +94,7 @@ export default function AdminVersionsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: { flexDirection: 'row', alignItems: 'center', padding: 16, paddingTop: 12 },
   backBtn: { width: 40, height: 40, justifyContent: 'center' },

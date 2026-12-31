@@ -1,3 +1,4 @@
+import { useTheme } from '../../../../store/theme.store';
 ﻿import { SafeAreaView } from 'react-native-safe-area-context';
 // Chapter grid for a selected book
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
@@ -14,6 +15,7 @@ const MUTED = '#8A9BC4';
 const BORDER = '#1E2A3A';
 
 export default function ChaptersScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const { bibleId, bookId, bookName } = useLocalSearchParams<{
     bibleId: string; bookId: string; bookName: string;
   }>();
@@ -27,7 +29,7 @@ export default function ChaptersScreen() {
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.replace('/(member)/bible')} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={TEXT} />
+          <Ionicons name="chevron-back" size={24} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <Text style={styles.title}>{bookName || 'Chapters'}</Text>
         <View style={{ width: 40 }} />
@@ -35,7 +37,7 @@ export default function ChaptersScreen() {
 
       {isLoading && (
         <View style={styles.center}>
-          <ActivityIndicator color={ACCENT} size="large" />
+          <ActivityIndicator color={themeColor(ACCENT)} size="large" />
         </View>
       )}
 
@@ -68,7 +70,7 @@ export default function ChaptersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: { flexDirection: 'row', alignItems: 'center', padding: 16, paddingTop: 12 },
   backBtn: { width: 40, height: 40, justifyContent: 'center' },

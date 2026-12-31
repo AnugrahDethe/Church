@@ -4,7 +4,7 @@ const path = require('node:path');
 module.exports = ({ config }) => {
   if (process.env.EAS_BUILD_PROFILE === 'development') {
     const plist = config.ios.infoPlist;
-    plist.NSLocalNetworkUsageDescription = 'Connect to the Faithly development server for calls on your local Wi-Fi.';
+    plist.NSLocalNetworkUsageDescription = 'Connect to the MyChurchly development server for calls on your local Wi-Fi.';
     plist.NSAppTransportSecurity = {
       ...plist.NSAppTransportSecurity,
       NSAllowsLocalNetworking: true,

@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useEffect, useRef } from 'react';
 import {
@@ -15,6 +16,7 @@ import { joinMeetingNotification } from '../../lib/meeting-notifications';
 import { useLanguageStore } from '../../store/language.store';
 
 export default function NotificationBanner() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const hi = useLanguageStore(s => s.language === 'hi');
   const activeBanner = useNotificationStore((s) => s.activeBanner);
   const hideBanner = useNotificationStore((s) => s.hideBanner);
@@ -92,17 +94,17 @@ export default function NotificationBanner() {
             if (meeting) void joinMeetingNotification(activeBanner.sourceId);
           }}
         >
-          <View style={[styles.iconBox, { backgroundColor: iconBg }]}>
+          <View style={[styles.iconBox, { backgroundColor: themeColor(iconBg, 'backgroundColor') }]}>
             {isAnnouncement ? (
-              <Ionicons name={meeting ? 'videocam' : 'megaphone-outline'} size={20} color={iconColor} />
+              <Ionicons name={meeting ? 'videocam' : 'megaphone-outline'} size={20} color={themeColor(iconColor)} />
             ) : (
-              <MaterialCommunityIcons name="hands-pray" size={20} color={iconColor} />
+              <MaterialCommunityIcons name="hands-pray" size={20} color={themeColor(iconColor)} />
             )}
           </View>
 
           <View style={styles.content}>
             <View style={styles.headerRow}>
-              <Text style={[styles.typeLabel, { color: iconColor }]}>
+              <Text style={[styles.typeLabel, { color: themeColor(iconColor) }]}>
                 {typeLabel}
               </Text>
               <Text style={styles.timeText}>Just now</Text>
@@ -118,7 +120,7 @@ export default function NotificationBanner() {
           </View>
 
           <TouchableOpacity onPress={event => { event.stopPropagation(); dismiss(); }} style={styles.closeBtn}>
-            <Ionicons name="close" size={16} color="#8A9BC4" />
+            <Ionicons name="close" size={16} color={themeColor("#8A9BC4")} />
           </TouchableOpacity>
         </TouchableOpacity>
       </Animated.View>
@@ -126,7 +128,7 @@ export default function NotificationBanner() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeContainer: {
     position: 'absolute',
     top: 0,

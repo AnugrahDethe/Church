@@ -63,6 +63,7 @@ export interface SongbookImportJob {
 }
 
 // Lazy-load the 246KB JSON on first access instead of at module import time
+let hindiSongs: Promise<Song[]> | undefined;
 let _cachedSongs: Song[] | null = null;
 function getAllSongsSync(): Song[] {
   if (!_cachedSongs) {
@@ -71,6 +72,7 @@ function getAllSongsSync(): Song[] {
   return _cachedSongs;
 }
 
+const pendingBooks = new Map<string, Promise<SongbookData>>();
 const customSongbookCache = new Map<string, SongbookData>();
 
 function cacheKey(orgId: string, bookId: string): string {
@@ -85,7 +87,13 @@ async function getSongsForBook(
     return getAllSongsSync();
   }
   if (bookId === HINDI_SONGBOOK_ID) {
-    return require('../assets/data/hindi-songs.json') as Song[];
+    hindiSongs ??= import('../assets/data/hindi-songs.json')
+      .then(songs => songs.default as Song[])
+      .catch(error => {
+        hindiSongs = undefined;
+        throw error;
+      });
+    return hindiSongs;
   }
   if (!orgId) {
     return [];
@@ -120,18 +128,28 @@ export const SongbookService = {
       return cached;
     }
 
-    const response = await authenticatedFetch(
-      `${CONFIG.API_URL}/songbooks/${bookId}`,
-      { method: 'GET' },
-      orgId
-    );
-    const json = await response.json();
-    if (!response.ok) {
-      throw new Error(json.message || 'Failed to fetch songbook');
+    const pending = pendingBooks.get(key);
+    if (pending) return pending;
+    const request = (async () => {
+      const response = await authenticatedFetch(
+        `${CONFIG.API_URL}/songbooks/${bookId}`,
+        { method: 'GET' },
+        orgId
+      );
+      const json = await response.json();
+      if (!response.ok) {
+        throw new Error(json.message || 'Failed to fetch songbook');
+      }
+      const book = json.data as SongbookData;
+      if (pendingBooks.has(key)) customSongbookCache.set(key, book);
+      return book;
+    })();
+    pendingBooks.set(key, request);
+    try {
+      return await request;
+    } finally {
+      if (pendingBooks.get(key) === request) pendingBooks.delete(key);
     }
-    const book = json.data as SongbookData;
-    customSongbookCache.set(key, book);
-    return book;
   },
 
   uploadSongbookPdf: async (
@@ -233,6 +251,7 @@ export const SongbookService = {
     if (!response.ok) {
       throw new Error(json.message || 'Failed to delete songbook');
     }
+    pendingBooks.delete(cacheKey(orgId, bookId));
     customSongbookCache.delete(cacheKey(orgId, bookId));
   },
 

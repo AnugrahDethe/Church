@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import { SafeAreaView } from 'react-native-safe-area-context';
 // Bible search with 400ms debounce — shared between admin & member portals
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, ActivityIndicator } from 'react-native';
@@ -17,6 +18,7 @@ const BORDER = '#1E2A3A';
 const DEBOUNCE_MS = 400;
 
 export default function BibleSearchView({ portal }: { portal: 'admin' | 'member' }) {
+  const { styles, themeColor } = useTheme(baseStyles);
   const { selectedBibleId, selectedBible } = useBibleStore();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<BibleSearchResult | null>(null);
@@ -58,14 +60,14 @@ export default function BibleSearchView({ portal }: { portal: 'admin' | 'member'
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.replace(bibleBase as any)} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={TEXT} />
+          <Ionicons name="chevron-back" size={24} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={18} color={MUTED} style={{ marginRight: 8 }} />
+          <Ionicons name="search-outline" size={18} color={themeColor(MUTED)} style={{ marginRight: 8 }} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search the Bible..."
-            placeholderTextColor={MUTED}
+            placeholderTextColor={themeColor(MUTED)}
             value={query}
             onChangeText={setQuery}
             autoFocus={true}
@@ -81,7 +83,7 @@ export default function BibleSearchView({ portal }: { portal: 'admin' | 'member'
 
       {isSearching && (
         <View style={styles.center}>
-          <ActivityIndicator color={ACCENT} />
+          <ActivityIndicator color={themeColor(ACCENT)} />
         </View>
       )}
 
@@ -103,7 +105,7 @@ export default function BibleSearchView({ portal }: { portal: 'admin' | 'member'
           }
           ListEmptyComponent={
             <View style={styles.center}>
-              <Ionicons name="search-outline" size={48} color={MUTED} />
+              <Ionicons name="search-outline" size={48} color={themeColor(MUTED)} />
               <Text style={styles.emptyText}>No results found.</Text>
             </View>
           }
@@ -129,7 +131,7 @@ export default function BibleSearchView({ portal }: { portal: 'admin' | 'member'
 
       {!isSearching && !results && query.trim().length < 2 && (
         <View style={styles.center}>
-          <Ionicons name="search-outline" size={56} color={MUTED} style={{ opacity: 0.4 }} />
+          <Ionicons name="search-outline" size={56} color={themeColor(MUTED)} style={{ opacity: 0.4 }} />
           <Text style={styles.hint}>Type at least 2 characters to search</Text>
         </View>
       )}
@@ -137,7 +139,7 @@ export default function BibleSearchView({ portal }: { portal: 'admin' | 'member'
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 8 },
   backBtn: { width: 40, height: 40, justifyContent: 'center' },

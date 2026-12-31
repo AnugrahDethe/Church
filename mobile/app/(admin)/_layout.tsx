@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Stack } from 'expo-router';
@@ -8,6 +9,7 @@ import { useOrganization } from '../../hooks/useOrganization';
 import { supabase } from '../../lib/supabase';
 
 export default function AdminLayout() {
+  const { themeColor } = useTheme();
   const { isAdminSidebarOpen, closeAdminSidebar } = useSidebarStore();
   const { profile, signOut } = useAuth();
   const { organization } = useOrganization();
@@ -30,11 +32,11 @@ export default function AdminLayout() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#0D0F1E' }}>
+    <View style={{ flex: 1, backgroundColor: themeColor('#0D0F1E', 'backgroundColor') }}>
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: '#0D0F1E' },
+          contentStyle: { backgroundColor: themeColor('#0D0F1E', 'backgroundColor') },
           animation: 'slide_from_right',
         }}
       >

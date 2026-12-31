@@ -1,3 +1,4 @@
+import { useTheme } from '../../../store/theme.store';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
@@ -34,6 +35,7 @@ const GREEN = '#2ECC71';
 const RED = '#FF6B6B';
 
 export default function AdminPrayerScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const { profile } = useAuth();
   const { organization, orgId } = useOrganization();
   const { openAdminSidebar } = useSidebarStore();
@@ -195,11 +197,11 @@ export default function AdminPrayerScreen() {
   const getStatusBadge = (status: PrayerStatus) => {
     switch (status) {
       case 'ANSWERED':
-        return { label: 'Answered', bg: '#2ECC7122', color: GREEN, icon: 'checkmark-circle' };
+        return { label: 'Answered', bg: '#2ECC7122', color: themeColor(GREEN), icon: 'checkmark-circle' };
       case 'ARCHIVED':
-        return { label: 'Archived', bg: '#8A9BC422', color: MUTED, icon: 'archive' };
+        return { label: 'Archived', bg: '#8A9BC422', color: themeColor(MUTED), icon: 'archive' };
       default:
-        return { label: 'Active', bg: '#7B5CF622', color: ACCENT, icon: 'flame' };
+        return { label: 'Active', bg: '#7B5CF622', color: themeColor(ACCENT), icon: 'flame' };
     }
   };
 
@@ -220,7 +222,7 @@ export default function AdminPrayerScreen() {
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <View style={styles.churchIcon}>
-            <MaterialCommunityIcons name="hands-pray" size={20} color={ACCENT} />
+            <MaterialCommunityIcons name="hands-pray" size={20} color={themeColor(ACCENT)} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.headerTitle}>{t('prayer_title')}</Text>
@@ -248,17 +250,17 @@ export default function AdminPrayerScreen() {
       <View style={styles.container}>
         {/* Search Bar */}
         <View style={styles.searchWrap}>
-          <Ionicons name="search" size={18} color={MUTED} style={{ marginRight: 8 }} />
+          <Ionicons name="search" size={18} color={themeColor(MUTED)} style={{ marginRight: 8 }} />
           <TextInput
             style={styles.searchInput}
             placeholder={t('search_prayer_requests')}
-            placeholderTextColor={MUTED}
+            placeholderTextColor={themeColor(MUTED)}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           {searchQuery ? (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={18} color={MUTED} />
+              <Ionicons name="close-circle" size={18} color={themeColor(MUTED)} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -302,7 +304,7 @@ export default function AdminPrayerScreen() {
         {/* Requests List */}
         {loading ? (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color={ACCENT} />
+            <ActivityIndicator size="large" color={themeColor(ACCENT)} />
             <Text style={styles.loadingText}>{t('loading_prayer_requests')}</Text>
           </View>
         ) : (
@@ -310,12 +312,12 @@ export default function AdminPrayerScreen() {
             style={{ flex: 1 }}
             contentContainerStyle={styles.listContent}
             refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ACCENT} />
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={themeColor(ACCENT)} />
             }
           >
             {filteredRequests.length === 0 ? (
               <View style={styles.emptyContainer}>
-                <MaterialCommunityIcons name="hands-pray" size={48} color={MUTED} />
+                <MaterialCommunityIcons name="hands-pray" size={48} color={themeColor(MUTED)} />
                 <Text style={styles.emptyTitle}>{t('no_prayer_requests')}</Text>
                 <Text style={styles.emptyText}>
                   {searchQuery
@@ -323,7 +325,7 @@ export default function AdminPrayerScreen() {
                     : t('no_prayer_status_empty')}
                 </Text>
                 <TouchableOpacity
-                  style={[styles.smallBtn, { backgroundColor: ACCENT, marginTop: 16, paddingHorizontal: 16, paddingVertical: 10 }]}
+                  style={[styles.smallBtn, { backgroundColor: themeColor(ACCENT, 'backgroundColor'), marginTop: 16, paddingHorizontal: 16, paddingVertical: 10 }]}
                   onPress={() => setShowCreateModal(true)}
                 >
                   <Ionicons name="add" size={18} color="#FFF" />
@@ -353,8 +355,8 @@ export default function AdminPrayerScreen() {
                           By {req.creator?.full_name || 'Member'} • {formatDate(req.created_at)}
                         </Text>
                       </View>
-                      <View style={[styles.statusBadge, { backgroundColor: st.bg }]}>
-                        <Text style={[styles.statusBadgeText, { color: st.color }]}>
+                      <View style={[styles.statusBadge, { backgroundColor: themeColor(st.bg, 'backgroundColor') }]}>
+                        <Text style={[styles.statusBadgeText, { color: themeColor(st.color) }]}>
                           {st.label}
                         </Text>
                       </View>
@@ -375,26 +377,26 @@ export default function AdminPrayerScreen() {
                       <View style={styles.cardActions}>
                         {req.status === 'ACTIVE' && (
                           <TouchableOpacity
-                            style={[styles.smallBtn, { backgroundColor: GREEN + '22' }]}
+                            style={[styles.smallBtn, { backgroundColor: themeColor(GREEN + '22', 'backgroundColor') }]}
                             onPress={() => handleMarkAnswered(req)}
                           >
-                            <Ionicons name="checkmark" size={14} color={GREEN} />
-                            <Text style={[styles.smallBtnText, { color: GREEN }]}>Answered</Text>
+                            <Ionicons name="checkmark" size={14} color={themeColor(GREEN)} />
+                            <Text style={[styles.smallBtnText, { color: themeColor(GREEN) }]}>Answered</Text>
                           </TouchableOpacity>
                         )}
                         {req.status !== 'ARCHIVED' && (
                           <TouchableOpacity
-                            style={[styles.smallBtn, { backgroundColor: BORDER }]}
+                            style={[styles.smallBtn, { backgroundColor: themeColor(BORDER, 'backgroundColor') }]}
                             onPress={() => handleArchive(req)}
                           >
-                            <Ionicons name="archive-outline" size={14} color={MUTED} />
+                            <Ionicons name="archive-outline" size={14} color={themeColor(MUTED)} />
                           </TouchableOpacity>
                         )}
                         <TouchableOpacity
-                          style={[styles.smallBtn, { backgroundColor: RED + '22' }]}
+                          style={[styles.smallBtn, { backgroundColor: themeColor(RED + '22', 'backgroundColor') }]}
                           onPress={() => confirmDelete(req.id)}
                         >
-                          <Ionicons name="trash-outline" size={14} color={RED} />
+                          <Ionicons name="trash-outline" size={14} color={themeColor(RED)} />
                         </TouchableOpacity>
                       </View>
                     </View>
@@ -412,11 +414,11 @@ export default function AdminPrayerScreen() {
           <View style={styles.createModalContent}>
             <View style={styles.modalHeader}>
               <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
-                <MaterialCommunityIcons name="hands-pray" size={22} color={ACCENT} style={{ marginRight: 8 }} />
+                <MaterialCommunityIcons name="hands-pray" size={22} color={themeColor(ACCENT)} style={{ marginRight: 8 }} />
                 <Text style={styles.modalTitle}>{t('add_prayer_request')}</Text>
               </View>
               <TouchableOpacity onPress={() => setShowCreateModal(false)}>
-                <Ionicons name="close" size={24} color={MUTED} />
+                <Ionicons name="close" size={24} color={themeColor(MUTED)} />
               </TouchableOpacity>
             </View>
 
@@ -425,7 +427,7 @@ export default function AdminPrayerScreen() {
               <TextInput
                 style={styles.input}
                 placeholder={t('prayer_title_placeholder')}
-                placeholderTextColor={MUTED}
+                placeholderTextColor={themeColor(MUTED)}
                 value={createTitle}
                 onChangeText={setCreateTitle}
                 maxLength={200}
@@ -435,7 +437,7 @@ export default function AdminPrayerScreen() {
               <TextInput
                 style={[styles.input, styles.textArea]}
                 placeholder={t('prayer_details_placeholder')}
-                placeholderTextColor={MUTED}
+                placeholderTextColor={themeColor(MUTED)}
                 value={createRequest}
                 onChangeText={setCreateRequest}
                 multiline
@@ -480,7 +482,7 @@ export default function AdminPrayerScreen() {
                   setSelectedRequest(null);
                 }}
               >
-                <Ionicons name="close" size={24} color={MUTED} />
+                <Ionicons name="close" size={24} color={themeColor(MUTED)} />
               </TouchableOpacity>
             </View>
 
@@ -491,13 +493,13 @@ export default function AdminPrayerScreen() {
                   <View
                     style={[
                       styles.statusBadge,
-                      { backgroundColor: getStatusBadge(selectedRequest.status).bg },
+                      { backgroundColor: themeColor(getStatusBadge(selectedRequest.status).bg, 'backgroundColor') },
                     ]}
                   >
                     <Text
                       style={[
                         styles.statusBadgeText,
-                        { color: getStatusBadge(selectedRequest.status).color },
+                        { color: themeColor(getStatusBadge(selectedRequest.status).color) },
                       ]}
                     >
                       {getStatusBadge(selectedRequest.status).label}
@@ -507,7 +509,7 @@ export default function AdminPrayerScreen() {
 
                 {/* Author Info */}
                 <View style={styles.authorBox}>
-                  <Ionicons name="person-circle-outline" size={32} color={ACCENT} />
+                  <Ionicons name="person-circle-outline" size={32} color={themeColor(ACCENT)} />
                   <View style={{ marginLeft: 10 }}>
                     <Text style={styles.authorName}>
                       {selectedRequest.creator?.full_name || 'Church Member'}
@@ -521,7 +523,7 @@ export default function AdminPrayerScreen() {
                 {/* Answered Details */}
                 {selectedRequest.status === 'ANSWERED' && (
                   <View style={styles.answeredBox}>
-                    <Ionicons name="checkmark-circle" size={20} color={GREEN} />
+                    <Ionicons name="checkmark-circle" size={20} color={themeColor(GREEN)} />
                     <View style={{ marginLeft: 8 }}>
                       <Text style={styles.answeredTitle}>Answered Prayer</Text>
                       <Text style={styles.answeredSub}>
@@ -542,7 +544,7 @@ export default function AdminPrayerScreen() {
                 <View style={styles.detailActionRow}>
                   {selectedRequest.status === 'ACTIVE' && (
                     <TouchableOpacity
-                      style={[styles.actionBtn, { backgroundColor: GREEN }]}
+                      style={[styles.actionBtn, { backgroundColor: themeColor(GREEN, 'backgroundColor') }]}
                       disabled={actionLoading}
                       onPress={() => handleMarkAnswered(selectedRequest)}
                     >
@@ -553,22 +555,22 @@ export default function AdminPrayerScreen() {
 
                   {selectedRequest.status !== 'ARCHIVED' && (
                     <TouchableOpacity
-                      style={[styles.actionBtn, { backgroundColor: CARD, borderColor: BORDER, borderWidth: 1 }]}
+                      style={[styles.actionBtn, { backgroundColor: themeColor(CARD, 'backgroundColor'), borderColor: themeColor(BORDER, 'borderColor'), borderWidth: 1 }]}
                       disabled={actionLoading}
                       onPress={() => handleArchive(selectedRequest)}
                     >
-                      <Ionicons name="archive-outline" size={18} color={MUTED} />
-                      <Text style={[styles.actionBtnText, { color: TEXT }]}>Archive</Text>
+                      <Ionicons name="archive-outline" size={18} color={themeColor(MUTED)} />
+                      <Text style={[styles.actionBtnText, { color: themeColor(TEXT) }]}>Archive</Text>
                     </TouchableOpacity>
                   )}
 
                   <TouchableOpacity
-                    style={[styles.actionBtn, { backgroundColor: RED + '22', borderColor: RED + '44', borderWidth: 1 }]}
+                    style={[styles.actionBtn, { backgroundColor: themeColor(RED + '22', 'backgroundColor'), borderColor: themeColor(RED + '44', 'borderColor'), borderWidth: 1 }]}
                     disabled={actionLoading}
                     onPress={() => confirmDelete(selectedRequest.id)}
                   >
-                    <Ionicons name="trash-outline" size={18} color={RED} />
-                    <Text style={[styles.actionBtnText, { color: RED }]}>Delete</Text>
+                    <Ionicons name="trash-outline" size={18} color={themeColor(RED)} />
+                    <Text style={[styles.actionBtnText, { color: themeColor(RED) }]}>Delete</Text>
                   </TouchableOpacity>
                 </View>
               </ScrollView>
@@ -581,7 +583,7 @@ export default function AdminPrayerScreen() {
       <Modal visible={showDeleteModal} transparent animationType="fade">
         <View style={styles.modalOverlay}>
           <View style={styles.confirmBox}>
-            <Ionicons name="warning-outline" size={40} color={RED} style={{ alignSelf: 'center', marginBottom: 12 }} />
+            <Ionicons name="warning-outline" size={40} color={themeColor(RED)} style={{ alignSelf: 'center', marginBottom: 12 }} />
             <Text style={styles.confirmTitle}>Delete Prayer Request?</Text>
             <Text style={styles.confirmText}>
               Are you sure you want to delete this prayer request? This action cannot be undone.
@@ -616,7 +618,7 @@ export default function AdminPrayerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: BG,

@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,7 +22,7 @@ const COMMON_TOPICS: HelpTopic[] = [
   {
     icon: 'videocam-outline',
     title: 'Meetings',
-    description: 'Tap a meeting notification or enter a Faithly meeting code. Use the microphone and camera buttons inside the call. Only members of your church can join.',
+    description: 'Open Meetings in MyChurchly and tap Join meeting, or tap a meeting notification. Use the microphone and camera buttons inside the call. Only members of your church can join.',
   },
   {
     icon: 'musical-notes-outline',
@@ -54,6 +55,7 @@ const ADMIN_TOPICS: HelpTopic[] = [
 ];
 
 export default function HelpView({ portal }: { portal: 'admin' | 'member' }) {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
   const { t } = useLanguageStore();
 
@@ -73,7 +75,7 @@ export default function HelpView({ portal }: { portal: 'admin' | 'member' }) {
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={handleBack} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={20} color={TEXT} />
+          <Ionicons name="arrow-back" size={20} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('menu_help')}</Text>
         <View style={{ width: 38 }} />
@@ -82,11 +84,11 @@ export default function HelpView({ portal }: { portal: 'admin' | 'member' }) {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {topics.map((topic) => (
           <View key={topic.title} style={styles.card}>
-            <View style={[styles.iconBox, { backgroundColor: accent + '20' }]}>
+            <View style={[styles.iconBox, { backgroundColor: themeColor(accent + '20', 'backgroundColor') }]}>
               <Ionicons
                 name={(topic.icon === 'hands-pray' ? 'hand-left-outline' : topic.icon) as any}
                 size={20}
-                color={accent}
+                color={themeColor(accent)}
               />
             </View>
             <View style={{ flex: 1 }}>
@@ -100,7 +102,7 @@ export default function HelpView({ portal }: { portal: 'admin' | 'member' }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',

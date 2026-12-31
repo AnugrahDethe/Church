@@ -1,3 +1,4 @@
+import { useTheme } from '../../../store/theme.store';
 import React, { useState, useCallback } from 'react';
 import {
   View,
@@ -31,6 +32,7 @@ const DANGER_BG = 'rgba(239, 68, 68, 0.12)';
 const AMBER = '#F59E0B';
 
 export default function AdminAnnouncementsScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
   const { organization, orgId } = useOrganization();
   const { t, language } = useLanguageStore();
@@ -127,13 +129,13 @@ export default function AdminAnnouncementsScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ACCENT} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={themeColor(ACCENT)} />
         }
       >
         {/* Banner Action Card */}
         <View style={styles.createBanner}>
           <View style={styles.createBannerIcon}>
-            <Ionicons name="megaphone" size={26} color={ACCENT} />
+            <Ionicons name="megaphone" size={26} color={themeColor(ACCENT)} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.createBannerTitle}>Church Announcements</Text>
@@ -153,13 +155,13 @@ export default function AdminAnnouncementsScreen() {
 
         {loading && !refreshing ? (
           <View style={styles.loadingBox}>
-            <ActivityIndicator size="large" color={ACCENT} />
+            <ActivityIndicator size="large" color={themeColor(ACCENT)} />
             <Text style={styles.loadingText}>Loading active announcements...</Text>
           </View>
         ) : announcements.length === 0 ? (
           <View style={styles.emptyState}>
             <View style={styles.emptyIconBox}>
-              <Ionicons name="notifications-off-outline" size={48} color={MUTED} />
+              <Ionicons name="notifications-off-outline" size={48} color={themeColor(MUTED)} />
             </View>
             <Text style={styles.emptyTitle}>No Active Announcements</Text>
             <Text style={styles.emptySubtitle}>
@@ -204,16 +206,16 @@ export default function AdminAnnouncementsScreen() {
                 {/* Dates row */}
                 <View style={styles.metaRow}>
                   <View style={styles.metaItem}>
-                    <Ionicons name="calendar-outline" size={14} color={MUTED} />
+                    <Ionicons name="calendar-outline" size={14} color={themeColor(MUTED)} />
                     <Text style={styles.metaText}>
                       Posted: <Text style={styles.metaValue}>{formatDate(item.created_at)}</Text>
                     </Text>
                   </View>
 
                   <View style={styles.metaItem}>
-                    <Ionicons name="time-outline" size={14} color={AMBER} />
+                    <Ionicons name="time-outline" size={14} color={themeColor(AMBER)} />
                     <Text style={styles.metaText}>
-                      Expires: <Text style={[styles.metaValue, { color: AMBER }]}>{formatDate(item.expires_at)}</Text>
+                      Expires: <Text style={[styles.metaValue, { color: themeColor(AMBER) }]}>{formatDate(item.expires_at)}</Text>
                     </Text>
                   </View>
                 </View>
@@ -225,7 +227,7 @@ export default function AdminAnnouncementsScreen() {
                     onPress={() => router.push(`/(admin)/announcements/${item.id}/edit`)}
                     activeOpacity={0.8}
                   >
-                    <Ionicons name="create-outline" size={16} color={ACCENT} />
+                    <Ionicons name="create-outline" size={16} color={themeColor(ACCENT)} />
                     <Text style={styles.editBtnText}>Edit</Text>
                   </TouchableOpacity>
 
@@ -236,10 +238,10 @@ export default function AdminAnnouncementsScreen() {
                     activeOpacity={0.8}
                   >
                     {isDeleting ? (
-                      <ActivityIndicator size="small" color={DANGER} />
+                      <ActivityIndicator size="small" color={themeColor(DANGER)} />
                     ) : (
                       <>
-                        <Ionicons name="trash-outline" size={16} color={DANGER} />
+                        <Ionicons name="trash-outline" size={16} color={themeColor(DANGER)} />
                         <Text style={styles.deleteBtnText}>Delete</Text>
                       </>
                     )}
@@ -254,7 +256,7 @@ export default function AdminAnnouncementsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',

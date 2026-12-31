@@ -1,3 +1,4 @@
+import { useTheme } from '../../../../store/theme.store';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
@@ -88,6 +89,7 @@ function decomposeAmountToDenominations(amount: number) {
 }
 
 export default function CreateOfferingScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const { width, fontScale } = useWindowDimensions();
   const compact = width < 460 || fontScale > 1.2;
   const router = useRouter();
@@ -408,7 +410,7 @@ export default function CreateOfferingScreen() {
           style={styles.backBtn}
           onPress={() => router.replace('/(admin)/accounts/offering')}
         >
-          <Ionicons name="arrow-back" size={22} color={TEXT} />
+          <Ionicons name="arrow-back" size={22} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>
@@ -444,7 +446,7 @@ export default function CreateOfferingScreen() {
               <Ionicons
                 name="heart"
                 size={16}
-                color={category === 'Offering' ? '#FFF' : MUTED}
+                color={themeColor(category === 'Offering' ? '#FFF' : MUTED)}
                 style={{ marginRight: 6 }}
               />
               <Text
@@ -468,7 +470,7 @@ export default function CreateOfferingScreen() {
               <Ionicons
                 name="gift"
                 size={16}
-                color={category === 'Donation' ? '#FFF' : MUTED}
+                color={themeColor(category === 'Donation' ? '#FFF' : MUTED)}
                 style={{ marginRight: 6 }}
               />
               <Text
@@ -485,19 +487,19 @@ export default function CreateOfferingScreen() {
           {/* Location Field */}
           <Text style={styles.fieldLabel}>Collection Location / Branch *</Text>
           <View style={styles.locationInputRow}>
-            <Ionicons name="location-outline" size={18} color={MUTED} style={{ marginRight: 8 }} />
+            <Ionicons name="location-outline" size={18} color={themeColor(MUTED)} style={{ marginRight: 8 }} />
             <TextInput
               style={styles.locationInput}
               value={location}
               onChangeText={setLocation}
               placeholder={isDefaultPresetChurch ? "e.g. Panvel, Rasayani, Karjat" : "Enter location / branch name"}
-              placeholderTextColor={MUTED}
+              placeholderTextColor={themeColor(MUTED)}
               keyboardAppearance="dark"
               autoCapitalize="words"
             />
             {location.length > 0 && (
               <TouchableOpacity onPress={() => setLocation('')} style={{ padding: 4 }}>
-                <Ionicons name="close-circle" size={16} color={MUTED} />
+                <Ionicons name="close-circle" size={16} color={themeColor(MUTED)} />
               </TouchableOpacity>
             )}
           </View>
@@ -520,7 +522,7 @@ export default function CreateOfferingScreen() {
                     <Ionicons
                       name="location"
                       size={12}
-                      color={isSelected ? '#FFF' : MUTED}
+                      color={themeColor(isSelected ? '#FFF' : MUTED)}
                       style={{ marginRight: 4 }}
                     />
                     <Text style={[styles.presetChipText, isSelected && styles.presetChipTextActive]}>
@@ -535,21 +537,21 @@ export default function CreateOfferingScreen() {
           {/* Date Field */}
           <Text style={styles.fieldLabel}>Collection Date (YYYY-MM-DD) *</Text>
           <View style={styles.dateInputRow}>
-            <Ionicons name="calendar-outline" size={18} color={MUTED} style={{ marginRight: 8 }} />
+            <Ionicons name="calendar-outline" size={18} color={themeColor(MUTED)} style={{ marginRight: 8 }} />
             <TextInput
               style={styles.dateInput}
               value={collectionDate}
               onChangeText={setCollectionDate}
               placeholder="YYYY-MM-DD"
-              placeholderTextColor={MUTED}
+              placeholderTextColor={themeColor(MUTED)}
               keyboardAppearance="dark"
             />
             {collectionDate !== todayStr ? (
               <TouchableOpacity
                 onPress={() => setCollectionDate(todayStr)}
-                style={[styles.todayPill, category === 'Donation' && { backgroundColor: AMBER_BG }]}
+                style={[styles.todayPill, category === 'Donation' && { backgroundColor: themeColor(AMBER_BG, 'backgroundColor') }]}
               >
-                <Text style={[styles.todayPillText, category === 'Donation' && { color: AMBER }]}>
+                <Text style={[styles.todayPillText, category === 'Donation' && { color: themeColor(AMBER) }]}>
                   Today
                 </Text>
               </TouchableOpacity>
@@ -565,7 +567,7 @@ export default function CreateOfferingScreen() {
           <View style={[styles.sectionCard, { borderColor: 'rgba(245, 158, 11, 0.35)' }]}>
             <View style={styles.sectionHeaderRow}>
               <View style={styles.donationIconBox}>
-                <Ionicons name="cash" size={20} color={AMBER} />
+                <Ionicons name="cash" size={20} color={themeColor(AMBER)} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.sectionTitle}>2. Donation Details</Text>
@@ -582,7 +584,7 @@ export default function CreateOfferingScreen() {
                 keyboardType="number-pad"
                 keyboardAppearance="dark"
                 placeholder="0"
-                placeholderTextColor="#4A5568"
+                placeholderTextColor={themeColor("#4A5568")}
                 value={donationAmount}
                 onChangeText={(t) => setDonationAmount(t.replace(/[^0-9]/g, ''))}
               />
@@ -591,7 +593,7 @@ export default function CreateOfferingScreen() {
                   onPress={() => setDonationAmount('')}
                   style={styles.amountClearBtn}
                 >
-                  <Ionicons name="close-circle" size={20} color={MUTED} />
+                  <Ionicons name="close-circle" size={20} color={themeColor(MUTED)} />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -639,11 +641,11 @@ export default function CreateOfferingScreen() {
             {/* Donor Name (Optional) */}
             <Text style={styles.fieldLabel}>Donor Name / Contributor (Optional)</Text>
             <View style={styles.donorInputRow}>
-              <Ionicons name="person-outline" size={18} color={MUTED} style={{ marginRight: 8 }} />
+              <Ionicons name="person-outline" size={18} color={themeColor(MUTED)} style={{ marginRight: 8 }} />
               <TextInput
                 style={styles.textInputField}
                 placeholder="e.g. Bro. David, Sister Mary, Anonymous"
-                placeholderTextColor={MUTED}
+                placeholderTextColor={themeColor(MUTED)}
                 value={donorName}
                 onChangeText={setDonorName}
                 keyboardAppearance="dark"
@@ -653,11 +655,11 @@ export default function CreateOfferingScreen() {
             {/* Additional Remarks / Notes */}
             <Text style={styles.fieldLabel}>Notes / Remarks (Optional)</Text>
             <View style={styles.notesInputRow}>
-              <Ionicons name="document-text-outline" size={18} color={MUTED} style={{ marginRight: 8, marginTop: 2 }} />
+              <Ionicons name="document-text-outline" size={18} color={themeColor(MUTED)} style={{ marginRight: 8, marginTop: 2 }} />
               <TextInput
                 style={[styles.textInputField, { minHeight: 40 }]}
                 placeholder="Additional notes or payment reference..."
-                placeholderTextColor={MUTED}
+                placeholderTextColor={themeColor(MUTED)}
                 value={donationNotes}
                 onChangeText={setDonationNotes}
                 keyboardAppearance="dark"
@@ -704,7 +706,7 @@ export default function CreateOfferingScreen() {
                         onPress={() => stepQuantity(item.key, -1)}
                         disabled={qtyNum <= 0}
                       >
-                        <Ionicons name="remove" size={16} color={qtyNum > 0 ? TEXT : MUTED} />
+                        <Ionicons name="remove" size={16} color={themeColor(qtyNum > 0 ? TEXT : MUTED)} />
                       </TouchableOpacity>
 
                       <TextInput
@@ -713,7 +715,7 @@ export default function CreateOfferingScreen() {
                         keyboardType="number-pad"
                         keyboardAppearance="dark"
                         placeholder="0"
-                        placeholderTextColor={MUTED}
+                        placeholderTextColor={themeColor(MUTED)}
                         value={quantities[item.key]}
                         onChangeText={(t) => handleQtyChange(item.key, t)}
                       />
@@ -723,7 +725,7 @@ export default function CreateOfferingScreen() {
                         accessibilityLabel={`Increase quantity of ${item.label}`}
                         onPress={() => stepQuantity(item.key, 1)}
                       >
-                        <Ionicons name="add" size={16} color={TEXT} />
+                        <Ionicons name="add" size={16} color={themeColor(TEXT)} />
                       </TouchableOpacity>
                     </View>
 
@@ -743,7 +745,7 @@ export default function CreateOfferingScreen() {
           style={[
             styles.totalBanner,
             category === 'Donation' && {
-              backgroundColor: '#1C1B17',
+              backgroundColor: themeColor('#1C1B17', 'backgroundColor'),
               borderColor: 'rgba(245, 158, 11, 0.45)',
             },
           ]}
@@ -761,7 +763,7 @@ export default function CreateOfferingScreen() {
           <Text
             style={[
               styles.totalBannerAmount,
-              category === 'Donation' && { color: AMBER },
+              category === 'Donation' && { color: themeColor(AMBER) },
             ]}
           >
             {formatCurrency(totalAmount)}
@@ -772,7 +774,7 @@ export default function CreateOfferingScreen() {
         <TouchableOpacity
           style={[
             styles.saveBtn,
-            category === 'Donation' && { backgroundColor: '#D97706' },
+            category === 'Donation' && { backgroundColor: themeColor('#D97706', 'backgroundColor') },
             totalAmount <= 0 && styles.saveBtnDisabled,
           ]}
           onPress={handleSave}
@@ -809,7 +811,7 @@ export default function CreateOfferingScreen() {
             <Animated.View
               style={[
                 styles.successIconCircle,
-                category === 'Donation' && { backgroundColor: '#D97706' },
+                category === 'Donation' && { backgroundColor: themeColor('#D97706', 'backgroundColor') },
                 {
                   transform: [{ scale: checkScale }],
                 },
@@ -832,7 +834,7 @@ export default function CreateOfferingScreen() {
               </View>
               <View style={styles.successRow}>
                 <Text style={styles.successLabel}>Category:</Text>
-                <Text style={[styles.successValueText, category === 'Donation' && { color: AMBER, fontWeight: 'bold' }]}>
+                <Text style={[styles.successValueText, category === 'Donation' && { color: themeColor(AMBER), fontWeight: 'bold' }]}>
                   {category}
                 </Text>
               </View>
@@ -847,14 +849,14 @@ export default function CreateOfferingScreen() {
               <View
                 style={[
                   styles.successRow,
-                  { borderTopWidth: 1, borderTopColor: BORDER, paddingTop: 10, marginTop: 4 },
+                  { borderTopWidth: 1, borderTopColor: themeColor(BORDER, 'borderTopColor'), paddingTop: 10, marginTop: 4 },
                 ]}
               >
                 <Text style={styles.successLabelBold}>Total Amount:</Text>
                 <Text
                   style={[
                     styles.successTotalText,
-                    category === 'Donation' && { color: AMBER },
+                    category === 'Donation' && { color: themeColor(AMBER) },
                   ]}
                 >
                   {formatCurrency(successOffering?.total_amount || 0)}
@@ -870,10 +872,10 @@ export default function CreateOfferingScreen() {
               activeOpacity={0.8}
             >
               {exporting ? (
-                <ActivityIndicator size="small" color="#10B981" />
+                <ActivityIndicator size="small" color={themeColor("#10B981")} />
               ) : (
                 <>
-                  <Ionicons name="document-text" size={16} color="#10B981" />
+                  <Ionicons name="document-text" size={16} color={themeColor("#10B981")} />
                   <Text style={styles.successShareBtnText}>Download Excel Spreadsheet (.xlsx)</Text>
                 </>
               )}
@@ -886,7 +888,7 @@ export default function CreateOfferingScreen() {
               disabled={exporting}
               activeOpacity={0.8}
             >
-              <Ionicons name="list" size={14} color={MUTED} />
+              <Ionicons name="list" size={14} color={themeColor(MUTED)} />
               <Text style={styles.successCsvBtnText}>Download CSV (.csv)</Text>
             </TouchableOpacity>
 
@@ -895,7 +897,7 @@ export default function CreateOfferingScreen() {
               <Animated.View
                 style={[
                   styles.progressBarFill,
-                  category === 'Donation' && { backgroundColor: AMBER },
+                  category === 'Donation' && { backgroundColor: themeColor(AMBER, 'backgroundColor') },
                   {
                     width: progressAnim.interpolate({
                       inputRange: [0, 1],
@@ -918,7 +920,7 @@ export default function CreateOfferingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',
@@ -1072,7 +1074,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 28,
     fontWeight: '900',
-    color: '#FFF',
+    color: '#F0F4FF',
   },
   amountClearBtn: {
     padding: 4,

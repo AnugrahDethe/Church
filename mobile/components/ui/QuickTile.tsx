@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
 interface QuickTileProps {
@@ -12,17 +13,18 @@ interface QuickTileProps {
 }
 
 export default function QuickTile({ width, iconName, IconComponent, label, color, bg, iconColor, onPress }: QuickTileProps) {
+  const { styles, themeColor } = useTheme(baseStyles);
   return (
     <TouchableOpacity style={[styles.tile, { width }, typeof width === 'number' && width < 220 && styles.compact]} activeOpacity={0.75} onPress={onPress}>
-      <View style={[styles.tileIconWrap, { backgroundColor: bg }]}>
-        <IconComponent name={iconName} size={22} color={iconColor} />
+      <View style={[styles.tileIconWrap, { backgroundColor: themeColor(bg, 'backgroundColor') }]}>
+        <IconComponent name={iconName} size={22} color={themeColor(iconColor)} />
       </View>
       <Text style={styles.tileLabel}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   tile: {
     backgroundColor: '#13192B', // CARD
     borderRadius: 16,

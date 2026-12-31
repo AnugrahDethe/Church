@@ -1,4 +1,5 @@
-import { authStyles as styles } from '../../constants/authStyles';
+import { useTheme } from '../../store/theme.store';
+import { authStyles as baseStyles } from '../../constants/authStyles';
 import DeveloperCredit from '../../components/shared/DeveloperCredit';
 import {
   View,
@@ -19,6 +20,7 @@ import { supabase } from '../../lib/supabase';
 
 
 export default function LoginScreen() {
+  const { styles, themeColor, dark } = useTheme(baseStyles);
   const { width, height, fontScale } = useWindowDimensions();
   const [focused, setFocused] = useState('');
   const compact = width < 380 || fontScale > 1.2;
@@ -55,7 +57,7 @@ export default function LoginScreen() {
 
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style={dark ? "light" : "dark"} />
       <View style={styles.container}>
         <KeyboardAvoidingView
           style={styles.keyboardView}
@@ -72,7 +74,7 @@ export default function LoginScreen() {
               {/* Error */}
               {error ? (
                 <View accessibilityRole="alert" style={styles.errorBox}>
-                  <Ionicons name="warning-outline" size={16} color="#fca5a5" />
+                  <Ionicons name="warning-outline" size={16} color={themeColor("#fca5a5")} />
                   <Text style={styles.errorText}>{error}</Text>
                 </View>
               ) : null}
@@ -87,7 +89,7 @@ export default function LoginScreen() {
                     onBlur={() => setFocused('')}
                     style={styles.input}
                     placeholder="you@example.com"
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor={themeColor("#94a3b8")}
                     value={email}
                     onChangeText={setEmail}
                     keyboardType="email-address"
@@ -108,7 +110,7 @@ export default function LoginScreen() {
                     onBlur={() => setFocused('')}
                     style={styles.input}
                     placeholder="Enter your password"
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor={themeColor("#94a3b8")}
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry={!showPassword}
@@ -123,7 +125,7 @@ export default function LoginScreen() {
                     <Ionicons
                       name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                       size={20}
-                      color="#94a3b8"
+                      color={themeColor("#94a3b8")}
                     />
                   </TouchableOpacity>
                 </View>

@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -26,6 +27,7 @@ const DANGER = '#F87171';
 const DANGER_BG = 'rgba(239, 68, 68, 0.12)';
 
 export default function ProfileView({ portal }: { portal: 'admin' | 'member' }) {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
   const { profile, signOut } = useAuth();
   const { organization, role } = useOrganization();
@@ -99,7 +101,7 @@ export default function ProfileView({ portal }: { portal: 'admin' | 'member' }) 
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={handleBack} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={20} color={TEXT} />
+          <Ionicons name="arrow-back" size={20} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('profile_title')}</Text>
         <View style={{ width: 38 }} />
@@ -107,13 +109,13 @@ export default function ProfileView({ portal }: { portal: 'admin' | 'member' }) 
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.heroCard}>
-          <View style={[styles.avatar, { borderColor: accent }]}>
+          <View style={[styles.avatar, { borderColor: themeColor(accent, 'borderColor') }]}>
             <Text style={styles.avatarText}>{initial}</Text>
           </View>
           <Text style={styles.name}>{fullName}</Text>
           {email ? <Text style={styles.email}>{email}</Text> : null}
-          <View style={[styles.roleBadge, { backgroundColor: accent + '22', borderColor: accent + '55' }]}>
-            <Text style={[styles.roleText, { color: accent }]}>{roleLabel}</Text>
+          <View style={[styles.roleBadge, { backgroundColor: themeColor(accent + '22', 'backgroundColor'), borderColor: themeColor(accent + '55', 'borderColor') }]}>
+            <Text style={[styles.roleText, { color: themeColor(accent) }]}>{roleLabel}</Text>
           </View>
         </View>
 
@@ -121,7 +123,7 @@ export default function ProfileView({ portal }: { portal: 'admin' | 'member' }) 
           <Text style={styles.sectionTitle}>{t('church_details')}</Text>
 
           <View style={styles.infoRow}>
-            <Ionicons name="business-outline" size={18} color={accent} />
+            <Ionicons name="business-outline" size={18} color={themeColor(accent)} />
             <View style={{ flex: 1 }}>
               <Text style={styles.infoLabel}>{t('church_name')}</Text>
               <Text style={styles.infoValue}>{organization?.name || 'Not assigned'}</Text>
@@ -130,7 +132,7 @@ export default function ProfileView({ portal }: { portal: 'admin' | 'member' }) 
 
           {organization?.church_code ? (
             <View style={[styles.infoRow, { borderBottomWidth: 0 }]}>
-              <Ionicons name="key-outline" size={18} color={accent} />
+              <Ionicons name="key-outline" size={18} color={themeColor(accent)} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.infoLabel}>{t('invite_code')}</Text>
                 <Text style={[styles.infoValue, { letterSpacing: 1.5 }]}>
@@ -138,12 +140,12 @@ export default function ProfileView({ portal }: { portal: 'admin' | 'member' }) 
                 </Text>
               </View>
               <TouchableOpacity
-                style={[styles.copyChip, { backgroundColor: accent + '22' }]}
+                style={[styles.copyChip, { backgroundColor: themeColor(accent + '22', 'backgroundColor') }]}
                 onPress={handleShareCode}
                 activeOpacity={0.75}
               >
-                <Ionicons name={copied ? 'checkmark' : 'share-social-outline'} size={15} color={accent} />
-                <Text style={[styles.copyChipText, { color: accent }]}>
+                <Ionicons name={copied ? 'checkmark' : 'share-social-outline'} size={15} color={themeColor(accent)} />
+                <Text style={[styles.copyChipText, { color: themeColor(accent) }]}>
                   {copied ? t('copied') : t('share')}
                 </Text>
               </TouchableOpacity>
@@ -157,14 +159,14 @@ export default function ProfileView({ portal }: { portal: 'admin' | 'member' }) 
           activeOpacity={0.75}
         >
           <View style={styles.actionIcon}>
-            <Ionicons name="settings-outline" size={20} color={accent} />
+            <Ionicons name="settings-outline" size={20} color={themeColor(accent)} />
           </View>
           <Text style={styles.actionLabel}>{t('settings_title')}</Text>
-          <Ionicons name="chevron-forward" size={18} color={MUTED} />
+          <Ionicons name="chevron-forward" size={18} color={themeColor(MUTED)} />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.8}>
-          <Feather name="log-out" size={18} color={DANGER} />
+          <Feather name="log-out" size={18} color={themeColor(DANGER)} />
           <Text style={styles.logoutText}>{t('menu_logout')}</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -172,7 +174,7 @@ export default function ProfileView({ portal }: { portal: 'admin' | 'member' }) 
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',

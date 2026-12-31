@@ -1,3 +1,5 @@
+import covers from '../../assets/data/songbook-covers.json';
+import { useTheme } from '../../store/theme.store';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -34,15 +36,18 @@ interface SongBooksDirectoryProps {
 
 const LANGUAGES = ['Hindi', 'Marathi', 'English', 'Other'] as const;
 
-const COVER_IMAGES: Record<string, any> = {
-  [BUILTIN_SONGBOOK_META.id]: require('../../assets/images/sionachi_gite_cover.png'),
-  [HINDI_SONGBOOK_META.id]: require('../../assets/images/zion_ke_geet_cover.png'),
+
+// Embedded JPEGs are available as soon as the JS bundle loads, even offline.
+const bookCovers = {
+  [BUILTIN_SONGBOOK_META.id]: { uri: covers.sionachi_gite_cover },
+  [HINDI_SONGBOOK_META.id]: { uri: covers.zion_ke_geet_cover },
 };
 
 export default function SongBooksDirectory({
   isAdmin = false,
   onSelectBook,
 }: SongBooksDirectoryProps) {
+  const { styles, themeColor } = useTheme(baseStyles);
   const insets = useSafeAreaInsets();
   const { orgId } = useOrganization();
   const {
@@ -123,12 +128,31 @@ export default function SongBooksDirectory({
     }).start();
   }, [activeJob, progressAnim]);
 
+  const [verifiedList, setVerifiedList] = useState<{ church: string; books: SongbookSummary[] }>();
+  useFocusEffect(
+    useCallback(() => {
+      if (!orgId || verifiedList?.church !== orgId || verifiedList.books !== customBooks) return;
+      let cancelled = false;
+      async function preloadBooks(church: string) {
+        for (const book of customBooks) {
+          if (cancelled) break;
+          if (!isLegacyHindiImport(book)) {
+            await SongbookService.getSongs(book.id, church).catch(() => undefined);
+          }
+        }
+      }
+      void preloadBooks(orgId);
+      return () => { cancelled = true; };
+    }, [customBooks, orgId, verifiedList])
+  );
+
   const fetchCustomBooks = useCallback(async () => {
     if (!orgId) return;
     setLoading(true);
     try {
       const books = await SongbookService.listCustomSongbooks(orgId);
       setCustomBooks(books);
+      setVerifiedList({ church: orgId, books });
 
       if (isAdmin) {
         const jobs = await SongbookService.listImportJobs(orgId).catch(() => []);
@@ -324,7 +348,7 @@ export default function SongBooksDirectory({
                     : 'cloud-upload-outline'
               }
               size={22}
-              color={isCompleted ? '#55efc4' : isFailed ? '#ff7675' : '#a29bfe'}
+              color={themeColor(isCompleted ? '#55efc4' : isFailed ? '#ff7675' : '#a29bfe')}
             />
           </Animated.View>
 
@@ -342,7 +366,7 @@ export default function SongBooksDirectory({
               onPress={() => setActiveJob(null)}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Ionicons name="close" size={18} color="#9aa0a6" />
+              <Ionicons name="close" size={18} color={themeColor("#9aa0a6")} />
             </TouchableOpacity>
           )}
         </View>
@@ -390,7 +414,7 @@ export default function SongBooksDirectory({
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            tintColor="#a29bfe"
+            tintColor={themeColor("#a29bfe")}
             colors={['#6c5ce7']}
           />
         }
@@ -410,15 +434,16 @@ export default function SongBooksDirectory({
             >
               <View style={styles.bookCoverFrame}>
                 <Image
-                  source={COVER_IMAGES[book.id]}
+                  source={bookCovers[book.id]}
+                  fadeDuration={0}
                   style={styles.bookCoverImage}
                   resizeMode="cover"
                 />
               </View>
-              <Text style={styles.bookGridTitle} numberOfLines={1}>
+              <Text style={styles.bookGridTitle} numberOfLines={2}>
                 {book.title}
               </Text>
-              <Text style={styles.bookGridSub} numberOfLines={1}>
+              <Text style={styles.bookGridSub} numberOfLines={2}>
                 {book.shortSub}
               </Text>
             </TouchableOpacity>
@@ -441,7 +466,7 @@ export default function SongBooksDirectory({
               >
                 <View style={[styles.bookCoverFrame, styles.customCoverFrame]}>
                   <View style={styles.customCoverInner}>
-                    <Ionicons name="book" size={40} color="#55efc4" />
+                    <Ionicons name="book" size={40} color={themeColor("#55efc4")} />
                     <Text style={styles.customCoverTitle} numberOfLines={3}>
                       {book.title}
                     </Text>
@@ -455,14 +480,14 @@ export default function SongBooksDirectory({
                       onPress={() => handleDeleteBook(book)}
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
-                      <Ionicons name="trash-outline" size={16} color="#ff7675" />
+                      <Ionicons name="trash-outline" size={16} color={themeColor("#ff7675")} />
                     </TouchableOpacity>
                   )}
                 </View>
-                <Text style={styles.bookGridTitle} numberOfLines={1}>
+                <Text style={styles.bookGridTitle} numberOfLines={2}>
                   {book.title}
                 </Text>
-                <Text style={styles.bookGridSub} numberOfLines={1}>
+                <Text style={styles.bookGridSub} numberOfLines={2}>
                   {book.language} • {book.song_count} Songs
                 </Text>
               </TouchableOpacity>
@@ -472,14 +497,14 @@ export default function SongBooksDirectory({
         {/* Loading indicator */}
         {loading && customBooks.length === 0 ? (
           <View style={styles.loadingRow}>
-            <ActivityIndicator size="small" color="#a29bfe" />
+            <ActivityIndicator size="small" color={themeColor("#a29bfe")} />
             <Text style={styles.loadingText}>Loading church songbooks...</Text>
           </View>
         ) : null}
 
         {customBooks.length === 0 && !loading && isAdmin && !activeJob && (
           <View style={styles.hintCard}>
-            <Ionicons name="document-text-outline" size={24} color="#a29bfe" />
+            <Ionicons name="document-text-outline" size={24} color={themeColor("#a29bfe")} />
             <View style={styles.hintTextWrap}>
               <Text style={styles.hintTitle}>Add More Songbooks</Text>
               <Text style={styles.hintDesc}>
@@ -513,7 +538,7 @@ export default function SongBooksDirectory({
                   }
                 }}
               >
-                <Ionicons name="close" size={24} color="#9aa0a6" />
+                <Ionicons name="close" size={24} color={themeColor("#9aa0a6")} />
               </TouchableOpacity>
             </View>
 
@@ -521,7 +546,7 @@ export default function SongBooksDirectory({
             <TextInput
               style={styles.input}
               placeholder="e.g., Hindi Geet Sangrah"
-              placeholderTextColor="#6b7280"
+              placeholderTextColor={themeColor("#6b7280")}
               value={title}
               onChangeText={setTitle}
               editable={!uploading}
@@ -531,7 +556,7 @@ export default function SongBooksDirectory({
             <TextInput
               style={styles.input}
               placeholder="e.g., Church Youth Songbook"
-              placeholderTextColor="#6b7280"
+              placeholderTextColor={themeColor("#6b7280")}
               value={subtitle}
               onChangeText={setSubtitle}
               editable={!uploading}
@@ -565,7 +590,7 @@ export default function SongBooksDirectory({
               <Ionicons
                 name={pickedFile ? 'document-attach' : 'cloud-upload-outline'}
                 size={22}
-                color="#a29bfe"
+                color={themeColor("#a29bfe")}
               />
               <Text style={styles.pickerBtnText} numberOfLines={1}>
                 {pickedFile ? pickedFile.name : 'Choose PDF File'}
@@ -602,7 +627,7 @@ export default function SongBooksDirectory({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#0f111a',
@@ -624,7 +649,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#F0F4FF',
   },
   headerSubtitle: {
     fontSize: 13,
@@ -632,9 +657,10 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   addBtn: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#6c5ce7',
+    backgroundColor: '#5841C6',
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 10,
@@ -657,28 +683,26 @@ const styles = StyleSheet.create({
     rowGap: 20,
   },
   bookGridItem: {
-    width: '47.5%',
+    width: '48%',
+    backgroundColor: '#13152A',
+    borderColor: '#2d3250',
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 6,
+    paddingBottom: 14,
     alignItems: 'center',
   },
   bookCoverFrame: {
     width: '100%',
     aspectRatio: 0.72,
-    borderRadius: 14,
+    borderRadius: 11,
     overflow: 'hidden',
     backgroundColor: '#1a1d2e',
     borderWidth: 1,
     borderColor: '#2d3250',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 5,
-    marginBottom: 8,
+    marginBottom: 12,
   },
-  bookCoverImage: {
-    width: '100%',
-    height: '100%',
-  },
+  bookCoverImage: { ...StyleSheet.absoluteFill, width: undefined, height: undefined },
   customCoverFrame: {
     backgroundColor: '#14192c',
     borderColor: '#2a3356',
@@ -691,7 +715,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   customCoverTitle: {
-    color: '#ffffff',
+    color: '#F0F4FF',
     fontSize: 15,
     fontWeight: '700',
     textAlign: 'center',
@@ -721,15 +745,17 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 118, 117, 0.4)',
   },
   bookGridTitle: {
-    color: '#ffffff',
+    lineHeight: 23,
+    paddingHorizontal: 2,
+    color: '#F0F4FF',
     fontSize: 15,
     fontWeight: '700',
     textAlign: 'center',
   },
   bookGridSub: {
-    color: '#9aa0a6',
-    fontSize: 12,
-    marginTop: 2,
+    color: '#A0B0D0',
+    fontSize: 13,
+    marginTop: 5,
     textAlign: 'center',
   },
   jobBanner: {
@@ -769,7 +795,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   jobTitle: {
-    color: '#ffffff',
+    color: '#F0F4FF',
     fontSize: 15,
     fontWeight: '700',
   },
@@ -786,7 +812,7 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#6c5ce7',
+    backgroundColor: '#5841C6',
     borderRadius: 999,
   },
   progressFillSuccess: {
@@ -858,7 +884,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#F0F4FF',
   },
   cardSubtitle: {
     fontSize: 13,
@@ -896,7 +922,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   hintTitle: {
-    color: '#ffffff',
+    color: '#F0F4FF',
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 4,
@@ -929,7 +955,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#F0F4FF',
   },
   fieldLabel: {
     fontSize: 13,
@@ -945,7 +971,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 11,
-    color: '#ffffff',
+    color: '#F0F4FF',
     fontSize: 15,
   },
   langRow: {
@@ -1004,7 +1030,7 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     marginTop: 16,
-    backgroundColor: '#6c5ce7',
+    backgroundColor: '#5841C6',
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',

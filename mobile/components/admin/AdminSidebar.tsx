@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import {
   View,
   Text,
@@ -78,6 +79,7 @@ export default function AdminSidebar({
   onLogout,
   onNavigate,
 }: AdminSidebarProps) {
+  const { styles, themeColor } = useTheme(baseStyles);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const drawerWidth = Math.min(width * 0.88, 360);
@@ -199,12 +201,12 @@ export default function AdminSidebar({
             <Text style={styles.profileRole} numberOfLines={1}>{role}</Text>
             {churchName ? (
               <View style={styles.churchRow}>
-                <Ionicons name="business-outline" size={12} color={ACCENT_LIGHT} />
+                <Ionicons name="business-outline" size={12} color={themeColor(ACCENT_LIGHT)} />
                 <Text style={styles.profileChurch} numberOfLines={1}> {churchName}</Text>
               </View>
             ) : null}
           </View>
-          <Ionicons name="chevron-forward" size={16} color={MUTED} />
+          <Ionicons name="chevron-forward" size={16} color={themeColor(MUTED)} />
         </TouchableOpacity>
 
         <View style={styles.divider} />
@@ -225,7 +227,7 @@ export default function AdminSidebar({
                     <Ionicons
                       name={item.icon as any}
                       size={20}
-                      color={isActive ? ACCENT_LIGHT : MUTED}
+                      color={themeColor(isActive ? ACCENT_LIGHT : MUTED)}
                     />
                   </View>
                   <Text style={[styles.menuLabel, isActive && styles.menuLabelActive]}>
@@ -234,7 +236,7 @@ export default function AdminSidebar({
                   <Ionicons
                     name="chevron-forward"
                     size={14}
-                    color={isActive ? ACCENT_LIGHT : '#2E335A'}
+                    color={themeColor(isActive ? ACCENT_LIGHT : '#2E335A')}
                     style={{ marginLeft: 'auto' }}
                   />
                 </TouchableOpacity>
@@ -248,10 +250,10 @@ export default function AdminSidebar({
             {/* Help */}
             <TouchableOpacity style={styles.menuItem} onPress={() => handleNavItem('help')} activeOpacity={0.7}>
               <View style={styles.iconWrap}>
-                <Ionicons name="help-circle-outline" size={20} color={MUTED} />
+                <Ionicons name="help-circle-outline" size={20} color={themeColor(MUTED)} />
               </View>
               <Text style={styles.menuLabel}>{t('menu_help')}</Text>
-              <Ionicons name="chevron-forward" size={14} color="#2E335A" style={{ marginLeft: 'auto' }} />
+              <Ionicons name="chevron-forward" size={14} color={themeColor("#2E335A")} style={{ marginLeft: 'auto' }} />
             </TouchableOpacity>
 
             {/* Sign Out */}
@@ -277,10 +279,10 @@ export default function AdminSidebar({
                 onPress={() => setConfirmingLogout(true)}
                 activeOpacity={0.7}
               >
-                <View style={[styles.iconWrap, { backgroundColor: DANGER_BG }]}>
-                  <Feather name="log-out" size={18} color={DANGER} />
+                <View style={[styles.iconWrap, { backgroundColor: themeColor(DANGER_BG, 'backgroundColor') }]}>
+                  <Feather name="log-out" size={18} color={themeColor(DANGER)} />
                 </View>
-                <Text style={[styles.menuLabel, { color: DANGER }]}>{t('menu_logout')}</Text>
+                <Text style={[styles.menuLabel, { color: themeColor(DANGER) }]}>{t('menu_logout')}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -292,7 +294,7 @@ export default function AdminSidebar({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   drawerRoot: {
     ...StyleSheet.absoluteFill,
     zIndex: 9999,

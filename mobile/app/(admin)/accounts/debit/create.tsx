@@ -1,3 +1,4 @@
+import { useTheme } from '../../../../store/theme.store';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   View,
@@ -45,6 +46,7 @@ const PAYMENT_METHODS: ('Cash' | 'UPI' | 'Bank Transfer' | 'Other')[] = [
 ];
 
 export default function AddDebitScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
   const { organization, orgId } = useOrganization();
 
@@ -366,7 +368,7 @@ export default function AddDebitScreen() {
           style={styles.backBtn}
           onPress={() => router.replace('/(admin)/accounts/debit')}
         >
-          <Ionicons name="arrow-back" size={22} color={TEXT} />
+          <Ionicons name="arrow-back" size={22} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>Add Debit Expense</Text>
@@ -387,13 +389,13 @@ export default function AddDebitScreen() {
           {/* Date */}
           <Text style={styles.fieldLabel}>Date of Expense *</Text>
           <View style={styles.inputBox}>
-            <Ionicons name="calendar-outline" size={18} color={MUTED} style={{ marginRight: 8 }} />
+            <Ionicons name="calendar-outline" size={18} color={themeColor(MUTED)} style={{ marginRight: 8 }} />
             <TextInput
               style={styles.textInput}
               value={debitDate}
               onChangeText={setDebitDate}
               placeholder="YYYY-MM-DD"
-              placeholderTextColor={MUTED}
+              placeholderTextColor={themeColor(MUTED)}
               keyboardAppearance="dark"
             />
           </View>
@@ -407,14 +409,14 @@ export default function AddDebitScreen() {
           >
             <View style={styles.dropdownLeft}>
               <View style={styles.dropdownIconCircle}>
-                <Ionicons name={currentOption.icon} size={18} color={ACCENT} />
+                <Ionicons name={currentOption.icon} size={18} color={themeColor(ACCENT)} />
               </View>
               <Text style={styles.dropdownSelectedText}>{currentOption.label}</Text>
             </View>
             <Ionicons
               name={isDropdownOpen ? 'chevron-up' : 'chevron-down'}
               size={18}
-              color={MUTED}
+              color={themeColor(MUTED)}
             />
           </TouchableOpacity>
 
@@ -437,7 +439,7 @@ export default function AddDebitScreen() {
                       <Ionicons
                         name={opt.icon}
                         size={16}
-                        color={isSelected ? ACCENT : MUTED}
+                        color={themeColor(isSelected ? ACCENT : MUTED)}
                         style={{ marginRight: 10 }}
                       />
                       <Text
@@ -450,7 +452,7 @@ export default function AddDebitScreen() {
                       </Text>
                     </View>
                     {isSelected && (
-                      <Ionicons name="checkmark-circle" size={18} color={ACCENT} />
+                      <Ionicons name="checkmark-circle" size={18} color={themeColor(ACCENT)} />
                     )}
                   </TouchableOpacity>
                 );
@@ -463,13 +465,13 @@ export default function AddDebitScreen() {
             <View style={styles.customExpenseContainer}>
               <Text style={styles.fieldLabel}>Specify Other Expense *</Text>
               <View style={[styles.inputBox, styles.customExpenseInputBox]}>
-                <Ionicons name="pencil-outline" size={18} color={ACCENT} style={{ marginRight: 8 }} />
+                <Ionicons name="pencil-outline" size={18} color={themeColor(ACCENT)} style={{ marginRight: 8 }} />
                 <TextInput
                   style={styles.textInput}
                   value={customExpense}
                   onChangeText={setCustomExpense}
                   placeholder="e.g. Sound System, Printing, Repairs, Rent..."
-                  placeholderTextColor={MUTED}
+                  placeholderTextColor={themeColor(MUTED)}
                   keyboardAppearance="dark"
                   autoFocus={true}
                 />
@@ -480,13 +482,13 @@ export default function AddDebitScreen() {
           {/* Paid To */}
           <Text style={styles.fieldLabel}>Paid To / Vendor (Optional)</Text>
           <View style={styles.inputBox}>
-            <Ionicons name="business-outline" size={18} color={MUTED} style={{ marginRight: 8 }} />
+            <Ionicons name="business-outline" size={18} color={themeColor(MUTED)} style={{ marginRight: 8 }} />
             <TextInput
               style={styles.textInput}
               value={paidTo}
               onChangeText={setPaidTo}
               placeholder="e.g. MSEDCL, Hardware Store, Driver"
-              placeholderTextColor={MUTED}
+              placeholderTextColor={themeColor(MUTED)}
               keyboardAppearance="dark"
             />
           </View>
@@ -499,7 +501,7 @@ export default function AddDebitScreen() {
               value={description}
               onChangeText={setDescription}
               placeholder="Add details, invoice numbers, or payment purpose..."
-              placeholderTextColor={MUTED}
+              placeholderTextColor={themeColor(MUTED)}
               multiline
               keyboardAppearance="dark"
             />
@@ -533,7 +535,7 @@ export default function AddDebitScreen() {
                         : 'ellipsis-horizontal-outline'
                     }
                     size={16}
-                    color={isSelected ? '#FFF' : MUTED}
+                    color={themeColor(isSelected ? '#FFF' : MUTED)}
                   />
                   <Text style={[styles.methodBtnText, isSelected && styles.methodBtnTextActive]}>
                     {m}
@@ -552,7 +554,7 @@ export default function AddDebitScreen() {
               value={amount}
               onChangeText={setAmount}
               placeholder="0.00"
-              placeholderTextColor={MUTED}
+              placeholderTextColor={themeColor(MUTED)}
               keyboardType="numeric"
               keyboardAppearance="dark"
             />
@@ -599,7 +601,7 @@ export default function AddDebitScreen() {
               onPress={handlePickImage}
               activeOpacity={0.8}
             >
-              <Ionicons name="camera-outline" size={24} color={MUTED} />
+              <Ionicons name="camera-outline" size={24} color={themeColor(MUTED)} />
               <Text style={styles.uploadBtnText}>Attach Bill / Receipt Photo</Text>
               <Text style={styles.uploadBtnSub}>
                 Use the link in Excel to download this receipt
@@ -698,7 +700,7 @@ export default function AddDebitScreen() {
               <View
                 style={[
                   styles.successRow,
-                  { borderTopWidth: 1, borderTopColor: BORDER, paddingTop: 10, marginTop: 4 },
+                  { borderTopWidth: 1, borderTopColor: themeColor(BORDER, 'borderTopColor'), paddingTop: 10, marginTop: 4 },
                 ]}
               >
                 <Text style={styles.successLabelBold}>Amount Paid:</Text>
@@ -716,10 +718,10 @@ export default function AddDebitScreen() {
               activeOpacity={0.8}
             >
               {exporting ? (
-                <ActivityIndicator size="small" color="#10B981" />
+                <ActivityIndicator size="small" color={themeColor("#10B981")} />
               ) : (
                 <>
-                  <Ionicons name="document-text" size={16} color="#10B981" />
+                  <Ionicons name="document-text" size={16} color={themeColor("#10B981")} />
                   <Text style={styles.successShareBtnText}>Download Excel Spreadsheet (.xlsx)</Text>
                 </>
               )}
@@ -732,7 +734,7 @@ export default function AddDebitScreen() {
               disabled={exporting}
               activeOpacity={0.8}
             >
-              <Ionicons name="list" size={14} color={MUTED} />
+              <Ionicons name="list" size={14} color={themeColor(MUTED)} />
               <Text style={styles.successCsvBtnText}>Download CSV (.csv)</Text>
             </TouchableOpacity>
 
@@ -763,7 +765,7 @@ export default function AddDebitScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',

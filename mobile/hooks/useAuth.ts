@@ -59,6 +59,8 @@ function ensureAuthInitialized() {
   supabase.auth.onAuthStateChange(async (event, session) => {
     if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
       if (session) {
+        // Initial session restoration already hydrates the cache and refreshes the profile.
+        if (event === 'TOKEN_REFRESHED' && !useAuthStore.getState().isInitialized) return;
         await useAuthStore.getState().hydrateFromCache(session.user.id);
         await runBootstrap(session.access_token, false, session.user.id);
       }

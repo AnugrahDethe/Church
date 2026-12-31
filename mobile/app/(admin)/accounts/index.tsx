@@ -1,8 +1,10 @@
+import { useTheme } from '../../../store/theme.store';
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Alert, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
+import ResetFinance from '../../../components/shared/ResetFinance';
 import { useOrganization } from '../../../hooks/useOrganization';
 import { accountService, AccountsOverview } from '../../../services/account.service';
 import { supabase, createRealtimeChannel } from '../../../lib/supabase';
@@ -20,8 +22,9 @@ const BORDER = '#1E2040';
 const GREEN = '#10B981';
 
 export default function AdminAccountsScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
-  const { organization, orgId } = useOrganization();
+  const { organization, orgId, role } = useOrganization();
   const { t, language } = useLanguageStore();
 
   const [overview, setOverview] = useState<AccountsOverview | null>(null);
@@ -115,7 +118,7 @@ export default function AdminAccountsScreen() {
             }
           }}
         >
-          <Ionicons name="arrow-back" size={22} color={TEXT} />
+          <Ionicons name="arrow-back" size={22} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>{t('accounts_title')}</Text>
@@ -128,7 +131,7 @@ export default function AdminAccountsScreen() {
         contentContainerStyle={{ paddingBottom: 60 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ACCENT} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={themeColor(ACCENT)} />
         }
       >
         {/* ── Net Balance Hero Card ────────────────────────────── */}
@@ -136,12 +139,12 @@ export default function AdminAccountsScreen() {
           <View style={styles.netHeaderRow}>
             <Text style={styles.netLabel}>{t('general_cash_balance')}</Text>
             <View style={[styles.netStatusPill, netBal >= 0 ? styles.netPillGreen : styles.netPillRed]}>
-              <Text style={[styles.netStatusText, { color: netBal >= 0 ? GREEN : '#EF4444' }]}>
+              <Text style={[styles.netStatusText, { color: themeColor(netBal >= 0 ? GREEN : '#EF4444') }]}>
                 {netBal >= 0 ? t('surplus') : t('deficit')}
               </Text>
             </View>
           </View>
-          <Text style={[styles.netAmountText, { color: netBal >= 0 ? GREEN : '#EF4444' }]}>
+          <Text style={[styles.netAmountText, { color: themeColor(netBal >= 0 ? GREEN : '#EF4444') }]}>
             {formatCurrency(netBal)}
           </Text>
 
@@ -172,7 +175,7 @@ export default function AdminAccountsScreen() {
           activeOpacity={0.8}
         >
           <View style={styles.combinedExcelIcon}>
-            <Ionicons name="document-text" size={24} color="#10B981" />
+            <Ionicons name="document-text" size={24} color={themeColor("#10B981")} />
           </View>
           <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 150 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -204,7 +207,7 @@ export default function AdminAccountsScreen() {
           onPress={() => router.push('/(admin)/accounts/offering')}
         >
           <View style={styles.iconCircle}>
-            <Ionicons name="cash-outline" size={28} color={ACCENT} />
+            <Ionicons name="cash-outline" size={28} color={themeColor(ACCENT)} />
           </View>
           <View style={{ flex: 1 }}>
             <View style={styles.badgeRow}>
@@ -218,7 +221,7 @@ export default function AdminAccountsScreen() {
             </Text>
             <View style={styles.footerRow}>
               <Text style={styles.actionPrompt}>{t('open_collections')}</Text>
-              <Ionicons name="chevron-forward" size={18} color={ACCENT} />
+              <Ionicons name="chevron-forward" size={18} color={themeColor(ACCENT)} />
             </View>
           </View>
         </TouchableOpacity>
@@ -230,7 +233,7 @@ export default function AdminAccountsScreen() {
           onPress={() => router.push('/(admin)/accounts/debit')}
         >
           <View style={[styles.iconCircle, styles.debitIconCircle]}>
-            <Ionicons name="receipt-outline" size={28} color="#EF4444" />
+            <Ionicons name="receipt-outline" size={28} color={themeColor("#EF4444")} />
           </View>
           <View style={{ flex: 1 }}>
             <View style={styles.badgeRow}>
@@ -243,17 +246,21 @@ export default function AdminAccountsScreen() {
               {t('cash_debit_desc')}
             </Text>
             <View style={styles.footerRow}>
-              <Text style={[styles.actionPrompt, { color: '#EF4444' }]}>{t('open_debit_records')}</Text>
-              <Ionicons name="chevron-forward" size={18} color="#EF4444" />
+              <Text style={[styles.actionPrompt, { color: themeColor('#EF4444') }]}>{t('open_debit_records')}</Text>
+              <Ionicons name="chevron-forward" size={18} color={themeColor("#EF4444")} />
             </View>
           </View>
         </TouchableOpacity>
+        {organization && ['CHURCH_OWNER', 'OWNER'].includes(role?.name ?? '') && (
+          <ResetFinance key={organization.id} orgId={organization.id} name={organization.name}
+            onReset={loadOverview} />
+        )}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',

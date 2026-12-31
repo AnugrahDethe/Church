@@ -1,3 +1,4 @@
+import { useTheme } from '../../../../store/theme.store';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -24,6 +25,7 @@ const BORDER = '#1E2040';
 const GREEN = '#10B981';
 
 export default function OfferingDetailsScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { organization } = useOrganization();
@@ -72,7 +74,7 @@ export default function OfferingDetailsScreen() {
           style={styles.backBtn}
           onPress={() => router.replace('/(admin)/accounts/offering')}
         >
-          <Ionicons name="arrow-back" size={22} color={TEXT} />
+          <Ionicons name="arrow-back" size={22} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>Offering Record</Text>
@@ -82,12 +84,12 @@ export default function OfferingDetailsScreen() {
 
       {loading ? (
         <View style={styles.loaderBox}>
-          <ActivityIndicator size="large" color={ACCENT} />
+          <ActivityIndicator size="large" color={themeColor(ACCENT)} />
           <Text style={styles.loaderText}>Loading offering collection...</Text>
         </View>
       ) : error || !offering ? (
         <View style={styles.errorBox}>
-          <Ionicons name="alert-circle-outline" size={48} color="#FF6B6B" />
+          <Ionicons name="alert-circle-outline" size={48} color={themeColor("#FF6B6B")} />
           <Text style={styles.errorTitle}>{error || 'Offering not found'}</Text>
           <TouchableOpacity
             style={styles.backHomeBtn}
@@ -102,11 +104,11 @@ export default function OfferingDetailsScreen() {
           <View style={styles.card}>
             <View style={styles.refRow}>
               <View style={styles.refBadge}>
-                <Ionicons name="receipt-outline" size={16} color={ACCENT} />
+                <Ionicons name="receipt-outline" size={16} color={themeColor(ACCENT)} />
                 <Text style={styles.refText}>{offering.collection_reference}</Text>
               </View>
               <View style={styles.locationBadge}>
-                <Ionicons name="location-outline" size={14} color={GREEN} />
+                <Ionicons name="location-outline" size={14} color={themeColor(GREEN)} />
                 <Text style={styles.locationText}>{offering.location}</Text>
               </View>
             </View>
@@ -173,7 +175,7 @@ export default function OfferingDetailsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',

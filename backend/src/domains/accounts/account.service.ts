@@ -22,23 +22,9 @@ export class AccountService {
         .eq('organization_id', orgId),
     ]);
 
-    let offerings = offRes.data;
-    let debits = debRes.data;
-
-    // Fallback queries in parallel if either org-filtered list is empty
-    if ((!offerings || offerings.length === 0) || (!debits || debits.length === 0)) {
-      const [allOffsRes, allDebsRes] = await Promise.all([
-        !offerings || offerings.length === 0
-          ? supabaseAdmin.from('offering_collections').select('total_amount, collection_date')
-          : Promise.resolve({ data: null }),
-        !debits || debits.length === 0
-          ? supabaseAdmin.from('debit_expenses').select('amount, debit_date')
-          : Promise.resolve({ data: null }),
-      ]);
-      if (allOffsRes.data && allOffsRes.data.length > 0) offerings = allOffsRes.data;
-      if (allDebsRes.data && allDebsRes.data.length > 0) debits = allDebsRes.data;
-    }
-
+    if (offRes.error || debRes.error) throw new Error('Failed to load church financial overview');
+    const offerings = offRes.data;
+    const debits = debRes.data;
     const totalCredit = (offerings || []).reduce((acc, o) => acc + (Number(o.total_amount) || 0), 0);
     const totalDebit = (debits || []).reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
     const netBalance = totalCredit - totalDebit;

@@ -28,7 +28,7 @@ A production-ready, multi-tenant Church Management platform designed with a "Fre
 1. `cd mobile`
 2. `npm install`
 3. Copy `.env.example` to `.env` and fill in your Supabase Anon Key and Backend URL.
-4. `npx expo start`
+4. Run `npm start` and wait for the MyChurchly ready message for your phone before scanning the Expo Go QR code. Keep this terminal running and leave MyChurchly open. Save a screen edit to test it with Fast Refresh. If the Expo Go developer menu shows “Enable Fast Refresh”, tap it once.
 
 ## Documentation
 See the `docs/` folder for detailed technical documentation on:

@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import { ScrollView, View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -7,6 +8,7 @@ import { organizationService } from '../../services/organization.service';
 import { useAuth } from '../../hooks/useAuth';
 
 export default function CreateChurchScreen() {
+  const { styles, themeColor, dark } = useTheme(baseStyles);
   const { refreshBootstrap, signOut } = useAuth();
   const [name, setName] = useState('');
   const [country, setCountry] = useState('IN');
@@ -35,7 +37,7 @@ export default function CreateChurchScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <StatusBar style="light" />
+      <StatusBar style={dark ? "light" : "dark"} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>Create your Church</Text>
@@ -53,7 +55,7 @@ export default function CreateChurchScreen() {
           <TextInput
             style={styles.input}
             placeholder="Grace Community Church"
-            placeholderTextColor={COLORS.textMuted}
+            placeholderTextColor={themeColor(COLORS.textMuted)}
             value={name}
             onChangeText={setName}
             autoCapitalize="words"
@@ -82,7 +84,7 @@ export default function CreateChurchScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   content: { flexGrow: 1, width: '100%', maxWidth: 520, alignSelf: 'center', justifyContent: 'center', padding: SPACING.lg },
   header: { marginBottom: SPACING.xl },

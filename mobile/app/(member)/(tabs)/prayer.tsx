@@ -1,3 +1,4 @@
+import { useTheme } from '../../../store/theme.store';
 ﻿import React, { useState, useCallback } from 'react';
 import {
   View,
@@ -31,6 +32,7 @@ const GREEN = '#10B981';
 const GREEN_BG = 'rgba(16, 185, 129, 0.14)';
 
 export default function MemberPrayerScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
   const { organization, orgId } = useOrganization();
   const { profile } = useAuth();
@@ -169,7 +171,7 @@ export default function MemberPrayerScreen() {
       <View style={styles.content}>
         {loading ? (
           <View style={styles.centerLoading}>
-            <ActivityIndicator size="large" color={ACCENT} />
+            <ActivityIndicator size="large" color={themeColor(ACCENT)} />
             <Text style={styles.loadingText}>{t('loading')}</Text>
           </View>
         ) : (
@@ -177,13 +179,13 @@ export default function MemberPrayerScreen() {
             style={{ flex: 1 }}
             contentContainerStyle={styles.listContainer}
             refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ACCENT} />
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={themeColor(ACCENT)} />
             }
           >
             {requests.length === 0 ? (
               <View style={styles.emptyState}>
                 <View style={styles.emptyIconWrap}>
-                  <MaterialCommunityIcons name="hands-pray" size={44} color={ACCENT} />
+                  <MaterialCommunityIcons name="hands-pray" size={44} color={themeColor(ACCENT)} />
                 </View>
                 <Text style={styles.emptyTitle}>{t('no_prayers_yet')}</Text>
                 <Text style={styles.emptyText}>
@@ -212,21 +214,21 @@ export default function MemberPrayerScreen() {
                     {/* Top Meta Row */}
                     <View style={styles.cardHeader}>
                       <View style={styles.creatorRow}>
-                        <Ionicons name="person-circle-outline" size={20} color={ACCENT} />
+                        <Ionicons name="person-circle-outline" size={20} color={themeColor(ACCENT)} />
                         <Text style={styles.creatorName} numberOfLines={1}>
                           {item.creator?.full_name || (isOwner ? 'You' : 'Church Member')}
                         </Text>
                       </View>
 
                       {isAnswered ? (
-                        <View style={[styles.statusBadge, { backgroundColor: GREEN_BG }]}>
-                          <Ionicons name="checkmark-circle" size={12} color={GREEN} />
-                          <Text style={[styles.statusText, { color: GREEN }]}>Answered</Text>
+                        <View style={[styles.statusBadge, { backgroundColor: themeColor(GREEN_BG, 'backgroundColor') }]}>
+                          <Ionicons name="checkmark-circle" size={12} color={themeColor(GREEN)} />
+                          <Text style={[styles.statusText, { color: themeColor(GREEN) }]}>Answered</Text>
                         </View>
                       ) : (
-                        <View style={[styles.statusBadge, { backgroundColor: ACCENT_BG }]}>
-                          <Ionicons name="flame-outline" size={12} color={ACCENT} />
-                          <Text style={[styles.statusText, { color: ACCENT }]}>Active</Text>
+                        <View style={[styles.statusBadge, { backgroundColor: themeColor(ACCENT_BG, 'backgroundColor') }]}>
+                          <Ionicons name="flame-outline" size={12} color={themeColor(ACCENT)} />
+                          <Text style={[styles.statusText, { color: themeColor(ACCENT) }]}>Active</Text>
                         </View>
                       )}
                     </View>
@@ -247,7 +249,7 @@ export default function MemberPrayerScreen() {
                           style={styles.cardAnswerBtn}
                           onPress={() => handleMarkAsAnswered(item.id)}
                         >
-                          <Ionicons name="checkmark" size={14} color={GREEN} />
+                          <Ionicons name="checkmark" size={14} color={themeColor(GREEN)} />
                           <Text style={styles.cardAnswerBtnText}>Mark Answered</Text>
                         </TouchableOpacity>
                       )}
@@ -267,11 +269,11 @@ export default function MemberPrayerScreen() {
             {/* Modal Header */}
             <View style={styles.modalHeader}>
               <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
-                <MaterialCommunityIcons name="hands-pray" size={22} color={ACCENT} style={{ marginRight: 8 }} />
+                <MaterialCommunityIcons name="hands-pray" size={22} color={themeColor(ACCENT)} style={{ marginRight: 8 }} />
                 <Text style={styles.modalTitle}>{t('add_prayer_request')}</Text>
               </View>
               <TouchableOpacity onPress={() => setShowCreateModal(false)}>
-                <Ionicons name="close" size={24} color={MUTED} />
+                <Ionicons name="close" size={24} color={themeColor(MUTED)} />
               </TouchableOpacity>
             </View>
 
@@ -281,7 +283,7 @@ export default function MemberPrayerScreen() {
               <TextInput
                 style={styles.input}
                 placeholder={t('prayer_title_placeholder')}
-                placeholderTextColor={MUTED}
+                placeholderTextColor={themeColor(MUTED)}
                 value={createTitle}
                 onChangeText={setCreateTitle}
                 maxLength={200}
@@ -292,7 +294,7 @@ export default function MemberPrayerScreen() {
               <TextInput
                 style={[styles.input, styles.textArea]}
                 placeholder={t('prayer_details_placeholder')}
-                placeholderTextColor={MUTED}
+                placeholderTextColor={themeColor(MUTED)}
                 value={createRequest}
                 onChangeText={setCreateRequest}
                 multiline
@@ -333,7 +335,7 @@ export default function MemberPrayerScreen() {
                 {selectedRequest?.title}
               </Text>
               <TouchableOpacity onPress={() => setSelectedRequest(null)}>
-                <Ionicons name="close" size={24} color={MUTED} />
+                <Ionicons name="close" size={24} color={themeColor(MUTED)} />
               </TouchableOpacity>
             </View>
 
@@ -348,7 +350,7 @@ export default function MemberPrayerScreen() {
 
                 {selectedRequest.status === 'ANSWERED' && (
                   <View style={styles.answeredBanner}>
-                    <Ionicons name="checkmark-circle" size={18} color={GREEN} />
+                    <Ionicons name="checkmark-circle" size={18} color={themeColor(GREEN)} />
                     <Text style={styles.answeredBannerText}>
                       {t('answered_on')} {formatDate(selectedRequest.answered_at || selectedRequest.updated_at)}
                     </Text>
@@ -382,7 +384,7 @@ export default function MemberPrayerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: BG,

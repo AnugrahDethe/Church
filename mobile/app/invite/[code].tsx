@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useEffect } from 'react';
@@ -6,6 +7,7 @@ import { useAuthStore } from '../../store/auth.store';
 import { invitationService } from '../../services/invitation.service';
 
 export default function InviteDeepLink() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const { code } = useLocalSearchParams();
   const isAuthenticated = useAuthStore(state => state.isAuthenticated);
 
@@ -41,13 +43,13 @@ export default function InviteDeepLink() {
 
   return (
     <View style={styles.container}>
-      <ActivityIndicator size="large" color={COLORS.primary} />
+      <ActivityIndicator size="large" color={themeColor(COLORS.primary)} />
       <Text style={styles.text}>Processing invite...</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,

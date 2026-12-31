@@ -1,3 +1,4 @@
+import { useTheme } from '../../../../store/theme.store';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -33,6 +34,7 @@ const GREEN = '#10B981';
 const PAYMENT_METHODS = ['ALL', 'Cash', 'UPI', 'Bank Transfer', 'Other'];
 
 export default function DebitHistoryScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
   const { organization, orgId } = useOrganization();
 
@@ -167,7 +169,7 @@ export default function DebitHistoryScreen() {
           style={styles.backBtn}
           onPress={() => router.replace('/(admin)/accounts')}
         >
-          <Ionicons name="arrow-back" size={22} color={TEXT} />
+          <Ionicons name="arrow-back" size={22} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>Debit Expenses</Text>
@@ -183,9 +185,9 @@ export default function DebitHistoryScreen() {
             activeOpacity={0.8}
           >
             {exporting ? (
-              <ActivityIndicator size="small" color={ACCENT} />
+              <ActivityIndicator size="small" color={themeColor(ACCENT)} />
             ) : (
-              <Ionicons name="download-outline" size={20} color={ACCENT} />
+              <Ionicons name="download-outline" size={20} color={themeColor(ACCENT)} />
             )}
           </TouchableOpacity>
 
@@ -205,7 +207,7 @@ export default function DebitHistoryScreen() {
         style={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ACCENT} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={themeColor(ACCENT)} />
         }
       >
         {/* ── KPI Summary Cards ────────────────────────────────── */}
@@ -215,7 +217,7 @@ export default function DebitHistoryScreen() {
             <View style={styles.kpiHeader}>
               <Text style={styles.kpiLabel}>Total Expense Outflow</Text>
               <View style={styles.kpiIconWrapper}>
-                <Ionicons name="trending-down" size={16} color="#EF4444" />
+                <Ionicons name="trending-down" size={16} color={themeColor("#EF4444")} />
               </View>
             </View>
             <Text style={styles.kpiValueLarge}>{formatCurrency(totalAmountSum)}</Text>
@@ -243,7 +245,7 @@ export default function DebitHistoryScreen() {
           activeOpacity={0.8}
         >
           <View style={styles.excelIconCircle}>
-            <Ionicons name="document-text-outline" size={20} color="#10B981" />
+            <Ionicons name="document-text-outline" size={20} color={themeColor("#10B981")} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.excelBannerTitle}>Download & Share Excel Backup</Text>
@@ -260,18 +262,18 @@ export default function DebitHistoryScreen() {
 
         {/* ── Search Bar ───────────────────────────────────────── */}
         <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={MUTED} style={{ marginRight: 8 }} />
+          <Ionicons name="search" size={18} color={themeColor(MUTED)} style={{ marginRight: 8 }} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search reference, expense, or paid to..."
-            placeholderTextColor={MUTED}
+            placeholderTextColor={themeColor(MUTED)}
             value={searchQuery}
             onChangeText={setSearchQuery}
             keyboardAppearance="dark"
           />
           {searchQuery.length > 0 ? (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={18} color={MUTED} />
+              <Ionicons name="close-circle" size={18} color={themeColor(MUTED)} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -297,13 +299,13 @@ export default function DebitHistoryScreen() {
         {/* ── Debits List ──────────────────────────────────────── */}
         {loading && !refreshing ? (
           <View style={styles.loaderBox}>
-            <ActivityIndicator size="large" color={ACCENT} />
+            <ActivityIndicator size="large" color={themeColor(ACCENT)} />
             <Text style={styles.loaderText}>Loading debit records...</Text>
           </View>
         ) : errorMessage ? (
           <View style={styles.emptyBox}>
-            <Ionicons name="alert-circle-outline" size={48} color="#FF6B6B" />
-            <Text style={[styles.emptyTitle, { color: '#FF6B6B' }]}>Failed to load debits</Text>
+            <Ionicons name="alert-circle-outline" size={48} color={themeColor("#FF6B6B")} />
+            <Text style={[styles.emptyTitle, { color: themeColor('#FF6B6B') }]}>Failed to load debits</Text>
             <Text style={styles.emptySubtitle}>{errorMessage}</Text>
             <TouchableOpacity style={styles.retryBtn} onPress={loadDebits}>
               <Ionicons name="refresh" size={16} color="#FFF" />
@@ -312,7 +314,7 @@ export default function DebitHistoryScreen() {
           </View>
         ) : debits.length === 0 ? (
           <View style={styles.emptyBox}>
-            <Ionicons name="receipt-outline" size={48} color={MUTED} />
+            <Ionicons name="receipt-outline" size={48} color={themeColor(MUTED)} />
             <Text style={styles.emptyTitle}>No debit expenses found</Text>
             <Text style={styles.emptySubtitle}>
               Tap the "+ Add" button above to record a new church expense or bill payment.
@@ -329,7 +331,7 @@ export default function DebitHistoryScreen() {
               >
                 <View style={styles.cardHeaderRow}>
                   <View style={styles.refBadge}>
-                    <Ionicons name="barcode-outline" size={13} color={ACCENT} />
+                    <Ionicons name="barcode-outline" size={13} color={themeColor(ACCENT)} />
                     <Text style={styles.refText}>{item.debit_reference}</Text>
                   </View>
                   <Text style={styles.dateText}>{formatDate(item.debit_date)}</Text>
@@ -356,7 +358,7 @@ export default function DebitHistoryScreen() {
                     ) : null}
                     {item.has_receipt ? (
                       <View style={styles.receiptPill}>
-                        <Ionicons name="image" size={11} color="#10B981" />
+                        <Ionicons name="image" size={11} color={themeColor("#10B981")} />
                         <Text style={styles.receiptPillText}>Receipt</Text>
                       </View>
                     ) : null}
@@ -387,7 +389,7 @@ export default function DebitHistoryScreen() {
                 style={styles.modalCloseIcon}
                 onPress={() => setSelectedDebit(null)}
               >
-                <Ionicons name="close" size={20} color={TEXT} />
+                <Ionicons name="close" size={20} color={themeColor(TEXT)} />
               </TouchableOpacity>
             </View>
 
@@ -400,7 +402,7 @@ export default function DebitHistoryScreen() {
                     {formatCurrency(selectedDebit.amount)}
                   </Text>
                   <View style={styles.modalHeroMethodBadge}>
-                    <Ionicons name="card-outline" size={14} color="#EF4444" />
+                    <Ionicons name="card-outline" size={14} color={themeColor("#EF4444")} />
                     <Text style={styles.modalHeroMethodText}>
                       Paid via {selectedDebit.payment_method}
                     </Text>
@@ -436,7 +438,7 @@ export default function DebitHistoryScreen() {
                     <Text
                       style={[
                         styles.modalDetailValue,
-                        { color: selectedDebit.has_receipt ? GREEN : MUTED },
+                        { color: themeColor(selectedDebit.has_receipt ? GREEN : MUTED) },
                       ]}
                     >
                       {selectedDebit.has_receipt
@@ -479,7 +481,7 @@ export default function DebitHistoryScreen() {
           <View style={styles.exportModalCard}>
             <View style={styles.exportModalHeader}>
               <View style={styles.exportHeaderIcon}>
-                <Ionicons name="cloud-download-outline" size={24} color="#10B981" />
+                <Ionicons name="cloud-download-outline" size={24} color={themeColor("#10B981")} />
               </View>
               <Text style={styles.exportModalTitle}>Download Debit Expenses Backup</Text>
               <Text style={styles.exportModalSubtitle}>
@@ -494,7 +496,7 @@ export default function DebitHistoryScreen() {
               activeOpacity={0.8}
             >
               <View style={[styles.exportOptionIconBox, { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
-                <Ionicons name="document-text" size={24} color="#10B981" />
+                <Ionicons name="document-text" size={24} color={themeColor("#10B981")} />
               </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -507,7 +509,7 @@ export default function DebitHistoryScreen() {
                   Formatted .xlsx with Summary, records & receipt links
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={MUTED} />
+              <Ionicons name="chevron-forward" size={18} color={themeColor(MUTED)} />
             </TouchableOpacity>
 
             {/* Combined Credit & Debit Statement Option */}
@@ -517,20 +519,20 @@ export default function DebitHistoryScreen() {
               activeOpacity={0.8}
             >
               <View style={[styles.exportOptionIconBox, { backgroundColor: 'rgba(123, 92, 246, 0.15)' }]}>
-                <Ionicons name="swap-horizontal" size={24} color="#7B5CF6" />
+                <Ionicons name="swap-horizontal" size={24} color={themeColor("#7B5CF6")} />
               </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Text style={styles.exportOptionTitle}>Combined Cash Statement</Text>
                   <View style={[styles.recommendedBadge, { backgroundColor: 'rgba(123, 92, 246, 0.2)' }]}>
-                    <Text style={[styles.recommendedBadgeText, { color: '#7B5CF6' }]}>CREDIT + DEBIT</Text>
+                    <Text style={[styles.recommendedBadgeText, { color: themeColor('#7B5CF6') }]}>CREDIT + DEBIT</Text>
                   </View>
                 </View>
                 <Text style={styles.exportOptionDesc}>
                   Side-by-side Credit (Offerings) vs Debit (Expenses) in one Excel
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={MUTED} />
+              <Ionicons name="chevron-forward" size={18} color={themeColor(MUTED)} />
             </TouchableOpacity>
 
             {/* CSV Download Option */}
@@ -540,7 +542,7 @@ export default function DebitHistoryScreen() {
               activeOpacity={0.8}
             >
               <View style={[styles.exportOptionIconBox, { backgroundColor: 'rgba(239, 68, 68, 0.15)' }]}>
-                <Ionicons name="list" size={24} color="#EF4444" />
+                <Ionicons name="list" size={24} color={themeColor("#EF4444")} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.exportOptionTitle}>Standard CSV File</Text>
@@ -548,7 +550,7 @@ export default function DebitHistoryScreen() {
                   Lightweight .csv tabular file for reporting and accounting
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={MUTED} />
+              <Ionicons name="chevron-forward" size={18} color={themeColor(MUTED)} />
             </TouchableOpacity>
 
             {/* Cancel Button */}
@@ -566,7 +568,7 @@ export default function DebitHistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',

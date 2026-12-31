@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "Faithly",
+    "name": "MyChurchly",
     "slug": "graceconnect",
     "scheme": "faithly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "com.graceconnect.app",
       "supportsTablet": true,
@@ -14,7 +14,7 @@
         "UIBackgroundModes": ["audio"],
         "NSPhotoLibraryUsageDescription": "This app needs access to your photo library to attach receipt images to debit expenses.",
         "NSCameraUsageDescription": "Use your camera for video meetings and receipt photos.",
-        "NSMicrophoneUsageDescription": "Use your microphone to speak in Faithly meetings.",
+        "NSMicrophoneUsageDescription": "Use your microphone to speak in MyChurchly meetings.",
         "NSPhotoLibraryAddUsageDescription": "This app needs access to save receipt images to your photo library."
       }
     },
@@ -55,7 +55,7 @@
       [
         "expo-image-picker",
         {
-          "microphonePermission": "Use your microphone to speak in Faithly meetings.",
+          "microphonePermission": "Use your microphone to speak in MyChurchly meetings.",
           "photosPermission": "This app needs access to your photos to attach receipt images to debit expenses.",
           "cameraPermission": "Use your camera for video meetings and receipt photos."
         }

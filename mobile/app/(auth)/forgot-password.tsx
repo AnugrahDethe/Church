@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import { ScrollView, View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
@@ -6,6 +7,7 @@ import { supabase } from '../../lib/supabase';
 import { COLORS, SPACING } from '../../constants/colors';
 
 export default function ForgotPasswordScreen() {
+  const { styles, themeColor, dark } = useTheme(baseStyles);
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -32,7 +34,7 @@ export default function ForgotPasswordScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <StatusBar style="light" />
+      <StatusBar style={dark ? "light" : "dark"} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>Reset Password</Text>
@@ -59,7 +61,7 @@ export default function ForgotPasswordScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="pastor@church.org"
-                placeholderTextColor={COLORS.textMuted}
+                placeholderTextColor={themeColor(COLORS.textMuted)}
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
@@ -81,7 +83,7 @@ export default function ForgotPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   content: { flexGrow: 1, width: '100%', maxWidth: 520, alignSelf: 'center', justifyContent: 'center', padding: SPACING.lg },
   header: { marginBottom: SPACING.xl },

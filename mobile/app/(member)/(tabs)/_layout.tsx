@@ -1,13 +1,15 @@
+import { useTheme } from '../../../store/theme.store';
 import { Tabs } from 'expo-router';
 import MemberTabBar from '../../../components/member/MemberTabBar';
 
 export default function MemberTabsLayout() {
+  const { themeColor } = useTheme();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         lazy: true,
-        sceneStyle: { backgroundColor: '#0D1521' },
+        sceneStyle: { backgroundColor: themeColor('#0D1521', 'backgroundColor') },
       }}
       tabBar={props => <MemberTabBar {...props} />}
     >

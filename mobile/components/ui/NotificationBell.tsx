@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState, useRef } from 'react';
 import {
@@ -52,6 +53,7 @@ interface NotificationItemProps {
 }
 
 function NotificationItem({ item, onRead, onDelete }: NotificationItemProps) {
+  const { styles, themeColor } = useTheme(baseStyles);
   const isAnnouncement = item.type === 'announcement';
   const meeting = isAnnouncement && isMeetingInvite(item.message, item.sourceId);
   const hi = useLanguageStore(s => s.language === 'hi');
@@ -64,18 +66,18 @@ function NotificationItem({ item, onRead, onDelete }: NotificationItemProps) {
       onPress={() => onRead(item)}
       activeOpacity={0.7}
     >
-      <View style={[styles.notifIcon, { backgroundColor: iconBg }]}>
+      <View style={[styles.notifIcon, { backgroundColor: themeColor(iconBg, 'backgroundColor') }]}>
         {isAnnouncement ? (
-          <Ionicons name={meeting ? 'videocam' : 'megaphone-outline'} size={18} color={iconColor} />
+          <Ionicons name={meeting ? 'videocam' : 'megaphone-outline'} size={18} color={themeColor(iconColor)} />
         ) : (
-          <MaterialCommunityIcons name="hands-pray" size={18} color={iconColor} />
+          <MaterialCommunityIcons name="hands-pray" size={18} color={themeColor(iconColor)} />
         )}
       </View>
 
       <View style={styles.notifBody}>
         <View style={styles.notifTitleRow}>
           <View style={styles.tagWrap}>
-            <Text style={[styles.tagText, { color: iconColor }]}>
+            <Text style={[styles.tagText, { color: themeColor(iconColor) }]}>
               {meeting ? (hi ? 'मीटिंग' : 'MEETING') : isAnnouncement ? 'ANNOUNCEMENT' : 'PRAYER'}
             </Text>
           </View>
@@ -113,6 +115,7 @@ interface Props {
 }
 
 export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props) {
+  const { styles, themeColor } = useTheme(baseStyles);
   const {
     notifications,
     unreadCount,
@@ -188,7 +191,7 @@ export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props
         activeOpacity={0.7}
         accessibilityLabel={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
       >
-        <Feather name="bell" size={size} color={color} />
+        <Feather name="bell" size={size} color={themeColor(color)} />
         {unreadCount > 0 && (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>
@@ -234,7 +237,7 @@ export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props
             <View style={styles.sheetHeader}>
               <View style={styles.headerLeft}>
                 <View style={styles.bellIconCircle}>
-                  <Feather name="bell" size={18} color={ACCENT} />
+                  <Feather name="bell" size={18} color={themeColor(ACCENT)} />
                 </View>
                 <Text style={styles.sheetTitle}>Notifications</Text>
                 {unreadCount > 0 && (
@@ -249,7 +252,7 @@ export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props
                 style={styles.closeBtn}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
-                <Ionicons name="close" size={20} color={MUTED} />
+                <Ionicons name="close" size={20} color={themeColor(MUTED)} />
               </TouchableOpacity>
             </View>
 
@@ -289,7 +292,7 @@ export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props
                 <View style={styles.actionsBar}>
                   {unreadCount > 0 ? (
                     <TouchableOpacity onPress={markAllRead} style={styles.actionBtn}>
-                      <Ionicons name="checkmark-done-outline" size={15} color={ACCENT} />
+                      <Ionicons name="checkmark-done-outline" size={15} color={themeColor(ACCENT)} />
                       <Text style={styles.actionBtnText}>Mark all as read</Text>
                     </TouchableOpacity>
                   ) : (
@@ -297,8 +300,8 @@ export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props
                   )}
 
                   <TouchableOpacity onPress={clearAll} style={styles.actionBtn}>
-                    <Ionicons name="trash-outline" size={14} color={MUTED} />
-                    <Text style={[styles.actionBtnText, { color: MUTED }]}>Clear all</Text>
+                    <Ionicons name="trash-outline" size={14} color={themeColor(MUTED)} />
+                    <Text style={[styles.actionBtnText, { color: themeColor(MUTED) }]}>Clear all</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -308,7 +311,7 @@ export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props
                 {filteredNotifications.length === 0 ? (
                   <View style={styles.emptyWrap}>
                     <View style={styles.emptyIconCircle}>
-                      <Feather name="bell-off" size={32} color={MUTED} />
+                      <Feather name="bell-off" size={32} color={themeColor(MUTED)} />
                     </View>
                     <Text style={styles.emptyTitle}>No notifications</Text>
                     <Text style={styles.emptySub}>
@@ -338,7 +341,7 @@ export default function NotificationBell({ color = '#F0F4FF', size = 22 }: Props
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   bellBtn: {
     position: 'relative',
     padding: 8,

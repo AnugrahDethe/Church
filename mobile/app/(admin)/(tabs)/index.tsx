@@ -1,3 +1,4 @@
+import { useTheme } from '../../../store/theme.store';
 ﻿import { useCardGrid } from '../../../hooks/useCardGrid';
 import { SafeAreaView } from 'react-native-safe-area-context';
 // ============================================================
@@ -23,6 +24,7 @@ import { Ionicons, MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { useAuth } from '../../../hooks/useAuth';
 import { useOrganization } from '../../../hooks/useOrganization';
 import { useSidebarStore } from '../../../store/sidebar.store';
+import ThemeToggle from '../../../components/ui/ThemeToggle';
 import NotificationBell from '../../../components/ui/NotificationBell';
 import LanguageSelector from '../../../components/ui/LanguageSelector';
 import { useLanguageStore } from '../../../store/language.store';
@@ -53,6 +55,7 @@ const QUICK_ACTIONS_DEFS = [
 ];
 
 export default function AdminHome() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const grid = useCardGrid(3);
   const { profile } = useAuth();
   const { organization, orgId } = useOrganization();
@@ -122,7 +125,8 @@ export default function AdminHome() {
           {/* Language Switcher Button (आ / EN) next to Notification Bell */}
           <LanguageSelector />
           {/* Bell — live notifications */}
-          <NotificationBell size={22} color={TEXT} />
+          <ThemeToggle />
+          <NotificationBell size={22} color={themeColor(TEXT)} />
         </View>
       </View>
 
@@ -172,8 +176,8 @@ export default function AdminHome() {
                   }
                 }}
               >
-                <View style={[styles.tileIcon, { backgroundColor: action.color + '22' }]}>
-                  <Ionicons name={action.icon as any} size={22} color={action.color} />
+                <View style={[styles.tileIcon, { backgroundColor: themeColor(action.color + '22', 'backgroundColor') }]}>
+                  <Ionicons name={action.icon as any} size={22} color={themeColor(action.color)} />
                 </View>
                 <View style={styles.tileInfo}>
                   <Text style={styles.tileLabel}>
@@ -192,13 +196,13 @@ export default function AdminHome() {
         {organization?.church_code ? (
           <View style={styles.section}>
             <View style={styles.inviteCard}>
-              <Ionicons name="link-outline" size={20} color={ACCENT} />
+              <Ionicons name="link-outline" size={20} color={themeColor(ACCENT)} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.inviteLabel}>{t('invite_code')}</Text>
                 <Text style={styles.inviteCode}>{organization.church_code}</Text>
               </View>
               <TouchableOpacity style={styles.copyBtn} onPress={handleCopyInviteCode} activeOpacity={0.7}>
-                <Ionicons name={copiedCode ? 'checkmark-outline' : 'copy-outline'} size={18} color={copiedCode ? GREEN : ACCENT} />
+                <Ionicons name={copiedCode ? 'checkmark-outline' : 'copy-outline'} size={18} color={themeColor(copiedCode ? GREEN : ACCENT)} />
               </TouchableOpacity>
             </View>
           </View>
@@ -210,7 +214,7 @@ export default function AdminHome() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   scroll: { flex: 1 },
 
@@ -227,7 +231,7 @@ const styles = StyleSheet.create({
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
   churchName: { fontSize: 16, fontWeight: 'bold', color: TEXT },
   adminLabel: { fontSize: 11, color: MUTED, marginTop: 1 },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   iconBtn: { position: 'relative', padding: 6 },
   bellDot: {
     position: 'absolute', top: 5, right: 5,

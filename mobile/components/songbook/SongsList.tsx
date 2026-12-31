@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, ActivityIndicator, PanResponder, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,6 +29,7 @@ export default function SongsList({
   bookTitle = "सीयोनाची गीते 2025",
   bookSubtitle = "मराठी (140 Songs)"
 }: SongsListProps) {
+  const { styles, themeColor } = useTheme(baseStyles);
   const insets = useSafeAreaInsets();
   const { orgId } = useOrganization();
   const [songs, setSongs] = useState<Song[]>([]);
@@ -90,7 +92,7 @@ export default function SongsList({
           {item.section}{item.printed_page ? ` • पृष्ठ ${item.printed_page}` : ''}
         </Text>
       </View>
-      <Ionicons name="chevron-forward" size={20} color={MUTED} />
+      <Ionicons name="chevron-forward" size={20} color={themeColor(MUTED)} />
     </TouchableOpacity>
   );
 
@@ -104,7 +106,7 @@ export default function SongsList({
             style={styles.backBtn} 
             activeOpacity={0.7}
           >
-            <Ionicons name="arrow-back" size={20} color={TEXT} />
+            <Ionicons name="arrow-back" size={20} color={themeColor(TEXT)} />
             <Text style={styles.backBtnText}>{bookId === HINDI_SONGBOOK_ID ? 'पुस्तकें' : 'पुस्तके'}</Text>
           </TouchableOpacity>
           <View style={styles.bookTitleBox}>
@@ -115,24 +117,24 @@ export default function SongsList({
 
       {/* Search Bar */}
       <View style={styles.searchContainer}>
-        <Ionicons name="search" size={20} color={MUTED} style={styles.searchIcon} />
+        <Ionicons name="search" size={20} color={themeColor(MUTED)} style={styles.searchIcon} />
         <TextInput
           style={styles.searchInput}
           placeholder={bookId === HINDI_SONGBOOK_ID ? 'गीत संख्या या शब्द खोजें' : 'Search by number or text...'}
-          placeholderTextColor={MUTED}
+          placeholderTextColor={themeColor(MUTED)}
           value={query}
           onChangeText={handleSearch}
           keyboardAppearance="dark"
         />
         {query.length > 0 ? (
           <TouchableOpacity onPress={() => handleSearch('')} style={styles.clearBtn}>
-            <Ionicons name="close-circle" size={20} color={MUTED} />
+            <Ionicons name="close-circle" size={20} color={themeColor(MUTED)} />
           </TouchableOpacity>
         ) : null}
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color={ACCENT} style={styles.loader} />
+        <ActivityIndicator size="large" color={themeColor(ACCENT)} style={styles.loader} />
       ) : (
         <FlatList
           data={songs}
@@ -141,7 +143,7 @@ export default function SongsList({
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Ionicons name="musical-notes-outline" size={48} color={BORDER} />
+              <Ionicons name="musical-notes-outline" size={48} color={themeColor(BORDER)} />
               <Text style={styles.emptyText}>No songs found</Text>
             </View>
           }
@@ -152,7 +154,7 @@ export default function SongsList({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: BG,

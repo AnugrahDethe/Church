@@ -1,3 +1,4 @@
+import { useTheme } from '../../../store/theme.store';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -7,6 +8,7 @@ import SongDetail from '../../../components/songbook/SongDetail';
 import { useSongbookStore } from '../../../store/songbook.store';
 
 export default function AdminSongsScreen() {
+  const { styles } = useTheme(baseStyles);
   const router = useRouter();
   const {
     selectedBookId,
@@ -45,7 +47,7 @@ export default function AdminSongsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0D1521' }
 });
 

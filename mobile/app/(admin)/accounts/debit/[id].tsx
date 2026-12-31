@@ -1,3 +1,4 @@
+import { useTheme } from '../../../../store/theme.store';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -23,6 +24,7 @@ const BORDER = '#1E2040';
 const GREEN = '#10B981';
 
 export default function DebitDetailsScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
   const { id } = useLocalSearchParams();
   const { organization } = useOrganization();
@@ -72,7 +74,7 @@ export default function DebitDetailsScreen() {
           style={styles.backBtn}
           onPress={() => router.replace('/(admin)/accounts/debit')}
         >
-          <Ionicons name="arrow-back" size={22} color={TEXT} />
+          <Ionicons name="arrow-back" size={22} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>Debit Record</Text>
@@ -82,13 +84,13 @@ export default function DebitDetailsScreen() {
 
       {loading ? (
         <View style={styles.centerBox}>
-          <ActivityIndicator size="large" color={ACCENT} />
+          <ActivityIndicator size="large" color={themeColor(ACCENT)} />
           <Text style={styles.centerText}>Loading debit record...</Text>
         </View>
       ) : errorMessage || !debit ? (
         <View style={styles.centerBox}>
-          <Ionicons name="alert-circle-outline" size={48} color="#EF4444" />
-          <Text style={[styles.centerTitle, { color: '#EF4444' }]}>Not Found</Text>
+          <Ionicons name="alert-circle-outline" size={48} color={themeColor("#EF4444")} />
+          <Text style={[styles.centerTitle, { color: themeColor('#EF4444') }]}>Not Found</Text>
           <Text style={styles.centerText}>{errorMessage || 'Could not find debit details'}</Text>
         </View>
       ) : (
@@ -98,7 +100,7 @@ export default function DebitDetailsScreen() {
             <Text style={styles.heroLabel}>Total Expense</Text>
             <Text style={styles.heroAmount}>{formatCurrency(debit.amount)}</Text>
             <View style={styles.heroBadge}>
-              <Ionicons name="card-outline" size={14} color="#EF4444" />
+              <Ionicons name="card-outline" size={14} color={themeColor("#EF4444")} />
               <Text style={styles.heroBadgeText}>{debit.payment_method}</Text>
             </View>
           </View>
@@ -138,7 +140,7 @@ export default function DebitDetailsScreen() {
 
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Receipt Image</Text>
-              <Text style={[styles.detailValue, { color: debit.has_receipt ? GREEN : MUTED }]}>
+              <Text style={[styles.detailValue, { color: themeColor(debit.has_receipt ? GREEN : MUTED) }]}>
                 {debit.has_receipt ? 'Download link in Excel' : 'None Attached'}
               </Text>
             </View>
@@ -159,7 +161,7 @@ export default function DebitDetailsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',

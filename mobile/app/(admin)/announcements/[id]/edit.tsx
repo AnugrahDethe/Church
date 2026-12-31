@@ -1,3 +1,4 @@
+import { useTheme } from '../../../../store/theme.store';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -25,6 +26,7 @@ const AMBER = '#F59E0B';
 const AMBER_BG = 'rgba(245, 158, 11, 0.12)';
 
 export default function EditAnnouncementScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { orgId } = useOrganization();
@@ -119,7 +121,7 @@ export default function EditAnnouncementScreen() {
           style={styles.backBtn}
           onPress={() => router.replace('/(admin)/announcements')}
         >
-          <Ionicons name="arrow-back" size={22} color={TEXT} />
+          <Ionicons name="arrow-back" size={22} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>Edit Announcement</Text>
@@ -135,7 +137,7 @@ export default function EditAnnouncementScreen() {
       >
         {loading ? (
           <View style={styles.loadingBox}>
-            <ActivityIndicator size="large" color={ACCENT} />
+            <ActivityIndicator size="large" color={themeColor(ACCENT)} />
             <Text style={styles.loadingText}>Loading announcement details...</Text>
           </View>
         ) : (
@@ -144,22 +146,22 @@ export default function EditAnnouncementScreen() {
             <View style={styles.metaCard}>
               <View style={styles.metaRow}>
                 <View style={styles.metaItem}>
-                  <Ionicons name="calendar-outline" size={16} color={MUTED} />
+                  <Ionicons name="calendar-outline" size={16} color={themeColor(MUTED)} />
                   <Text style={styles.metaLabel}>Posted:</Text>
                   <Text style={styles.metaValue}>{formatDate(announcement?.created_at)}</Text>
                 </View>
 
                 <View style={styles.metaItem}>
-                  <Ionicons name="time-outline" size={16} color={AMBER} />
+                  <Ionicons name="time-outline" size={16} color={themeColor(AMBER)} />
                   <Text style={styles.metaLabel}>Expires:</Text>
-                  <Text style={[styles.metaValue, { color: AMBER }]}>
+                  <Text style={[styles.metaValue, { color: themeColor(AMBER) }]}>
                     {formatDate(announcement?.expires_at)}
                   </Text>
                 </View>
               </View>
 
               <View style={styles.noticeBox}>
-                <Ionicons name="lock-closed-outline" size={14} color={MUTED} />
+                <Ionicons name="lock-closed-outline" size={14} color={themeColor(MUTED)} />
                 <Text style={styles.noticeText}>
                   Expiration date is fixed at 7 days from creation date and cannot be altered.
                 </Text>
@@ -170,13 +172,13 @@ export default function EditAnnouncementScreen() {
             <View style={styles.formCard}>
               <Text style={styles.fieldLabel}>Announcement Title *</Text>
               <View style={styles.inputBox}>
-                <Ionicons name="create-outline" size={18} color={MUTED} style={{ marginRight: 8 }} />
+                <Ionicons name="create-outline" size={18} color={themeColor(MUTED)} style={{ marginRight: 8 }} />
                 <TextInput
                   style={styles.textInput}
                   value={title}
                   onChangeText={setTitle}
                   placeholder="Title"
-                  placeholderTextColor={MUTED}
+                  placeholderTextColor={themeColor(MUTED)}
                   maxLength={200}
                   keyboardAppearance="dark"
                 />
@@ -189,7 +191,7 @@ export default function EditAnnouncementScreen() {
                   value={message}
                   onChangeText={setMessage}
                   placeholder="Message content..."
-                  placeholderTextColor={MUTED}
+                  placeholderTextColor={themeColor(MUTED)}
                   multiline
                   numberOfLines={6}
                   textAlignVertical="top"
@@ -221,7 +223,7 @@ export default function EditAnnouncementScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',

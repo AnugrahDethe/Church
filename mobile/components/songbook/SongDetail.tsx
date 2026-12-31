@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import React, { useState, useEffect, useRef } from 'react';
 import { Image, View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, PanResponder, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -43,6 +44,7 @@ function parseLyrics(lyrics: string): StanzaItem[] {
 }
 
 export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, onGoBack, onSelectSong }: SongDetailProps) {
+  const { styles, themeColor } = useTheme(baseStyles);
   const insets = useSafeAreaInsets();
   const { orgId } = useOrganization();
   const [showPrint, setShowPrint] = useState(false);
@@ -127,7 +129,7 @@ export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, o
   if (loading) {
     return (
       <View style={[styles.safe, styles.centered, { paddingTop: topPadding }]}>
-        <ActivityIndicator size="large" color={ACCENT} />
+        <ActivityIndicator size="large" color={themeColor(ACCENT)} />
       </View>
     );
   }
@@ -135,10 +137,10 @@ export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, o
   if (!song) {
     return (
       <View style={[styles.safe, styles.centered, { paddingTop: topPadding }]}>
-        <Ionicons name="alert-circle-outline" size={48} color={MUTED} />
+        <Ionicons name="alert-circle-outline" size={48} color={themeColor(MUTED)} />
         <Text style={styles.errorText}>Song not found</Text>
         <TouchableOpacity style={[styles.backHeaderBtn, { marginTop: 16 }]} onPress={handleBack}>
-          <Ionicons name="arrow-back" size={18} color={TEXT} />
+          <Ionicons name="arrow-back" size={18} color={themeColor(TEXT)} />
           <Text style={styles.backBtnText}>मागे (Back)</Text>
         </TouchableOpacity>
       </View>
@@ -157,7 +159,7 @@ export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, o
         {/* Sticky Top Header Navigation Bar with Clear Back Button */}
         <View style={styles.topNavHeader}>
           <TouchableOpacity style={styles.backHeaderBtn} onPress={handleBack} activeOpacity={0.7}>
-            <Ionicons name="arrow-back" size={20} color={TEXT} />
+            <Ionicons name="arrow-back" size={20} color={themeColor(TEXT)} />
             <Text style={styles.backBtnText}>{hindi ? 'गीत सूची' : 'गीते (Songs)'}</Text>
           </TouchableOpacity>
 
@@ -168,7 +170,7 @@ export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, o
               disabled={prevSongNumber === null}
               activeOpacity={0.7}
             >
-              <Ionicons name="chevron-back" size={18} color={prevSongNumber === null ? MUTED : TEXT} />
+              <Ionicons name="chevron-back" size={18} color={themeColor(prevSongNumber === null ? MUTED : TEXT)} />
             </TouchableOpacity>
 
             <Text style={styles.songNavTitle}>गीत {song.song_number}</Text>
@@ -179,7 +181,7 @@ export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, o
               disabled={nextSongNumber === null}
               activeOpacity={0.7}
             >
-              <Ionicons name="chevron-forward" size={18} color={nextSongNumber === null ? MUTED : TEXT} />
+              <Ionicons name="chevron-forward" size={18} color={themeColor(nextSongNumber === null ? MUTED : TEXT)} />
             </TouchableOpacity>
           </View>
         </View>
@@ -193,7 +195,7 @@ export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, o
                 accessibilityRole="button"
                 onPress={() => setShowPrint(value => !value)}
               >
-                <Ionicons name={print ? 'text' : 'book-outline'} size={18} color={ACCENT} />
+                <Ionicons name={print ? 'text' : 'book-outline'} size={18} color={themeColor(ACCENT)} />
                 <Text style={styles.printLabel}>{print ? 'गीत का टेक्स्ट देखें' : 'मुद्रित गीत देखें'}</Text>
               </TouchableOpacity>
             </View>
@@ -256,7 +258,7 @@ export default function SongDetail({ bookId = BUILTIN_SONGBOOK_ID, songNumber, o
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: BG,
@@ -434,7 +436,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   chorusText: {
-    color: '#FFFFFF',
+    color: '#F0F4FF',
     fontSize: 18,
     fontWeight: 'bold',
     lineHeight: 29,
@@ -475,7 +477,7 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
   simpleChorusLabel: {
-    color: '#FFFFFF',
+    color: '#F0F4FF',
     fontWeight: '800',
   },
   simpleChorusText: {
@@ -485,7 +487,7 @@ const styles = StyleSheet.create({
     lineHeight: 29,
   },
   simpleStanzaNumber: {
-    color: '#FFFFFF',
+    color: '#F0F4FF',
     fontWeight: '800',
   },
   simpleStanzaText: {

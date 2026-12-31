@@ -31,7 +31,7 @@ export interface DebitExpense {
 }
 
 // Persistent receipt storage directory
-const RECEIPT_STORAGE_DIR = path.join(process.cwd(), 'storage', 'receipts');
+export const RECEIPT_STORAGE_DIR = path.join(process.cwd(), 'storage', 'receipts');
 
 // Ensure storage directory exists on startup
 if (!fs.existsSync(RECEIPT_STORAGE_DIR)) {
@@ -76,7 +76,7 @@ setInterval(() => {
       receiptImageStore.delete(key);
     }
   }
-}, 60 * 60 * 1000);
+}, 60 * 60 * 1000).unref();
 
 export class DebitService {
   /**

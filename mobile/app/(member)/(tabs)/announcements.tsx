@@ -1,3 +1,4 @@
+import { useTheme } from '../../../store/theme.store';
 ﻿import React, { useState, useCallback } from 'react';
 import {
   View,
@@ -29,6 +30,7 @@ const BORDER = '#1E2B40';
 const AMBER = '#F59E0B';
 
 export default function MemberAnnouncementsScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
   const { organization, orgId } = useOrganization();
   const { t, language } = useLanguageStore();
@@ -83,7 +85,7 @@ export default function MemberAnnouncementsScreen() {
           </Text>
         </View>
         <View style={styles.bellIconBox}>
-          <Ionicons name="megaphone" size={18} color={ACCENT} />
+          <Ionicons name="megaphone" size={18} color={themeColor(ACCENT)} />
         </View>
       </View>
 
@@ -92,18 +94,18 @@ export default function MemberAnnouncementsScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ACCENT} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={themeColor(ACCENT)} />
         }
       >
         {loading && !refreshing ? (
           <View style={styles.loadingBox}>
-            <ActivityIndicator size="large" color={ACCENT} />
+            <ActivityIndicator size="large" color={themeColor(ACCENT)} />
             <Text style={styles.loadingText}>{t('loading')}</Text>
           </View>
         ) : announcements.length === 0 ? (
           <View style={styles.emptyState}>
             <View style={styles.emptyIconBox}>
-              <Ionicons name="notifications-off-outline" size={48} color={MUTED} />
+              <Ionicons name="notifications-off-outline" size={48} color={themeColor(MUTED)} />
             </View>
             <Text style={styles.emptyTitle}>{t('no_announcements')}</Text>
             <Text style={styles.emptySubtitle}>
@@ -122,7 +124,7 @@ export default function MemberAnnouncementsScreen() {
             >
               <View style={styles.cardHeader}>
                 <View style={styles.iconCircle}>
-                  <Ionicons name="megaphone-outline" size={18} color={ACCENT} />
+                  <Ionicons name="megaphone-outline" size={18} color={themeColor(ACCENT)} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.cardTitle} numberOfLines={2}>
@@ -130,7 +132,7 @@ export default function MemberAnnouncementsScreen() {
                   </Text>
                   <Text style={styles.cardDate}>Posted: {formatDate(item.created_at)}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={MUTED} />
+                <Ionicons name="chevron-forward" size={18} color={themeColor(MUTED)} />
               </View>
 
               {!isMeetingInvite(item.message, item.id) &&
@@ -158,12 +160,12 @@ export default function MemberAnnouncementsScreen() {
               style={styles.modalCloseBtn}
               onPress={() => setSelectedAnnouncement(null)}
             >
-              <Ionicons name="close" size={22} color={TEXT} />
+              <Ionicons name="close" size={22} color={themeColor(TEXT)} />
             </TouchableOpacity>
 
             <View style={styles.modalHeaderRow}>
               <View style={styles.modalIconBox}>
-                <Ionicons name="megaphone" size={24} color={ACCENT} />
+                <Ionicons name="megaphone" size={24} color={themeColor(ACCENT)} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.modalTitle}>{selectedAnnouncement?.title}</Text>
@@ -173,16 +175,16 @@ export default function MemberAnnouncementsScreen() {
             {/* Date Details */}
             <View style={styles.modalMetaRow}>
               <View style={styles.metaBadge}>
-                <Ionicons name="calendar-outline" size={13} color={MUTED} />
+                <Ionicons name="calendar-outline" size={13} color={themeColor(MUTED)} />
                 <Text style={styles.metaBadgeText}>
                   {language === 'hi' ? 'दिनांक: ' : 'Posted: '}<Text style={styles.metaValue}>{formatDate(selectedAnnouncement?.created_at)}</Text>
                 </Text>
               </View>
 
               <View style={styles.metaBadge}>
-                <Ionicons name="time-outline" size={13} color={AMBER} />
+                <Ionicons name="time-outline" size={13} color={themeColor(AMBER)} />
                 <Text style={styles.metaBadgeText}>
-                  {language === 'hi' ? 'समाप्ति: ' : 'Expires: '}<Text style={[styles.metaValue, { color: AMBER }]}>{formatDate(selectedAnnouncement?.expires_at)}</Text>
+                  {language === 'hi' ? 'समाप्ति: ' : 'Expires: '}<Text style={[styles.metaValue, { color: themeColor(AMBER) }]}>{formatDate(selectedAnnouncement?.expires_at)}</Text>
                 </Text>
               </View>
             </View>
@@ -207,7 +209,7 @@ export default function MemberAnnouncementsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',

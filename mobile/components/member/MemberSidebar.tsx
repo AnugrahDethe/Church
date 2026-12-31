@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import {
   View,
   Text,
@@ -62,6 +63,7 @@ export default function MemberSidebar({
   onLogout,
   onNavigate,
 }: MemberSidebarProps) {
+  const { styles, themeColor } = useTheme(baseStyles);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const drawerWidth = Math.min(width * 0.88, 360);
@@ -181,7 +183,7 @@ export default function MemberSidebar({
 
           {churchName ? (
             <View style={styles.churchBox}>
-              <Ionicons name="business-outline" size={16} color={ACCENT_LIGHT} />
+              <Ionicons name="business-outline" size={16} color={themeColor(ACCENT_LIGHT)} />
               <View style={{ marginLeft: 10, flex: 1 }}>
                 <Text style={styles.churchBoxName} numberOfLines={1}>{churchName}</Text>
                 {churchCode ? <Text style={styles.churchBoxCode}>Code: {churchCode}</Text> : null}
@@ -222,10 +224,10 @@ export default function MemberSidebar({
               onPress={() => setConfirmingLogout(true)}
               activeOpacity={0.7}
             >
-              <View style={[styles.iconWrap, { backgroundColor: DANGER_BG }]}>
-                <Feather name="log-out" size={18} color={DANGER} />
+              <View style={[styles.iconWrap, { backgroundColor: themeColor(DANGER_BG, 'backgroundColor') }]}>
+                <Feather name="log-out" size={18} color={themeColor(DANGER)} />
               </View>
-              <Text style={[styles.menuLabel, { color: DANGER }]}>{t('menu_logout')}</Text>
+              <Text style={[styles.menuLabel, { color: themeColor(DANGER) }]}>{t('menu_logout')}</Text>
             </TouchableOpacity>
           )}
 
@@ -237,18 +239,19 @@ export default function MemberSidebar({
 }
 
 function DrawerItem({ icon, label, onPress }: { icon: any; label: string; onPress: () => void }) {
+  const { styles, themeColor } = useTheme(baseStyles);
   return (
     <TouchableOpacity style={styles.menuItem} onPress={onPress} activeOpacity={0.7}>
       <View style={styles.iconWrap}>
-        <Ionicons name={icon} size={20} color={MUTED} />
+        <Ionicons name={icon} size={20} color={themeColor(MUTED)} />
       </View>
       <Text style={styles.menuLabel}>{label}</Text>
-      <Ionicons name="chevron-forward" size={14} color="#2A3859" style={{ marginLeft: 'auto' }} />
+      <Ionicons name="chevron-forward" size={14} color={themeColor("#2A3859")} style={{ marginLeft: 'auto' }} />
     </TouchableOpacity>
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   drawerRoot: {
     ...StyleSheet.absoluteFill,
     zIndex: 9999,

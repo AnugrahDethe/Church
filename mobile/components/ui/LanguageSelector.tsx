@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import React from 'react';
 import {
   TouchableOpacity,
@@ -14,6 +15,7 @@ const BORDER = '#1E2342';
 const TEXT = '#F3F4F6';
 
 export default function LanguageSelector() {
+  const { styles } = useTheme(baseStyles);
   const { language, toggleLanguage } = useLanguageStore();
 
   return (
@@ -33,7 +35,7 @@ export default function LanguageSelector() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     justifyContent: 'center',
     alignItems: 'center',

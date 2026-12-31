@@ -1,3 +1,5 @@
+import { preloadSongbooks } from '../services/songbook-preload';
+import { useTheme } from '../store/theme.store';
 import { Stack, router, useSegments, Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -10,8 +12,13 @@ import NotificationBanner from '../components/ui/NotificationBanner';
 import MeetingOverlay from '../components/meetings/MeetingOverlay';
 
 function AuthGuard() {
+  const { themeColor } = useTheme();
   const { isInitialized, isAuthenticated, memberships, activeMembership } = useAuth();
   const segments = useSegments();
+
+  useEffect(() => {
+    if (isAuthenticated) preloadSongbooks();
+  }, [isAuthenticated]);
 
   // Active organization id for real-time notifications
   const orgId = activeMembership()?.organization?.id;
@@ -75,8 +82,8 @@ function AuthGuard() {
 
   if (!isInitialized) {
     return (
-      <View style={{ flex: 1, backgroundColor: COLORS.background, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
+      <View style={{ flex: 1, backgroundColor: themeColor(COLORS.background, 'backgroundColor'), justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color={themeColor(COLORS.primary)} />
       </View>
     );
   }
@@ -91,9 +98,10 @@ function AuthGuard() {
 }
 
 export default function RootLayout() {
+  const { themeColor, dark } = useTheme();
   return (
-    <View style={{ flex: 1, backgroundColor: COLORS.background }}>
-      <StatusBar style="light" />
+    <View style={{ flex: 1, backgroundColor: themeColor(COLORS.background, 'backgroundColor') }}>
+      <StatusBar style={dark ? "light" : "dark"} />
       <View style={{ flex: 1, width: '100%', maxWidth: 960, alignSelf: 'center' }}>
         <AuthGuard />
       </View>

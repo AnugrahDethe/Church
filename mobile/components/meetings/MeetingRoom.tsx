@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Share, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LiveKitRoom, Camera, CallAudio, useParticipants, useLocalParticipant, useConnectionState, useTracks, prepareAudio, releaseAudio } from './media';
@@ -27,7 +27,7 @@ export default function MeetingRoom({ call }: { call: Call }) {
     <SafeAreaView style={s.page}>
       <View style={s.header}>
         <View style={s.flex}>
-          <Text style={s.brand}>FAITHLY</Text>
+          <Text style={s.brand}>MyChurchly</Text>
           <Text style={s.title} numberOfLines={2}>{call.title}</Text>
         </View>
         <TouchableOpacity accessibilityRole="button" onPress={leave} style={s.leave}>
@@ -62,20 +62,6 @@ function Gallery({ call, hi }: { call: Call; hi: boolean }) {
   const columns = people.length <= 1 ? 1 : width >= 760 ? 3 : 2;
   const tileHeight = Math.max(155, Math.min(height * 0.57, (height - 290) / Math.min(3, Math.ceil(people.length / columns) || 1)));
 
-  const [copied, setCopied] = useState(false);
-  async function shareCode() {
-    try {
-      if (Platform.OS === 'web') {
-        await navigator.clipboard.writeText(call.id);
-        setCopied(true);
-      } else {
-        await Share.share({ message: call.title + '\nJoin in Faithly · Meeting code: ' + call.id });
-      }
-    } catch {
-      setNotice(hi ? 'कोड साझा नहीं हुआ।' : 'Could not share the meeting code.');
-    }
-  }
-
   async function change(action: 'audio' | 'camera' | 'end') {
     if (busy) return;
     setBusy(true);
@@ -100,9 +86,6 @@ function Gallery({ call, hi }: { call: Call; hi: boolean }) {
         <Text style={[s.status, s.flex]}>{connected
         ? (hi ? 'मीटिंग में सदस्य: ' : 'In the meeting · ') + people.length
         : (hi ? 'जुड़ रहे हैं…' : 'Connecting…')}</Text>
-        {call.host && <TouchableOpacity accessibilityRole="button" onPress={shareCode}>
-          <Text style={s.bold}>{copied ? (hi ? 'कोड कॉपी हुआ' : 'Code copied') : (hi ? 'कोड भेजें' : 'Share code')}</Text>
-        </TouchableOpacity>}
       </View>
       <ScrollView style={s.flex} contentContainerStyle={s.grid}>
         {people.map(person => {

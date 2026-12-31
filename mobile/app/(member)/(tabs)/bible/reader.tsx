@@ -1,3 +1,4 @@
+import { useTheme } from '../../../../store/theme.store';
 ﻿import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, PanResponder, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEffect, useMemo, useRef } from 'react';
@@ -13,6 +14,7 @@ const MUTED = '#8A9BC4';
 const BORDER = '#1E2A3A';
 
 export default function ReaderScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const insets = useSafeAreaInsets();
   const { bibleId, chapterId, bookName, chapterNum } = useLocalSearchParams<{
     bibleId: string; chapterId: string; bookName: string; chapterNum: string;
@@ -109,7 +111,7 @@ export default function ReaderScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="chevron-back" size={24} color={TEXT} />
+          <Ionicons name="chevron-back" size={24} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{bookName} {chapterNum}</Text>
         <View style={{ width: 40 }} />
@@ -117,14 +119,14 @@ export default function ReaderScreen() {
 
       {isLoading && (
         <View style={styles.center}>
-          <ActivityIndicator color={ACCENT} size="large" />
+          <ActivityIndicator color={themeColor(ACCENT)} size="large" />
           <Text style={styles.loadingText}>Loading chapter...</Text>
         </View>
       )}
 
       {error && !isLoading && (
         <View style={styles.center}>
-          <Ionicons name="alert-circle-outline" size={48} color="#FF6B6B" />
+          <Ionicons name="alert-circle-outline" size={48} color={themeColor("#FF6B6B")} />
           <Text style={styles.errorText}>Unable to load this chapter.</Text>
           <TouchableOpacity onPress={() => bibleId && chapterId && loadChapter(bibleId, chapterId)} style={styles.retryBtn}>
             <Text style={styles.retryText}>Try Again</Text>
@@ -159,8 +161,8 @@ export default function ReaderScreen() {
                 goToChapter(prev.id, bookName, prev.number);
               }}
             >
-              <Ionicons name="chevron-back" size={20} color={currentChapter.previous ? TEXT : MUTED} />
-              <Text style={[styles.navText, !currentChapter.previous && { color: MUTED }]}>Previous</Text>
+              <Ionicons name="chevron-back" size={20} color={themeColor(currentChapter.previous ? TEXT : MUTED)} />
+              <Text style={[styles.navText, !currentChapter.previous && { color: themeColor(MUTED) }]}>Previous</Text>
             </TouchableOpacity>
 
             <Text style={styles.chapterRef}>{currentChapter.reference}</Text>
@@ -173,8 +175,8 @@ export default function ReaderScreen() {
                 goToChapter(next.id, bookName, next.number);
               }}
             >
-              <Text style={[styles.navText, !currentChapter.next && { color: MUTED }]}>Next</Text>
-              <Ionicons name="chevron-forward" size={20} color={currentChapter.next ? TEXT : MUTED} />
+              <Text style={[styles.navText, !currentChapter.next && { color: themeColor(MUTED) }]}>Next</Text>
+              <Ionicons name="chevron-forward" size={20} color={themeColor(currentChapter.next ? TEXT : MUTED)} />
             </TouchableOpacity>
           </View>
         </>
@@ -183,7 +185,7 @@ export default function ReaderScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: { flexDirection: 'row', alignItems: 'center', padding: 16, paddingTop: 12, borderBottomWidth: 1, borderBottomColor: BORDER },
   backBtn: { width: 40, height: 40, justifyContent: 'center' },

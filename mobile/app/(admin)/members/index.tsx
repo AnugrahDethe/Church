@@ -1,3 +1,4 @@
+import { useTheme } from '../../../store/theme.store';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -34,6 +35,7 @@ const SUCCESS = '#10B981';
 const WARNING = '#F59E0B';
 
 export default function AdminMembersScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
   const { organization } = useOrganization();
   const { activeMembership } = useAuth();
@@ -235,19 +237,19 @@ export default function AdminMembersScreen() {
               </Text>
             </View>
 
-            <View style={[styles.statusDot, { backgroundColor: isActive ? SUCCESS : WARNING }]} />
+            <View style={[styles.statusDot, { backgroundColor: themeColor(isActive ? SUCCESS : WARNING, 'backgroundColor') }]} />
             <Text style={styles.joinedText}>Joined {formatDate(item.joined_at)}</Text>
           </View>
 
           {item.profiles?.phone ? (
             <View style={styles.phoneRow}>
-              <Ionicons name="call-outline" size={12} color={MUTED} />
+              <Ionicons name="call-outline" size={12} color={themeColor(MUTED)} />
               <Text style={styles.phoneText}>{item.profiles.phone}</Text>
             </View>
           ) : null}
         </View>
 
-        <Ionicons name="chevron-forward" size={18} color={MUTED} />
+        <Ionicons name="chevron-forward" size={18} color={themeColor(MUTED)} />
       </TouchableOpacity>
     );
   };
@@ -266,14 +268,14 @@ export default function AdminMembersScreen() {
             }
           }}
         >
-          <Ionicons name="arrow-back" size={22} color={TEXT} />
+          <Ionicons name="arrow-back" size={22} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>{t('members_title')}</Text>
           <Text style={styles.headerSubtitle}>{organization?.name ?? 'Church'}</Text>
         </View>
         <TouchableOpacity style={styles.shareIconBtn} onPress={handleShareInvite}>
-          <Ionicons name="share-social-outline" size={20} color={ACCENT} />
+          <Ionicons name="share-social-outline" size={20} color={themeColor(ACCENT)} />
         </TouchableOpacity>
       </View>
 
@@ -281,7 +283,7 @@ export default function AdminMembersScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ACCENT} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={themeColor(ACCENT)} />
         }
       >
         {/* ── Invite Code Card ─────────────────────────────────── */}
@@ -289,7 +291,7 @@ export default function AdminMembersScreen() {
           <View style={styles.inviteCard}>
             <View style={styles.inviteLeft}>
               <View style={styles.inviteIconCircle}>
-                <Ionicons name="qr-code-outline" size={22} color={ACCENT} />
+                <Ionicons name="qr-code-outline" size={22} color={themeColor(ACCENT)} />
               </View>
               <View>
                 <Text style={styles.inviteTitle}>Church Invite Code</Text>
@@ -310,29 +312,29 @@ export default function AdminMembersScreen() {
             <Text style={styles.statLabel}>Total Members</Text>
           </View>
           <View style={styles.statCard}>
-            <Text style={[styles.statNumber, { color: SUCCESS }]}>{activeCount}</Text>
+            <Text style={[styles.statNumber, { color: themeColor(SUCCESS) }]}>{activeCount}</Text>
             <Text style={styles.statLabel}>Active</Text>
           </View>
           <View style={styles.statCard}>
-            <Text style={[styles.statNumber, { color: ACCENT }]}>{leaderCount}</Text>
+            <Text style={[styles.statNumber, { color: themeColor(ACCENT) }]}>{leaderCount}</Text>
             <Text style={styles.statLabel}>Leaders</Text>
           </View>
         </View>
 
         {/* ── Search Bar ───────────────────────────────────────── */}
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={18} color={MUTED} style={{ marginRight: 8 }} />
+          <Ionicons name="search-outline" size={18} color={themeColor(MUTED)} style={{ marginRight: 8 }} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search by name, phone or role..."
-            placeholderTextColor={MUTED}
+            placeholderTextColor={themeColor(MUTED)}
             value={searchQuery}
             onChangeText={setSearchQuery}
             keyboardAppearance="dark"
           />
           {searchQuery.length > 0 ? (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={18} color={MUTED} />
+              <Ionicons name="close-circle" size={18} color={themeColor(MUTED)} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -379,13 +381,13 @@ export default function AdminMembersScreen() {
         {/* ── Members List ─────────────────────────────────────── */}
         {loading && !refreshing ? (
           <View style={styles.loaderBox}>
-            <ActivityIndicator size="large" color={ACCENT} />
+            <ActivityIndicator size="large" color={themeColor(ACCENT)} />
             <Text style={styles.loaderText}>Loading church members...</Text>
           </View>
         ) : errorMessage ? (
           <View style={styles.emptyBox}>
-            <Ionicons name="alert-circle-outline" size={48} color="#FF6B6B" />
-            <Text style={[styles.emptyTitle, { color: '#FF6B6B' }]}>Failed to load members</Text>
+            <Ionicons name="alert-circle-outline" size={48} color={themeColor("#FF6B6B")} />
+            <Text style={[styles.emptyTitle, { color: themeColor('#FF6B6B') }]}>Failed to load members</Text>
             <Text style={styles.emptySubtitle}>{errorMessage}</Text>
             <TouchableOpacity 
               style={[styles.inviteBtn, { marginTop: 16 }]} 
@@ -397,7 +399,7 @@ export default function AdminMembersScreen() {
           </View>
         ) : filteredMembers.length === 0 ? (
           <View style={styles.emptyBox}>
-            <Ionicons name="people-outline" size={48} color={MUTED} />
+            <Ionicons name="people-outline" size={48} color={themeColor(MUTED)} />
             <Text style={styles.emptyTitle}>No members found</Text>
             <Text style={styles.emptySubtitle}>
               {searchQuery ? 'Try changing your search query' : 'Share the invite code to let members join your church.'}
@@ -426,7 +428,7 @@ export default function AdminMembersScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalHeaderTitle}>Member Details</Text>
               <TouchableOpacity onPress={() => setSelectedMember(null)}>
-                <Ionicons name="close" size={22} color={MUTED} />
+                <Ionicons name="close" size={22} color={themeColor(MUTED)} />
               </TouchableOpacity>
             </View>
 
@@ -447,7 +449,7 @@ export default function AdminMembersScreen() {
                       <View 
                         style={[
                           styles.statusDot, 
-                          { backgroundColor: selectedMember.status === 'active' ? SUCCESS : WARNING }
+                          { backgroundColor: themeColor(selectedMember.status === 'active' ? SUCCESS : WARNING, 'backgroundColor') }
                         ]} 
                       />
                       <Text style={styles.modalStatusText}>
@@ -460,7 +462,7 @@ export default function AdminMembersScreen() {
                 <View style={styles.modalDivider} />
 
                 <View style={styles.detailRow}>
-                  <Ionicons name="calendar-outline" size={18} color={MUTED} style={styles.detailIcon} />
+                  <Ionicons name="calendar-outline" size={18} color={themeColor(MUTED)} style={styles.detailIcon} />
                   <View>
                     <Text style={styles.detailLabel}>Joined Church</Text>
                     <Text style={styles.detailValue}>{formatDate(selectedMember.joined_at)}</Text>
@@ -469,7 +471,7 @@ export default function AdminMembersScreen() {
 
                 {selectedMember.profiles?.phone ? (
                   <View style={styles.detailRow}>
-                    <Ionicons name="call-outline" size={18} color={MUTED} style={styles.detailIcon} />
+                    <Ionicons name="call-outline" size={18} color={themeColor(MUTED)} style={styles.detailIcon} />
                     <View>
                       <Text style={styles.detailLabel}>Phone Number</Text>
                       <Text style={styles.detailValue}>{selectedMember.profiles.phone}</Text>
@@ -479,7 +481,7 @@ export default function AdminMembersScreen() {
 
                 {selectedMember.profiles?.gender ? (
                   <View style={styles.detailRow}>
-                    <Ionicons name="person-outline" size={18} color={MUTED} style={styles.detailIcon} />
+                    <Ionicons name="person-outline" size={18} color={themeColor(MUTED)} style={styles.detailIcon} />
                     <View>
                       <Text style={styles.detailLabel}>Gender</Text>
                       <Text style={styles.detailValue}>{selectedMember.profiles.gender}</Text>
@@ -488,7 +490,7 @@ export default function AdminMembersScreen() {
                 ) : null}
 
                 <View style={styles.detailRow}>
-                  <Ionicons name="shield-checkmark-outline" size={18} color={MUTED} style={styles.detailIcon} />
+                  <Ionicons name="shield-checkmark-outline" size={18} color={themeColor(MUTED)} style={styles.detailIcon} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.detailLabel}>Role Level</Text>
                     <Text style={styles.detailValue}>
@@ -507,10 +509,10 @@ export default function AdminMembersScreen() {
                       activeOpacity={0.8}
                     >
                       {updatingRole ? (
-                        <ActivityIndicator size="small" color="#FF6B6B" />
+                        <ActivityIndicator size="small" color={themeColor("#FF6B6B")} />
                       ) : (
                         <>
-                          <Ionicons name="shield-outline" size={18} color="#FF6B6B" />
+                          <Ionicons name="shield-outline" size={18} color={themeColor("#FF6B6B")} />
                           <Text style={styles.demoteBtnText}>Revoke Admin Access</Text>
                         </>
                       )}
@@ -549,7 +551,7 @@ export default function AdminMembersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',

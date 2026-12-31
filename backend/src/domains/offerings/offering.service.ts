@@ -142,23 +142,11 @@ export class OfferingService {
       qb = qb.range(query.offset, query.offset + (query.limit || 50) - 1);
     }
 
-    let { data: offerings, error } = await qb;
+    const { data: offerings, error } = await qb;
 
     if (error) {
       logger.error('Error fetching offerings:', error);
       throw internal('Failed to fetch offering records');
-    }
-
-    if ((!offerings || offerings.length === 0) && !query.location && !query.date && !query.from_date && !query.to_date && !query.search) {
-      const { data: allOffs } = await supabaseAdmin
-        .from('offering_collections')
-        .select('*')
-        .order('collection_date', { ascending: false })
-        .order('created_at', { ascending: false })
-        .limit(query.limit || 50);
-      if (allOffs && allOffs.length > 0) {
-        offerings = allOffs;
-      }
     }
 
     if (!offerings || offerings.length === 0) {

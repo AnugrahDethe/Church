@@ -12,11 +12,11 @@ type Room = { title: string; startedAt: number; emptySince: number; peers: Map<s
 const rooms = new Map<string, Room>();
 const passes = new Map<string, { room: Room; user: string; name: string; until: number }>();
 
-// Only empty rooms time out. A connected meeting has no wall-clock deadline.
-const abandoned = (room: Room) => !room.peers.size && Date.now() - room.emptySince >= 300000;
+// Reserve the room while the host loads the WebView. Connected calls have no deadline.
+const abandoned = (room: Room) => !room.peers.size && Date.now() - room.emptySince >= 90000;
 export function activeMeshRooms(org: string) {
   const prefix = org + ':';
-  return Array.from(rooms).filter(([key, room]) => key.startsWith(prefix) && !abandoned(room))
+  return Array.from(rooms).filter(([key, room]) => key.startsWith(prefix) && room.peers.size > 0)
     .map(([key, room]) => ({ id: key.slice(prefix.length), title: room.title,
       startedAt: room.startedAt, participants: room.peers.size }));
 }
@@ -31,7 +31,14 @@ export function closeRoom(key: string) {
 
 export function meshSession(req: Request, id: string, title: string, host: boolean, create = false) {
   const key = req.organizationId + ':' + id;
-  if (create) rooms.set(key, { title, startedAt: Date.now(), emptySince: Date.now(), peers: new Map() });
+  if (create) {
+    for (const [otherKey, other] of rooms) {
+      if (!otherKey.startsWith(req.organizationId + ':')) continue;
+      if (!abandoned(other)) throw new AppError('A meeting is already starting or live. Please join it instead.', 409);
+      closeRoom(otherKey);
+    }
+    rooms.set(key, { title, startedAt: Date.now(), emptySince: Date.now(), peers: new Map() });
+  }
   const room = rooms.get(key);
   if (!room || abandoned(room)) throw new AppError('This meeting has ended.', 404);
   const user = req.user!.id;
@@ -96,7 +103,9 @@ export function attachMeetings(server: Server) {
           peers.set(user, { socket, name: pass.name });
           socket.once('close', () => {
             peers.delete(user);
-            if (!peers.size) current.emptySince = Date.now();
+            if (!peers.size) {
+              for (const [key, entry] of rooms) if (entry === current) closeRoom(key);
+            }
             for (const p of peers.values()) p.socket.send(JSON.stringify({ type:'leave', id:user }));
           });
           return;

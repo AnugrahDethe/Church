@@ -64,7 +64,7 @@ it('only issues a pass for the announced room, checks expiry and reserves ending
   expect(announcements.createAnnouncement).toHaveBeenCalledTimes(1);
   const [, , invitation, key] = announcements.createAnnouncement.mock.calls[0];
   expect(key).toBe(id);
-  expect(invitation.message).toBe('Join in Faithly · Meeting code: ' + id);
+  expect(invitation.message).toBe('Join in MyChurchly · Meeting code: ' + id);
   const item = { ...invitation, id, organization_id: 'church', created_by: 'host', expires_at: '2099-01-01', created_at: '', updated_at: '' };
   announcements.getAnnouncementById.mockResolvedValue(item);
   const rooms = jest.spyOn(RoomServiceClient.prototype, 'listRooms').mockResolvedValue([{ name } as any]);
@@ -102,6 +102,8 @@ it('authenticates peers, routes signals, caps rooms and disconnects everyone on 
   try {
     await post().set('user','member').expect(403);
     const {body:{data}} = await post().expect(201);
+    expect((await request(app).get('/status?rooms=1')).body.rooms).toEqual([]);
+    await post().set('user','second-admin').set('role','SECRETARY').expect(409);
     const {id, token} = data;
     expect(data.provider).toBe('webrtc');
     const [, , invitation] = announcements.createAnnouncement.mock.calls[0];
@@ -111,6 +113,8 @@ it('authenticates peers, routes signals, caps rooms and disconnects everyone on 
     const join = (user:string) => request(app).post('/' + id + '/join').set('user',user);
     const host = connect(token);
     expect((await read(host)).peers).toEqual([]);
+    await post().set('user','second-admin').set('role','SECRETARY').expect(409);
+    expect(announcements.createAnnouncement).toHaveBeenCalledTimes(1);
     const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 5 * 3600000);
     const visible = await request(app).get('/status?rooms=1').set('user','member').expect(200);
     expect(visible.body.rooms).toEqual([{ id, title: 'Prayer', participants: 1, startedAt: expect.any(Number) }]);

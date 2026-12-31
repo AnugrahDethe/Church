@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { accountController } from './account.controller';
+import { financeReset } from './finance-reset';
 import { requireAuth } from '../../middleware/auth.middleware';
 import { requireOrganization, requirePermission } from '../../middleware/org.middleware';
 
@@ -7,6 +8,7 @@ const router = Router();
 
 // All account routes require authenticated user + active organization context
 router.use(requireAuth, requireOrganization);
+router.use('/reset', financeReset);
 
 // Export Combined Excel (Credit vs Debit in one Workbook)
 router.get(

@@ -1,4 +1,6 @@
-import { authStyles as styles } from '../../constants/authStyles';
+import { CONFIG } from '../../constants/config';
+import { useTheme } from '../../store/theme.store';
+import { authStyles as baseStyles } from '../../constants/authStyles';
 import DeveloperCredit from '../../components/shared/DeveloperCredit';
 import {
   View,
@@ -18,6 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 
 export default function SignupScreen() {
+  const { styles, themeColor, dark } = useTheme(baseStyles);
   const { width, height, fontScale } = useWindowDimensions();
   const [focused, setFocused] = useState('');
   const compact = width < 380 || fontScale > 1.2;
@@ -57,6 +60,7 @@ export default function SignupScreen() {
         email: email.trim(),
         password,
         options: {
+          emailRedirectTo: CONFIG.EMAIL_REDIRECT_URL,
           data: {
             full_name: fullName,
           },
@@ -69,7 +73,7 @@ export default function SignupScreen() {
         return;
       }
       if (error) throw error;
-      if (!data.session) router.replace('/(auth)/verify-email');
+      if (!data.session) router.replace({ pathname: '/(auth)/verify-email', params: { email: email.trim() } });
     } catch (err: any) {
       setError(err.message || 'Failed to sign up');
     } finally {
@@ -79,7 +83,7 @@ export default function SignupScreen() {
 
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style={dark ? "light" : "dark"} />
       <View style={styles.container}>
         <KeyboardAvoidingView
           style={styles.keyboardView}
@@ -96,7 +100,7 @@ export default function SignupScreen() {
               {/* Error */}
               {error ? (
                 <View accessibilityRole="alert" style={styles.errorBox}>
-                  <Ionicons name="warning-outline" size={16} color="#fca5a5" />
+                  <Ionicons name="warning-outline" size={16} color={themeColor("#fca5a5")} />
                   <Text style={styles.errorText}>{error}</Text>
                 </View>
               ) : null}
@@ -111,7 +115,7 @@ export default function SignupScreen() {
                     onBlur={() => setFocused('')}
                     style={styles.input}
                     placeholder="Your full name"
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor={themeColor("#94a3b8")}
                     value={fullName}
                     onChangeText={setFullName}
                     autoCapitalize="words"
@@ -130,7 +134,7 @@ export default function SignupScreen() {
                     onBlur={() => setFocused('')}
                     style={styles.input}
                     placeholder="you@example.com"
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor={themeColor("#94a3b8")}
                     value={email}
                     onChangeText={setEmail}
                     keyboardType="email-address"
@@ -151,7 +155,7 @@ export default function SignupScreen() {
                     onBlur={() => setFocused('')}
                     style={styles.input}
                     placeholder="At least 6 characters"
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor={themeColor("#94a3b8")}
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry={!showPassword}
@@ -165,7 +169,7 @@ export default function SignupScreen() {
                     <Ionicons
                       name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                       size={20}
-                      color="#94a3b8"
+                      color={themeColor("#94a3b8")}
                     />
                   </TouchableOpacity>
                 </View>
@@ -181,7 +185,7 @@ export default function SignupScreen() {
                     onBlur={() => setFocused('')}
                     style={styles.input}
                     placeholder="Re-enter password"
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor={themeColor("#94a3b8")}
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}
                     secureTextEntry={!showConfirmPassword}
@@ -196,7 +200,7 @@ export default function SignupScreen() {
                     <Ionicons
                       name={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'}
                       size={20}
-                      color="#94a3b8"
+                      color={themeColor("#94a3b8")}
                     />
                   </TouchableOpacity>
                 </View>

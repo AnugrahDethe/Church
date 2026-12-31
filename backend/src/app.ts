@@ -10,6 +10,7 @@ import { globalLimiter } from './middleware/rate-limit';
 import { logger } from './utils/logger';
 
 // Domains
+import { emailConfirmation } from './domains/auth/email-confirmation';
 import authRoutes from './domains/auth/auth.routes';
 import orgRoutes from './domains/organizations/org.routes';
 import invitationRoutes from './domains/invitations/invitation.routes';
@@ -30,6 +31,8 @@ app.use(helmet({
   crossOriginResourcePolicy: false,
   crossOriginOpenerPolicy: false,
 }));
+
+app.use('/auth/verified', emailConfirmation);
 
 const meetingShell = readFileSync('meeting/index.html', 'utf8');
 app.use('/faithly/room', (req, res, next) => {

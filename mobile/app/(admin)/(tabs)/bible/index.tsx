@@ -1,3 +1,4 @@
+import { useTheme } from '../../../../store/theme.store';
 ﻿import { SafeAreaView } from 'react-native-safe-area-context';
 // Admin Bible Home — same as member but uses /(admin)/bible/ routes
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
@@ -14,6 +15,7 @@ const MUTED = '#8A9BC4';
 const BORDER = '#1E2A3A';
 
 export default function AdminBibleHome() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const {
     selectedBible, selectedBibleId,
     books, loadBooks, loadPreference,
@@ -51,7 +53,7 @@ export default function AdminBibleHome() {
     return (
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
         <View style={styles.center}>
-          <ActivityIndicator color={ACCENT} size="large" />
+          <ActivityIndicator color={themeColor(ACCENT)} size="large" />
           <Text style={styles.loadingText}>Loading Bible...</Text>
         </View>
       </SafeAreaView>
@@ -62,7 +64,7 @@ export default function AdminBibleHome() {
     return (
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.safe}>
         <View style={styles.center}>
-          <Ionicons name="book-outline" size={72} color={ACCENT} />
+          <Ionicons name="book-outline" size={72} color={themeColor(ACCENT)} />
           <Text style={styles.welcomeTitle}>Choose Your Bible</Text>
           <Text style={styles.welcomeSub}>
             Select a language and Bible version to get started.
@@ -94,7 +96,7 @@ export default function AdminBibleHome() {
             }}
             activeOpacity={0.7}
           >
-            <Ionicons name="arrow-back" size={20} color={TEXT} />
+            <Ionicons name="arrow-back" size={20} color={themeColor(TEXT)} />
           </TouchableOpacity>
           <View>
             <Text style={styles.headerTitle}>Bible</Text>
@@ -105,7 +107,7 @@ export default function AdminBibleHome() {
               <Text style={styles.versionText}>
                 {selectedBible?.abbreviation || '...'}
               </Text>
-              <Ionicons name="chevron-down" size={14} color={ACCENT} />
+              <Ionicons name="chevron-down" size={14} color={themeColor(ACCENT)} />
             </TouchableOpacity>
           </View>
         </View>
@@ -113,7 +115,7 @@ export default function AdminBibleHome() {
           style={styles.searchBtn}
           onPress={() => router.push('/(admin)/bible/search')}
         >
-          <Ionicons name="search-outline" size={22} color={TEXT} />
+          <Ionicons name="search-outline" size={22} color={themeColor(TEXT)} />
         </TouchableOpacity>
       </View>
 
@@ -121,7 +123,7 @@ export default function AdminBibleHome() {
         <View style={styles.errorBanner}>
           <Text style={styles.errorText}>{error}</Text>
           <TouchableOpacity onPress={clearError}>
-            <Ionicons name="close" size={18} color={MUTED} />
+            <Ionicons name="close" size={18} color={themeColor(MUTED)} />
           </TouchableOpacity>
         </View>
       )}
@@ -129,7 +131,7 @@ export default function AdminBibleHome() {
       <ScrollView showsVerticalScrollIndicator={false}>
         {selectedBible && (
           <View style={styles.bibleInfoCard}>
-            <Ionicons name="book" size={28} color={ACCENT} />
+            <Ionicons name="book" size={28} color={themeColor(ACCENT)} />
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text style={styles.bibleInfoName}>{selectedBible.name}</Text>
               {selectedBible.copyright && (
@@ -142,7 +144,7 @@ export default function AdminBibleHome() {
         )}
 
         {isLoading ? (
-          <ActivityIndicator color={ACCENT} style={{ marginTop: 40 }} />
+          <ActivityIndicator color={themeColor(ACCENT)} style={{ marginTop: 40 }} />
         ) : (
           <>
             {otBooks.length > 0 && (
@@ -177,6 +179,7 @@ export default function AdminBibleHome() {
 }
 
 function BookRow({ book, bibleId }: { book: { id: string; name: string }; bibleId: string }) {
+  const { styles, themeColor } = useTheme(baseStyles);
   return (
     <TouchableOpacity
       style={styles.bookRow}
@@ -186,12 +189,12 @@ function BookRow({ book, bibleId }: { book: { id: string; name: string }; bibleI
       })}
     >
       <Text style={styles.bookName}>{book.name}</Text>
-      <Ionicons name="chevron-forward" size={16} color={MUTED} />
+      <Ionicons name="chevron-forward" size={16} color={themeColor(MUTED)} />
     </TouchableOpacity>
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 32 },
   loadingText: { color: MUTED, marginTop: 16, fontSize: 15 },

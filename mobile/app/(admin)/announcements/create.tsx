@@ -1,3 +1,4 @@
+import { useTheme } from '../../../store/theme.store';
 import React, { useState } from 'react';
 import {
   View,
@@ -27,6 +28,7 @@ const AMBER = '#F59E0B';
 const AMBER_BG = 'rgba(245, 158, 11, 0.12)';
 
 export default function CreateAnnouncementScreen() {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
   const { orgId } = useOrganization();
   const { t, language } = useLanguageStore();
@@ -94,7 +96,7 @@ export default function CreateAnnouncementScreen() {
           style={styles.backBtn}
           onPress={() => router.replace('/(admin)/announcements')}
         >
-          <Ionicons name="arrow-back" size={22} color={TEXT} />
+          <Ionicons name="arrow-back" size={22} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>{t('create_announcement_title')}</Text>
@@ -110,7 +112,7 @@ export default function CreateAnnouncementScreen() {
       >
         {/* Automatic Expiration Notice */}
         <View style={styles.noticeCard}>
-          <Ionicons name="information-circle-outline" size={22} color={AMBER} />
+          <Ionicons name="information-circle-outline" size={22} color={themeColor(AMBER)} />
           <View style={{ flex: 1 }}>
             <Text style={styles.noticeTitle}>{t('auto_expiry_notice')}</Text>
             <Text style={styles.noticeText}>
@@ -123,13 +125,13 @@ export default function CreateAnnouncementScreen() {
         <View style={styles.formCard}>
           <Text style={styles.fieldLabel}>{t('announcement_title_label')}</Text>
           <View style={styles.inputBox}>
-            <Ionicons name="megaphone-outline" size={18} color={MUTED} style={{ marginRight: 8 }} />
+            <Ionicons name="megaphone-outline" size={18} color={themeColor(MUTED)} style={{ marginRight: 8 }} />
             <TextInput
               style={styles.textInput}
               value={title}
               onChangeText={setTitle}
               placeholder={t('announcement_title_placeholder')}
-              placeholderTextColor={MUTED}
+              placeholderTextColor={themeColor(MUTED)}
               maxLength={200}
               keyboardAppearance="dark"
             />
@@ -143,7 +145,7 @@ export default function CreateAnnouncementScreen() {
               value={message}
               onChangeText={setMessage}
               placeholder={t('announcement_msg_placeholder')}
-              placeholderTextColor={MUTED}
+              placeholderTextColor={themeColor(MUTED)}
               multiline
               numberOfLines={6}
               textAlignVertical="top"
@@ -173,7 +175,7 @@ export default function CreateAnnouncementScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',

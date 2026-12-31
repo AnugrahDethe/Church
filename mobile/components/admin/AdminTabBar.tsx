@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import type { BottomTabBarProps, TabsScreenOptions } from 'expo-router/tabs';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -11,6 +12,7 @@ const MUTED = '#8A9BC4';
 const BORDER = '#1E2040';
 
 export default function AdminTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
+  const { styles, themeColor } = useTheme(baseStyles);
   const insets = useSafeAreaInsets();
   const { t } = useLanguageStore();
   const mainTabKeys = ['index', 'meetings', 'songs', 'prayer', 'announcements'];
@@ -64,21 +66,21 @@ export default function AdminTabBar({ state, descriptors, emitter, navigateToTab
         const renderIcon = () => {
           const color = isFocused ? ACCENT : MUTED;
           if (baseName === 'index') {
-            return <Ionicons name={isFocused ? 'home' : 'home-outline'} size={22} color={color} />;
+            return <Ionicons name={isFocused ? 'home' : 'home-outline'} size={22} color={themeColor(color)} />;
           }
           if (baseName === 'meetings') {
-            return <Ionicons name={isFocused ? 'videocam' : 'videocam-outline'} size={22} color={color} />;
+            return <Ionicons name={isFocused ? 'videocam' : 'videocam-outline'} size={22} color={themeColor(color)} />;
           }
           if (baseName === 'songs') {
-            return <Ionicons name={isFocused ? 'musical-notes' : 'musical-notes-outline'} size={22} color={color} />;
+            return <Ionicons name={isFocused ? 'musical-notes' : 'musical-notes-outline'} size={22} color={themeColor(color)} />;
           }
           if (baseName === 'prayer') {
-            return <MaterialCommunityIcons name="hands-pray" size={22} color={color} />;
+            return <MaterialCommunityIcons name="hands-pray" size={22} color={themeColor(color)} />;
           }
           if (baseName === 'announcements') {
-            return <Ionicons name={isFocused ? 'megaphone' : 'megaphone-outline'} size={22} color={color} />;
+            return <Ionicons name={isFocused ? 'megaphone' : 'megaphone-outline'} size={22} color={themeColor(color)} />;
           }
-          return <Ionicons name="apps-outline" size={22} color={color} />;
+          return <Ionicons name="apps-outline" size={22} color={themeColor(color)} />;
         };
 
         return (
@@ -111,7 +113,7 @@ export default function AdminTabBar({ state, descriptors, emitter, navigateToTab
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     backgroundColor: BG,

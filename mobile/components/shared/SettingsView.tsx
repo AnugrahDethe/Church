@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import React, { useState } from 'react';
 import {
   View,
@@ -24,6 +25,7 @@ const MUTED = '#8A9BC4';
 const BORDER = '#1E2040';
 
 export default function SettingsView({ portal }: { portal: 'admin' | 'member' }) {
+  const { styles, themeColor } = useTheme(baseStyles);
   const router = useRouter();
   const { organization } = useOrganization();
   const { t, language, setLanguage } = useLanguageStore();
@@ -66,7 +68,7 @@ export default function SettingsView({ portal }: { portal: 'admin' | 'member' })
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={handleBack} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={20} color={TEXT} />
+          <Ionicons name="arrow-back" size={20} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('settings_title')}</Text>
         <View style={{ width: 38 }} />
@@ -83,7 +85,7 @@ export default function SettingsView({ portal }: { portal: 'admin' | 'member' })
                   key={lang.code}
                   style={[
                     styles.langCard,
-                    active && { borderColor: accent, backgroundColor: accent + '1A' },
+                    active && { borderColor: themeColor(accent, 'borderColor'), backgroundColor: themeColor(accent + '1A', 'backgroundColor') },
                   ]}
                   onPress={() => setLanguage(lang.code)}
                   activeOpacity={0.75}
@@ -112,7 +114,7 @@ export default function SettingsView({ portal }: { portal: 'admin' | 'member' })
                 </Text>
               </View>
               <TouchableOpacity
-                style={[styles.shareBtn, { backgroundColor: accent }]}
+                style={[styles.shareBtn, { backgroundColor: themeColor(accent, 'backgroundColor') }]}
                 onPress={handleShareInvite}
                 activeOpacity={0.8}
               >
@@ -139,7 +141,7 @@ export default function SettingsView({ portal }: { portal: 'admin' | 'member' })
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',

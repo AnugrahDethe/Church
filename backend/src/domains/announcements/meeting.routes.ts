@@ -11,7 +11,7 @@ import { announcementService } from './announcement.service';
 import { meshEnabled, meshSession, closeRoom, activeMeshRooms } from './mesh';
 
 export const meetingRoutes = Router();
-const invitation = (id: string) => 'Join in Faithly · Meeting code: ' + id;
+const invitation = (id: string) => 'Join in MyChurchly · Meeting code: ' + id;
 const roomName = (org: string, id: string) => 'faithly-' + org + '-' + id;
 const largeRooms = () => process.env.MEETING_PROVIDER === 'sfu';
 
@@ -79,7 +79,7 @@ async function existing(req: Request, video?: ReturnType<typeof videoService>) {
   }
   const item = await announcementService.getAnnouncementById(org, id);
   // The invitation can age out of the announcement feed during an ongoing room.
-  if (item.message !== invitation(id) || (!meshEnabled() && !largeRooms() && !(Date.parse(item.expires_at) > Date.now()))) {
+  if (![invitation(id), 'Join in Faithly · Meeting code: ' + id].includes(item.message) || (!meshEnabled() && !largeRooms() && !(Date.parse(item.expires_at) > Date.now()))) {
     throw notFound('This meeting invitation is no longer available.');
   }
   return { item, id, org, name: roomName(org, id), host: item.created_by === req.user!.id };
@@ -94,7 +94,7 @@ meetingRoutes.get('/status', async (req, res, next) => {
     if (meshEnabled()) return res.json({ provider: 'webrtc', localOnly: false,
       rooms: list ? activeMeshRooms(org) : undefined });
     const rooms = [];
-    if (list && !localVideo()) {
+    if (list) {
       const prefix = roomName(org, '');
       for (const room of await videoService(req).rooms.listRooms()) {
         if (!room.name.startsWith(prefix)) continue;

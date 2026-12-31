@@ -1,3 +1,4 @@
+import { useTheme } from '../../../../store/theme.store';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -24,6 +25,7 @@ import { useLanguageStore } from '../../../../store/language.store';
 const BG = '#0D0F1E';
 const CARD = '#13152A';
 const CARD_ALT = '#171B35';
+const ACTION = '#5841C6';
 const ACCENT = '#7B5CF6';
 const ACCENT_BG = 'rgba(123, 92, 246, 0.14)';
 const TEXT = '#F0F4FF';
@@ -33,6 +35,7 @@ const GREEN = '#10B981';
 const GREEN_BG = 'rgba(16, 185, 129, 0.12)';
 
 export default function OfferingHistoryScreen() {
+  const { styles, themeColor, dark } = useTheme(baseStyles);
   const router = useRouter();
   const { organization, orgId } = useOrganization();
 
@@ -177,7 +180,7 @@ export default function OfferingHistoryScreen() {
           style={styles.backBtn}
           onPress={() => router.replace('/(admin)/accounts')}
         >
-          <Ionicons name="arrow-back" size={22} color={TEXT} />
+          <Ionicons name="arrow-back" size={22} color={themeColor(TEXT)} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.headerTitle}>Offerings & Donations</Text>
@@ -193,9 +196,9 @@ export default function OfferingHistoryScreen() {
             activeOpacity={0.8}
           >
             {exporting ? (
-              <ActivityIndicator size="small" color={ACCENT} />
+              <ActivityIndicator size="small" color={themeColor(ACCENT)} />
             ) : (
-              <Ionicons name="download-outline" size={20} color={ACCENT} />
+              <Ionicons name="download-outline" size={20} color={themeColor(ACCENT)} />
             )}
           </TouchableOpacity>
 
@@ -215,13 +218,13 @@ export default function OfferingHistoryScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ACCENT} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={themeColor(ACCENT)} />
         }
       >
         {/* ── Summary Stats Cards ──────────────────────────────── */}
         <View style={styles.statsRow}>
           <View style={styles.statCard}>
-            <Text style={[styles.statNumber, { color: GREEN }]}>{formatCurrency(totalAmountSum)}</Text>
+            <Text style={[styles.statNumber, { color: themeColor(GREEN) }]}>{formatCurrency(totalAmountSum)}</Text>
             <Text style={styles.statLabel}>Total Collected</Text>
           </View>
           <View style={styles.statCard}>
@@ -229,7 +232,7 @@ export default function OfferingHistoryScreen() {
             <Text style={styles.statLabel}>Collections</Text>
           </View>
           <View style={styles.statCard}>
-            <Text style={[styles.statNumber, { color: ACCENT }]}>
+            <Text style={[styles.statNumber, { color: themeColor(ACCENT) }]}>
               {filteredOfferings.length > 0 ? filteredOfferings[0].location : '—'}
             </Text>
             <Text style={styles.statLabel}>Recent Location</Text>
@@ -238,17 +241,17 @@ export default function OfferingHistoryScreen() {
 
         {/* ── Excel Backup & Export Banner ─────────────────────── */}
         <TouchableOpacity 
-          style={styles.excelBanner}
+          style={[styles.excelBanner, !dark && { backgroundColor: '#E9F8F2' }]}
           onPress={() => setShowExportModal(true)}
           disabled={exporting}
           activeOpacity={0.8}
         >
           <View style={styles.excelIconCircle}>
-            <Ionicons name="document-text-outline" size={20} color="#10B981" />
+            <Ionicons name="document-text-outline" size={20} color={themeColor("#10B981")} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.excelBannerTitle}>Download & Share Excel Backup</Text>
-            <Text style={styles.excelBannerSub}>Complete tally report with denomination breakdown</Text>
+            <Text style={styles.excelBannerTitle}>Excel backup</Text>
+            <Text style={styles.excelBannerSub}>Includes denomination totals</Text>
           </View>
           <View style={styles.excelActionPill}>
             {exporting ? (
@@ -266,26 +269,30 @@ export default function OfferingHistoryScreen() {
         <View style={styles.typeFilterRow}>
           <TouchableOpacity
             style={[styles.typeFilterBtn, selectedType === 'ALL' && styles.typeFilterBtnActive]}
+            accessibilityRole="button"
+            accessibilityState={{ selected: selectedType === 'ALL' }}
             onPress={() => setSelectedType('ALL')}
             activeOpacity={0.8}
           >
             <Text style={[styles.typeFilterText, selectedType === 'ALL' && styles.typeFilterTextActive]}>
-              All Collections
+              All
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={[
               styles.typeFilterBtn,
-              selectedType === 'Offering' && styles.typeFilterBtnActiveOffering,
+              selectedType === 'Offering' && styles.typeFilterBtnActive,
             ]}
+            accessibilityRole="button"
+            accessibilityState={{ selected: selectedType === 'Offering' }}
             onPress={() => setSelectedType('Offering')}
             activeOpacity={0.8}
           >
             <Ionicons
               name="heart"
               size={13}
-              color={selectedType === 'Offering' ? '#FFF' : MUTED}
+              color={themeColor(selectedType === 'Offering' ? '#FFF' : MUTED)}
               style={{ marginRight: 4 }}
             />
             <Text
@@ -301,15 +308,17 @@ export default function OfferingHistoryScreen() {
           <TouchableOpacity
             style={[
               styles.typeFilterBtn,
-              selectedType === 'Donation' && styles.typeFilterBtnActiveDonation,
+              selectedType === 'Donation' && styles.typeFilterBtnActive,
             ]}
+            accessibilityRole="button"
+            accessibilityState={{ selected: selectedType === 'Donation' }}
             onPress={() => setSelectedType('Donation')}
             activeOpacity={0.8}
           >
             <Ionicons
               name="gift"
               size={13}
-              color={selectedType === 'Donation' ? '#FFF' : MUTED}
+              color={themeColor(selectedType === 'Donation' ? '#FFF' : MUTED)}
               style={{ marginRight: 4 }}
             />
             <Text
@@ -324,18 +333,18 @@ export default function OfferingHistoryScreen() {
         </View>
 
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={18} color={MUTED} style={{ marginRight: 8 }} />
+          <Ionicons name="search-outline" size={18} color={themeColor(MUTED)} style={{ marginRight: 8 }} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search by collection ref (e.g. OFF-, DON-)..."
-            placeholderTextColor={MUTED}
+            placeholder="Search by collection reference"
+            placeholderTextColor={themeColor(MUTED)}
             value={searchQuery}
             onChangeText={setSearchQuery}
-            keyboardAppearance="dark"
+            keyboardAppearance={dark ? "dark" : "light"}
           />
           {searchQuery.length > 0 ? (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={18} color={MUTED} />
+              <Ionicons name="close-circle" size={18} color={themeColor(MUTED)} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -363,13 +372,13 @@ export default function OfferingHistoryScreen() {
         {/* ── Offerings List ───────────────────────────────────── */}
         {loading && !refreshing ? (
           <View style={styles.loaderBox}>
-            <ActivityIndicator size="large" color={ACCENT} />
+            <ActivityIndicator size="large" color={themeColor(ACCENT)} />
             <Text style={styles.loaderText}>Loading collections...</Text>
           </View>
         ) : errorMessage ? (
           <View style={styles.emptyBox}>
-            <Ionicons name="alert-circle-outline" size={48} color="#FF6B6B" />
-            <Text style={[styles.emptyTitle, { color: '#FF6B6B' }]}>Failed to load records</Text>
+            <Ionicons name="alert-circle-outline" size={48} color={themeColor("#FF6B6B")} />
+            <Text style={[styles.emptyTitle, { color: themeColor('#FF6B6B') }]}>Failed to load records</Text>
             <Text style={styles.emptySubtitle}>{errorMessage}</Text>
             <TouchableOpacity style={styles.retryBtn} onPress={loadOfferings}>
               <Ionicons name="refresh" size={16} color="#FFF" />
@@ -378,7 +387,7 @@ export default function OfferingHistoryScreen() {
           </View>
         ) : filteredOfferings.length === 0 ? (
           <View style={styles.emptyBox}>
-            <Ionicons name="wallet-outline" size={48} color={MUTED} />
+            <Ionicons name="wallet-outline" size={48} color={themeColor(MUTED)} />
             <Text style={styles.emptyTitle}>No collections found</Text>
             <Text style={styles.emptySubtitle}>
               Tap the "+ Add" button above to record a new physical cash offering or donation.
@@ -401,12 +410,12 @@ export default function OfferingHistoryScreen() {
                         <Ionicons
                           name={isDonation ? 'gift-outline' : 'heart-outline'}
                           size={13}
-                          color={isDonation ? '#F59E0B' : ACCENT}
+                          color={themeColor(isDonation ? '#F59E0B' : ACCENT)}
                         />
                         <Text
                           style={[
                             styles.refBadgeText,
-                            isDonation && { color: '#F59E0B' },
+                            isDonation && { color: themeColor('#F59E0B') },
                           ]}
                         >
                           {item.collection_reference}
@@ -430,10 +439,10 @@ export default function OfferingHistoryScreen() {
                     </View>
 
                     <View style={styles.dateLocRow}>
-                      <Ionicons name="calendar-outline" size={13} color={MUTED} />
+                      <Ionicons name="calendar-outline" size={13} color={themeColor(MUTED)} />
                       <Text style={styles.dateText}>{formatDate(item.collection_date)}</Text>
                       <Text style={styles.dotSeparator}>•</Text>
-                      <Ionicons name="location-outline" size={13} color={MUTED} />
+                      <Ionicons name="location-outline" size={13} color={themeColor(MUTED)} />
                       <Text style={styles.locationText}>{item.location}</Text>
                     </View>
 
@@ -444,7 +453,7 @@ export default function OfferingHistoryScreen() {
 
                   <View style={styles.cardRight}>
                     <Text style={styles.amountText}>{formatCurrency(item.total_amount)}</Text>
-                    <Ionicons name="chevron-forward" size={16} color={MUTED} style={{ marginTop: 4 }} />
+                    <Ionicons name="chevron-forward" size={16} color={themeColor(MUTED)} style={{ marginTop: 4 }} />
                   </View>
                 </TouchableOpacity>
               );
@@ -468,7 +477,7 @@ export default function OfferingHistoryScreen() {
                 <Text style={styles.modalHeaderRef}>{selectedOffering?.collection_reference}</Text>
               </View>
               <TouchableOpacity onPress={() => setSelectedOffering(null)}>
-                <Ionicons name="close" size={24} color={MUTED} />
+                <Ionicons name="close" size={24} color={themeColor(MUTED)} />
               </TouchableOpacity>
             </View>
 
@@ -482,7 +491,7 @@ export default function OfferingHistoryScreen() {
                   </View>
                   <View style={styles.modalInfoItem}>
                     <Text style={styles.modalInfoLabel}>Type</Text>
-                    <Text style={[styles.modalInfoValue, selectedOffering.collection_reference?.startsWith('DON') && { color: '#F59E0B' }]}>
+                    <Text style={[styles.modalInfoValue, selectedOffering.collection_reference?.startsWith('DON') && { color: themeColor('#F59E0B') }]}>
                       {selectedOffering.collection_reference?.startsWith('DON') ? 'Donation' : 'Offering'}
                     </Text>
                   </View>
@@ -493,9 +502,9 @@ export default function OfferingHistoryScreen() {
                 </View>
 
                 {selectedOffering.collection_reference?.startsWith('DON') ? (
-                  <View style={[styles.modalTotalCard, { backgroundColor: '#1E1B15', borderColor: 'rgba(245, 158, 11, 0.4)', marginVertical: 14 }]}>
-                    <Text style={[styles.modalTotalLabel, { color: '#F59E0B' }]}>Total Donation Amount</Text>
-                    <Text style={[styles.modalTotalAmount, { color: '#F59E0B', fontSize: 26 }]}>
+                  <View style={[styles.modalTotalCard, { backgroundColor: themeColor('#1E1B15', 'backgroundColor'), borderColor: 'rgba(245, 158, 11, 0.4)', marginVertical: 14 }]}>
+                    <Text style={[styles.modalTotalLabel, { color: themeColor('#F59E0B') }]}>Total Donation Amount</Text>
+                    <Text style={[styles.modalTotalAmount, { color: themeColor('#F59E0B'), fontSize: 26 }]}>
                       {formatCurrency(selectedOffering.total_amount)}
                     </Text>
                   </View>
@@ -572,7 +581,7 @@ export default function OfferingHistoryScreen() {
           <View style={styles.exportModalCard}>
             <View style={styles.exportModalHeader}>
               <View style={styles.exportHeaderIcon}>
-                <Ionicons name="cloud-download-outline" size={24} color="#10B981" />
+                <Ionicons name="cloud-download-outline" size={24} color={themeColor("#10B981")} />
               </View>
               <Text style={styles.exportModalTitle}>Download Offering Backup</Text>
               <Text style={styles.exportModalSubtitle}>
@@ -587,7 +596,7 @@ export default function OfferingHistoryScreen() {
               activeOpacity={0.8}
             >
               <View style={[styles.exportOptionIconBox, { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
-                <Ionicons name="document-text" size={24} color="#10B981" />
+                <Ionicons name="document-text" size={24} color={themeColor("#10B981")} />
               </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -600,7 +609,7 @@ export default function OfferingHistoryScreen() {
                   Formatted .xlsx workbook with Summary sheet & breakdown
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={MUTED} />
+              <Ionicons name="chevron-forward" size={18} color={themeColor(MUTED)} />
             </TouchableOpacity>
 
             {/* Combined Credit & Debit Statement Option */}
@@ -610,20 +619,20 @@ export default function OfferingHistoryScreen() {
               activeOpacity={0.8}
             >
               <View style={[styles.exportOptionIconBox, { backgroundColor: 'rgba(123, 92, 246, 0.15)' }]}>
-                <Ionicons name="swap-horizontal" size={24} color="#7B5CF6" />
+                <Ionicons name="swap-horizontal" size={24} color={themeColor("#7B5CF6")} />
               </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Text style={styles.exportOptionTitle}>Combined Cash Statement</Text>
                   <View style={[styles.recommendedBadge, { backgroundColor: 'rgba(123, 92, 246, 0.2)' }]}>
-                    <Text style={[styles.recommendedBadgeText, { color: '#7B5CF6' }]}>CREDIT + DEBIT</Text>
+                    <Text style={[styles.recommendedBadgeText, { color: themeColor('#7B5CF6') }]}>CREDIT + DEBIT</Text>
                   </View>
                 </View>
                 <Text style={styles.exportOptionDesc}>
                   Side-by-side Credit (Offerings) vs Debit (Expenses) in one Excel
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={MUTED} />
+              <Ionicons name="chevron-forward" size={18} color={themeColor(MUTED)} />
             </TouchableOpacity>
 
             {/* CSV Download Option */}
@@ -633,7 +642,7 @@ export default function OfferingHistoryScreen() {
               activeOpacity={0.8}
             >
               <View style={[styles.exportOptionIconBox, { backgroundColor: 'rgba(108, 99, 255, 0.15)' }]}>
-                <Ionicons name="list" size={24} color="#6C63FF" />
+                <Ionicons name="list" size={24} color={themeColor("#6C63FF")} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.exportOptionTitle}>Standard CSV File</Text>
@@ -641,7 +650,7 @@ export default function OfferingHistoryScreen() {
                   Lightweight .csv tabular text file for imports
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={MUTED} />
+              <Ionicons name="chevron-forward" size={18} color={themeColor(MUTED)} />
             </TouchableOpacity>
 
             {/* Cancel Button */}
@@ -659,7 +668,7 @@ export default function OfferingHistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: BG },
   header: {
     flexDirection: 'row',
@@ -691,7 +700,8 @@ const styles = StyleSheet.create({
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: ACCENT,
+    backgroundColor: ACTION,
+    minHeight: 44,
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 12,
@@ -709,8 +719,8 @@ const styles = StyleSheet.create({
     borderColor: BORDER,
     alignItems: 'center',
   },
-  statNumber: { fontSize: 16, fontWeight: 'bold', color: TEXT },
-  statLabel: { fontSize: 11, color: MUTED, marginTop: 3 },
+  statNumber: { textAlign: 'center', fontSize: 17, fontWeight: 'bold', color: TEXT },
+  statLabel: { textAlign: 'center', fontSize: 12, color: MUTED, marginTop: 3 },
   excelBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -730,18 +740,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  excelBannerTitle: { color: TEXT, fontSize: 13, fontWeight: 'bold' },
-  excelBannerSub: { color: MUTED, fontSize: 11, marginTop: 1 },
+  excelBannerTitle: { color: TEXT, fontSize: 15, fontWeight: 'bold' },
+  excelBannerSub: { color: MUTED, fontSize: 12, marginTop: 3 },
   excelActionPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#10B981',
+    backgroundColor: '#067259',
+    minHeight: 36,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
   },
-  excelActionText: { color: '#FFF', fontSize: 11, fontWeight: 'bold' },
+  excelActionText: { color: '#FFF', fontSize: 13, fontWeight: 'bold' },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -760,6 +771,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   typeFilterBtn: {
+    minHeight: 44,
+    paddingHorizontal: 4,
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -770,20 +783,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: BORDER,
   },
-  typeFilterBtnActive: {
-    backgroundColor: ACCENT_BG,
-    borderColor: ACCENT,
-  },
-  typeFilterBtnActiveOffering: {
-    backgroundColor: 'rgba(123, 92, 246, 0.2)',
-    borderColor: ACCENT,
-  },
-  typeFilterBtnActiveDonation: {
-    backgroundColor: 'rgba(245, 158, 11, 0.2)',
-    borderColor: '#F59E0B',
-  },
+  typeFilterBtnActive: { backgroundColor: ACTION, borderColor: ACTION },
   typeFilterText: {
-    fontSize: 12,
+    flexShrink: 1,
+    textAlign: 'center',
+    fontSize: 13,
     fontWeight: '600',
     color: MUTED,
   },

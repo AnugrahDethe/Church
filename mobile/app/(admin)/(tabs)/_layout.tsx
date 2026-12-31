@@ -1,13 +1,15 @@
+import { useTheme } from '../../../store/theme.store';
 import { Tabs } from 'expo-router';
 import AdminTabBar from '../../../components/admin/AdminTabBar';
 
 export default function AdminTabsLayout() {
+  const { themeColor } = useTheme();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         lazy: true,
-        sceneStyle: { backgroundColor: '#0D0F1E' },
+        sceneStyle: { backgroundColor: themeColor('#0D0F1E', 'backgroundColor') },
       }}
       tabBar={props => <AdminTabBar {...props} />}
     >

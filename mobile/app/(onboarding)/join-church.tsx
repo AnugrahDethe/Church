@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import { ScrollView, View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { useState, useEffect } from 'react';
@@ -7,6 +8,7 @@ import { invitationService, ValidateCodeResponse } from '../../services/invitati
 import { useAuth } from '../../hooks/useAuth';
 
 export default function JoinChurchScreen() {
+  const { styles, themeColor, dark } = useTheme(baseStyles);
   const { refreshBootstrap, signOut } = useAuth();
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
@@ -56,7 +58,7 @@ export default function JoinChurchScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <StatusBar style="light" />
+      <StatusBar style={dark ? "light" : "dark"} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>Join a Church</Text>
@@ -76,7 +78,7 @@ export default function JoinChurchScreen() {
               <TextInput
                 style={styles.inputCode}
                 placeholder="ABC123"
-                placeholderTextColor={COLORS.textMuted}
+                placeholderTextColor={themeColor(COLORS.textMuted)}
                 value={code}
                 onChangeText={setCode}
                 autoCapitalize="characters"
@@ -115,7 +117,7 @@ export default function JoinChurchScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   content: { flexGrow: 1, width: '100%', maxWidth: 520, alignSelf: 'center', justifyContent: 'center', padding: SPACING.lg },
   header: { marginBottom: SPACING.xl },

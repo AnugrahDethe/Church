@@ -1,3 +1,4 @@
+import { useTheme } from '../../store/theme.store';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import type { BottomTabBarProps, TabsScreenOptions } from 'expo-router/tabs';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -11,6 +12,7 @@ const ACCENT = '#5B8EFF';
 const MUTED = '#6B7B99';
 
 export default function MemberTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
+  const { styles, themeColor } = useTheme(baseStyles);
   const insets = useSafeAreaInsets();
   const { t } = useLanguageStore();
   // Only show the 5 main navigation tabs, never dynamic sub-routes like songs/[id]
@@ -66,21 +68,21 @@ export default function MemberTabBar({ state, descriptors, emitter, navigateToTa
         const renderIcon = () => {
           const color = isFocused ? ACCENT : MUTED;
           if (baseName === 'index') {
-            return <Ionicons name={isFocused ? 'home' : 'home-outline'} size={22} color={color} />;
+            return <Ionicons name={isFocused ? 'home' : 'home-outline'} size={22} color={themeColor(color)} />;
           }
           if (baseName === 'meetings') {
-            return <Ionicons name={isFocused ? 'videocam' : 'videocam-outline'} size={22} color={color} />;
+            return <Ionicons name={isFocused ? 'videocam' : 'videocam-outline'} size={22} color={themeColor(color)} />;
           }
           if (baseName === 'songs') {
-            return <Ionicons name={isFocused ? 'musical-notes' : 'musical-notes-outline'} size={22} color={color} />;
+            return <Ionicons name={isFocused ? 'musical-notes' : 'musical-notes-outline'} size={22} color={themeColor(color)} />;
           }
           if (baseName === 'prayer') {
-            return <MaterialCommunityIcons name="hands-pray" size={22} color={color} />;
+            return <MaterialCommunityIcons name="hands-pray" size={22} color={themeColor(color)} />;
           }
           if (baseName === 'announcements') {
-            return <Ionicons name={isFocused ? 'megaphone' : 'megaphone-outline'} size={22} color={color} />;
+            return <Ionicons name={isFocused ? 'megaphone' : 'megaphone-outline'} size={22} color={themeColor(color)} />;
           }
-          return <Ionicons name="apps-outline" size={22} color={color} />;
+          return <Ionicons name="apps-outline" size={22} color={themeColor(color)} />;
         };
 
         return (
@@ -112,7 +114,7 @@ export default function MemberTabBar({ state, descriptors, emitter, navigateToTa
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     backgroundColor: BG,
