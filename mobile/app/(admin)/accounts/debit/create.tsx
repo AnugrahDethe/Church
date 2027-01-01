@@ -680,7 +680,7 @@ export default function AddDebitScreen() {
             </Animated.View>
             <Text style={styles.successTitle}>Debit Recorded Successfully!</Text>
             <Text style={styles.successSubtitle}>
-              Expense has been recorded in the database & added to the Excel backup.
+              Expense saved. You can download an Excel copy below.
             </Text>
 
             {/* Quick Summary Pill */}

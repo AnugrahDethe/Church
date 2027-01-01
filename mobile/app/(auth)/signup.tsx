@@ -1,4 +1,3 @@
-import { CONFIG } from '../../constants/config';
 import { useTheme } from '../../store/theme.store';
 import { authStyles as baseStyles } from '../../constants/authStyles';
 import DeveloperCredit from '../../components/shared/DeveloperCredit';
@@ -60,7 +59,6 @@ export default function SignupScreen() {
         email: email.trim(),
         password,
         options: {
-          emailRedirectTo: CONFIG.EMAIL_REDIRECT_URL,
           data: {
             full_name: fullName,
           },
@@ -73,7 +71,7 @@ export default function SignupScreen() {
         return;
       }
       if (error) throw error;
-      if (!data.session) router.replace({ pathname: '/(auth)/verify-email', params: { email: email.trim() } });
+      if (!data.session) router.replace({ pathname: '/(auth)/verify-email', params: { email: email.trim(), sent: '1' } });
     } catch (err: any) {
       setError(err.message || 'Failed to sign up');
     } finally {

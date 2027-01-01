@@ -23,6 +23,10 @@ mobile/ios/
 # Large local source PDFs (not needed at runtime)
 songbook/*.pdf
 
+# Python caches
+__pycache__/
+*.py[cod]
+
 # OS files
 .DS_Store
 Thumbs.db

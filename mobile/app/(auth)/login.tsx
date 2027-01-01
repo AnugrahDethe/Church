@@ -45,6 +45,10 @@ export default function LoginScreen() {
         password,
       });
 
+      if (error?.code === 'email_not_confirmed') {
+        router.push({ pathname: '/(auth)/verify-email', params: { email: email.trim() } });
+        return;
+      }
       if (error) throw error;
       
       // Routing is handled automatically by AuthGuard in _layout.tsx

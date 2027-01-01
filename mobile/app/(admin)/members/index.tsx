@@ -20,7 +20,7 @@ import { useRouter } from 'expo-router';
 import { memberService, ChurchMember } from '../../../services/member.service';
 import { useOrganization } from '../../../hooks/useOrganization';
 import { useAuth } from '../../../hooks/useAuth';
-import { isAdminRole } from '../../../utils/roles';
+import { isAdminRole, roleTitleForDisplay } from '../../../utils/roles';
 import { useSidebarStore } from '../../../store/sidebar.store';
 import { useLanguageStore } from '../../../store/language.store';
 
@@ -126,7 +126,7 @@ export default function AdminMembersScreen() {
       
       setMembers((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
       setSelectedMember(updated);
-      Alert.alert('Success', `${name}'s role has been updated to ${updated.roles?.display_name || roleTitle}!`);
+      Alert.alert('Success', `${name}'s role has been updated to ${roleTitleForDisplay(updated.roles) || roleTitle}!`);
     } catch (err: any) {
       console.error('Failed to update role:', err);
       Alert.alert('Error', err.message || 'Failed to update member role');
@@ -147,12 +147,12 @@ export default function AdminMembersScreen() {
     // Filter chip
     if (selectedFilter === 'leaders') {
       list = list.filter((m) => {
-        const role = (m.roles?.name || '').toLowerCase();
+        const role = (roleTitleForDisplay({ name: m.roles?.name })).toLowerCase();
         return role.includes('admin') || role.includes('pastor') || role.includes('leader') || role.includes('elder') || role.includes('secretary') || role.includes('treasurer');
       });
     } else if (selectedFilter === 'members') {
       list = list.filter((m) => {
-        const role = (m.roles?.name || '').toLowerCase();
+        const role = (roleTitleForDisplay({ name: m.roles?.name })).toLowerCase();
         return !role.includes('admin') && !role.includes('pastor') && !role.includes('leader') && !role.includes('elder') && !role.includes('secretary') && !role.includes('treasurer');
       });
     } else if (selectedFilter === 'pending') {
@@ -165,7 +165,7 @@ export default function AdminMembersScreen() {
       list = list.filter((m) => {
         const name = (m.profiles?.full_name || '').toLowerCase();
         const phone = (m.profiles?.phone || '').toLowerCase();
-        const role = (m.roles?.display_name || m.roles?.name || '').toLowerCase();
+        const role = (roleTitleForDisplay(m.roles)).toLowerCase();
         const title = (m.title || '').toLowerCase();
         return name.includes(q) || phone.includes(q) || role.includes(q) || title.includes(q);
       });
@@ -197,14 +197,14 @@ export default function AdminMembersScreen() {
 
   const activeCount = members.filter(m => m.status === 'active').length;
   const leaderCount = members.filter(m => {
-    const role = (m.roles?.name || '').toLowerCase();
+    const role = (roleTitleForDisplay({ name: m.roles?.name })).toLowerCase();
     return role.includes('admin') || role.includes('pastor') || role.includes('leader') || role.includes('elder') || role.includes('secretary') || role.includes('treasurer');
   }).length;
 
   const renderMemberCard = ({ item }: { item: ChurchMember }) => {
     const name = item.profiles?.full_name || 'Member';
     const initial = (name.charAt(0) || 'M').toUpperCase();
-    const roleName = item.roles?.display_name || item.roles?.name || 'Member';
+    const roleName = roleTitleForDisplay(item.roles) || 'Member';
     const isLeader = isAdminRole(item.roles?.name);
     const isActive = item.status === 'active';
 
@@ -443,7 +443,7 @@ export default function AdminMembersScreen() {
                   <View style={{ flex: 1 }}>
                     <Text style={styles.modalName}>{selectedMember.profiles?.full_name || 'Member'}</Text>
                     <Text style={styles.modalRoleText}>
-                      {selectedMember.roles?.display_name || selectedMember.roles?.name || 'Member'}
+                      {roleTitleForDisplay(selectedMember.roles) || 'Member'}
                     </Text>
                     <View style={styles.modalStatusPill}>
                       <View 
@@ -494,7 +494,7 @@ export default function AdminMembersScreen() {
                   <View style={{ flex: 1 }}>
                     <Text style={styles.detailLabel}>Role Level</Text>
                     <Text style={styles.detailValue}>
-                      {selectedMember.roles?.display_name || selectedMember.roles?.name || (isAdminRole(selectedMember.roles?.name) ? 'Administrator' : 'Standard Member')}
+                      {roleTitleForDisplay(selectedMember.roles) || (isAdminRole(selectedMember.roles?.name) ? 'Administrator' : 'Standard Member')}
                     </Text>
                   </View>
                 </View>

@@ -22,12 +22,11 @@ USING (
 ```
 This guarantees that even if a user tries to access data directly via the Supabase API, they can only see data belonging to their church.
 
-## API Level (Middleware)
-For the Node.js backend, multi-tenancy is enforced via middleware.
+## API access
 
-1. `requireAuth`: Verifies the JWT and attaches `req.user`.
-2. `requireOrganization`: Expects an `x-organization-id` header from the mobile client. It verifies that `req.user` is an active member of this org. It then fetches their Role and Permissions and attaches `req.organizationId` and `req.role` to the request.
-3. `requirePermission('events.create')`: Checks `req.role.permissions` before allowing the controller to execute.
+FastAPI dependencies validate the Supabase user and check active membership
+for the requested `x-organization-id`. The request context provides the
+organization, role and permissions to each handler.
 
 ## Client Level (Zustand)
 The mobile app stores all user memberships in Zustand. The user selects an active organization (or it auto-selects if they only have one). The `x-organization-id` header is automatically appended to all backend API calls for the active organization.

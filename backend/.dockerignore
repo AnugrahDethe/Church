@@ -6,3 +6,8 @@ storage
 .env.*
 *.log
 .git
+.venv/
+__pycache__/
+*.pyc
+
+backups/

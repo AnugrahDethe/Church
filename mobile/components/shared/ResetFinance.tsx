@@ -18,7 +18,7 @@ export default function ResetFinance({ orgId, name, onReset }: { orgId: string; 
   const disabled = !password || busy;
   const label = hi ? 'सभी वित्तीय रिकॉर्ड हटाएँ' : 'Delete all financial records';
   const errors: Record<string, string> = {
-    owner: hi ? 'केवल चर्च का मालिक रिकॉर्ड हटा सकता है।' : 'Only the church owner can delete these records.',
+    owner: hi ? 'केवल चर्च बनाने वाला एडमिन रिकॉर्ड हटा सकता है।' : 'Only the admin who created this church can delete these records.',
     password: hi ? 'पासवर्ड सही नहीं है।' : 'Incorrect password. Try again.',
     partial: hi ? 'कुछ रिकॉर्ड हट गए होंगे। बाकी रिकॉर्ड जाँचें।' : 'Some records may have been deleted. Reopen to review the remaining records.',
     changed: hi ? 'रिकॉर्ड बदल गए हैं। फिर से खोलकर जाँचें।' : 'The records changed. Close and reopen to review the new totals.',

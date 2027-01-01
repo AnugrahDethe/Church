@@ -36,7 +36,6 @@ const getDevApiUrl = (): string => {
 };
 
 export const CONFIG = {
-  EMAIL_REDIRECT_URL: process.env.EXPO_PUBLIC_EMAIL_REDIRECT_URL || 'https://church-3da4.onrender.com/auth/verified',
   // Mobile uses anon key only
   SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://upevkccwzoafmemejxjs.supabase.co',
   SUPABASE_ANON_KEY: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_PQE74lqr6El7TaAwekrwqw_Xu6QivLc',

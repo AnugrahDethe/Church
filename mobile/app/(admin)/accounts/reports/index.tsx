@@ -1,6 +1,6 @@
 import { useTheme } from '../../../../store/theme.store';
 import { useCardGrid } from '../../../../hooks/useCardGrid';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -11,7 +11,6 @@ import {
   Alert,
   RefreshControl,
   TextInput,
-  Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons, Feather } from '@expo/vector-icons';
@@ -51,7 +50,7 @@ export default function AccountsReportsScreen() {
   const grid = useCardGrid(2);
   const router = useRouter();
   const { organization, orgId } = useOrganization();
-  const { t, language } = useLanguageStore();
+  const { t } = useLanguageStore();
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -63,7 +62,26 @@ export default function AccountsReportsScreen() {
   const [selectedFy, setSelectedFy] = useState<string>('');
   const [customStartDate, setCustomStartDate] = useState<string>('');
   const [customEndDate, setCustomEndDate] = useState<string>('');
-  const [showCustomModal, setShowCustomModal] = useState<boolean>(false);
+  const [draftStart, setDraftStart] = useState('');
+  const [draftEnd, setDraftEnd] = useState('');
+  const [customOpen, setCustomOpen] = useState(false);
+  const [failure, setFailure] = useState('');
+  const sequence = useRef(0);
+
+  function applyDates() {
+    const valid = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value)
+      && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+    if (!valid(draftStart) || !valid(draftEnd) || draftEnd < draftStart) {
+      Alert.alert('Check dates', 'Use YYYY-MM-DD and choose an end date on or after the start.');
+      return;
+    }
+    setCustomStartDate(draftStart);
+    setCustomEndDate(draftEnd);
+    setSelectedYear('');
+    setSelectedFy('');
+    setSelectedPeriod('CUSTOM');
+    setCustomOpen(false);
+  }
 
   // Data States
   const [summary, setSummary] = useState<FinancialSummary | null>(null);
@@ -92,50 +110,38 @@ export default function AccountsReportsScreen() {
   }, [selectedPeriod, selectedYear, selectedFy, customStartDate, customEndDate]);
 
   const loadAllReportData = useCallback(async () => {
-    if (!orgId) return;
+    const requestId = ++sequence.current;
+    setFailure('');
     try {
       setLoading(true);
-      const query = getActiveFilterQuery();
-
-      const [
-        sumData,
-        yearlyData,
-        fyData,
-        monthlyData,
-        locData,
-        pmData,
-        expData,
-        filtersData,
-      ] = await Promise.all([
-        mobileReportsService.getSummary(orgId, query),
-        mobileReportsService.getYearlyTrend(orgId),
-        mobileReportsService.getFinancialYearsTrend(orgId),
-        mobileReportsService.getMonthlyTrend(orgId, query),
-        mobileReportsService.getLocationBreakdown(orgId, query),
-        mobileReportsService.getPaymentMethodBreakdown(orgId, query),
-        mobileReportsService.getExpenseBreakdown(orgId, query),
-        mobileReportsService.getAvailableFilters(orgId),
-      ]);
-
-      setSummary(sumData);
-      setYearly(yearlyData);
-      setFinancialYears(fyData);
-      setMonthly(monthlyData);
-      setLocations(locData);
-      setPaymentMethods(pmData);
-      setExpenses(expData);
-      setAvailableFilters(filtersData);
+      if (!orgId) throw new Error('Select a church to view reports.');
+      const data = await mobileReportsService.dashboard(orgId, getActiveFilterQuery());
+      if (requestId !== sequence.current) return;
+      setSummary(data.summary);
+      setYearly(data.yearly);
+      setFinancialYears(data['financial-years']);
+      setMonthly(data.monthly);
+      setLocations(data.locations);
+      setPaymentMethods(data['payment-methods']);
+      setExpenses(data.expenses);
+      setAvailableFilters(data['available-years']);
     } catch (err: any) {
-      console.error('Failed to load reports:', err);
+      if (requestId === sequence.current) {
+        setSummary(null);
+        setFailure(err.message || 'Could not load reports.');
+      }
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (requestId === sequence.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, [orgId, getActiveFilterQuery]);
 
   useFocusEffect(
     useCallback(() => {
       loadAllReportData();
+      return () => { sequence.current++; };
     }, [loadAllReportData])
   );
 
@@ -162,7 +168,7 @@ export default function AccountsReportsScreen() {
     const isNeg = val < 0;
     const absVal = Math.abs(val);
     const formatted = new Intl.NumberFormat('en-IN', {
-      maximumFractionDigits: 0,
+      minimumFractionDigits: 2, maximumFractionDigits: 2,
     }).format(absVal);
     return isNeg ? `-₹${formatted}` : `₹${formatted}`;
   };
@@ -197,7 +203,7 @@ export default function AccountsReportsScreen() {
         <TouchableOpacity
           style={styles.exportBtn}
           onPress={handleExportExcel}
-          disabled={exporting}
+          disabled={exporting || loading || !summary}
           activeOpacity={0.8}
         >
           {exporting ? (
@@ -242,6 +248,7 @@ export default function AccountsReportsScreen() {
                   onPress={() => {
                     setSelectedYear('');
                     setSelectedFy('');
+                    setCustomOpen(false);
                     setSelectedPeriod(p.key as PeriodType);
                   }}
                 >
@@ -249,7 +256,23 @@ export default function AccountsReportsScreen() {
                 </TouchableOpacity>
               );
             })}
+            <TouchableOpacity style={[styles.pill, selectedPeriod === 'CUSTOM' && !selectedYear && !selectedFy && styles.pillActive]}
+              onPress={() => setCustomOpen(!customOpen)}>
+              <Text style={[styles.pillText, selectedPeriod === 'CUSTOM' && !selectedYear && !selectedFy && styles.pillTextActive]}>Custom dates</Text>
+            </TouchableOpacity>
           </ScrollView>
+          {customOpen && <View style={styles.selectorsRow}>
+            {['From', 'To'].map((label, idx) => <View key={label} style={{ flex: 1, marginRight: 6 }}>
+              <Text style={styles.selectorLabel}>{label}</Text>
+              <TextInput accessibilityLabel={label} value={idx ? draftEnd : draftStart} maxLength={10}
+                onChangeText={idx ? setDraftEnd : setDraftStart} placeholder="YYYY-MM-DD"
+                placeholderTextColor={themeColor(MUTED)} style={{ color: themeColor(TEXT), borderColor: themeColor(BORDER),
+                  borderWidth: 1, borderRadius: 8, padding: 8, fontSize: 13 }} />
+            </View>)}
+            <TouchableOpacity style={[styles.exportBtn, { alignSelf: 'flex-end' }]} onPress={applyDates}>
+              <Text style={styles.exportBtnText}>Apply</Text>
+            </TouchableOpacity>
+          </View>}
 
           {/* Dynamic Selectors for Calendar Year & Financial Year */}
           <View style={styles.selectorsRow}>
@@ -259,7 +282,7 @@ export default function AccountsReportsScreen() {
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 <TouchableOpacity
                   style={[styles.selectorChip, !selectedYear && styles.selectorChipActive]}
-                  onPress={() => setSelectedYear('')}
+                  onPress={() => { setSelectedYear(''); setSelectedFy(''); setSelectedPeriod('ALL_TIME'); }}
                 >
                   <Text style={[styles.selectorChipText, !selectedYear && styles.selectorChipTextActive]}>All</Text>
                 </TouchableOpacity>
@@ -286,7 +309,7 @@ export default function AccountsReportsScreen() {
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 <TouchableOpacity
                   style={[styles.selectorChip, !selectedFy && styles.selectorChipActive]}
-                  onPress={() => setSelectedFy('')}
+                  onPress={() => { setSelectedYear(''); setSelectedFy(''); setSelectedPeriod('ALL_TIME'); }}
                 >
                   <Text style={[styles.selectorChipText, !selectedFy && styles.selectorChipTextActive]}>All</Text>
                 </TouchableOpacity>
@@ -309,7 +332,14 @@ export default function AccountsReportsScreen() {
           </View>
         </View>
 
-        {loading ? (
+        {failure ? (
+          <View style={styles.centerLoading}>
+            <Text accessibilityRole="alert" style={styles.loadingText}>{failure}</Text>
+            <TouchableOpacity style={styles.exportBtn} onPress={loadAllReportData}>
+              <Text style={styles.exportBtnText}>Retry</Text>
+            </TouchableOpacity>
+          </View>
+        ) : loading ? (
           <View style={styles.centerLoading}>
             <ActivityIndicator size="large" color={themeColor(ACCENT)} />
             <Text style={styles.loadingText}>Calculating financial metrics...</Text>
@@ -324,12 +354,26 @@ export default function AccountsReportsScreen() {
               </Text>
             </View>
 
+            <View style={styles.sectionCard}>
+              <Text style={styles.sectionTitle}>Ledger balance</Text>
+              {[
+                ['Opening balance', formatCurrency(summary?.opening_balance)],
+                ['Net movement', formatCurrency(summary?.net_movement)],
+                ['Closing balance', formatCurrency(summary?.closing_balance)],
+              ].map(([label, amount]) => (
+                <View key={label} style={styles.tableRow}>
+                  <Text style={[styles.tableTd, { flex: 1 }]}>{label}</Text>
+                  <Text style={[styles.tableTd, { flexShrink: 1, fontWeight: '700' }]}>{amount}</Text>
+                </View>
+              ))}
+              <Text style={styles.loadingText}>Based on recorded collections and expenses. Opening balance includes earlier entries.</Text>
+            </View>
             {/* Top KPI Cards */}
             <View style={styles.kpiGrid} onLayout={grid.onLayout}>
               {/* Total Offering Card */}
               <View style={[styles.kpiCard, { width: grid.itemWidth }]}>
                 <View style={styles.kpiCardHeader}>
-                  <Text style={styles.kpiTitle}>TOTAL OFFERING</Text>
+                  <Text style={styles.kpiTitle}>OFFERINGS + DONATIONS</Text>
                   <View style={[styles.kpiIconWrap, { backgroundColor: themeColor(GREEN_BG, 'backgroundColor') }]}>
                     <Ionicons name="arrow-down-circle-outline" size={18} color={themeColor(GREEN)} />
                   </View>
@@ -345,7 +389,7 @@ export default function AccountsReportsScreen() {
               {/* Total Debit Card */}
               <View style={[styles.kpiCard, { width: grid.itemWidth }]}>
                 <View style={styles.kpiCardHeader}>
-                  <Text style={styles.kpiTitle}>TOTAL DEBIT</Text>
+                  <Text style={styles.kpiTitle}>EXPENSES</Text>
                   <View style={[styles.kpiIconWrap, { backgroundColor: themeColor(RED_BG, 'backgroundColor') }]}>
                     <Ionicons name="arrow-up-circle-outline" size={18} color={themeColor(RED)} />
                   </View>
@@ -389,6 +433,22 @@ export default function AccountsReportsScreen() {
               </View>
             </View>
 
+            {monthly.length === 0 ? (
+              <Text style={styles.noDataText}>No transactions in this period.</Text>
+            ) : [ {title: 'Monthly breakdown', entries: monthly.map(r => ({ ...r, label: r.month_label }))},
+                  {title: 'Financial years within selection', entries: financialYears.map(r => ({ ...r, label: r.fy }))} ]
+              .map(({title, entries}) => (
+                <View key={title} style={styles.sectionCard}>
+                  <Text style={styles.sectionTitle}>{title}</Text>
+                  {entries.map(r => <View key={r.label} style={{paddingVertical: 10, borderBottomWidth: 1, borderColor: themeColor(BORDER)}}>
+                    <View style={{flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap'}}>
+                      <Text style={[styles.tableTd, {fontWeight:'700'}]}>{r.label}</Text>
+                      <Text style={[styles.tableTd, {color: themeColor(r.net_movement < 0 ? RED : GREEN)}]}>Net {formatCurrency(r.net_movement)}</Text>
+                    </View>
+                    <Text style={styles.loadingText}>In {formatCurrency(r.offering)}   /   Out {formatCurrency(r.debit)}</Text>
+                  </View>)}
+                </View>
+              ))}
             {/* Yearly Financial Comparison Graph */}
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeader}>
@@ -419,10 +479,10 @@ export default function AccountsReportsScreen() {
                       <View key={item.year} style={styles.chartBarGroup}>
                         <View style={styles.chartBarRow}>
                           <View style={styles.barCol}>
-                            <View style={[styles.barFill, { height: `${Math.max(offH, 4)}%`, backgroundColor: themeColor(GREEN, 'backgroundColor') }]} />
+                            <View style={[styles.barFill, { height: `${offH}%`, backgroundColor: themeColor(GREEN, 'backgroundColor') }]} />
                           </View>
                           <View style={styles.barCol}>
-                            <View style={[styles.barFill, { height: `${Math.max(debH, 4)}%`, backgroundColor: themeColor(RED, 'backgroundColor') }]} />
+                            <View style={[styles.barFill, { height: `${debH}%`, backgroundColor: themeColor(RED, 'backgroundColor') }]} />
                           </View>
                         </View>
                         <Text style={styles.chartXLabel}>{item.year}</Text>
@@ -457,7 +517,7 @@ export default function AccountsReportsScreen() {
                             style={[
                               styles.netFill,
                               {
-                                width: `${Math.max(pct, 5)}%`,
+                                width: `${pct}%`,
                                 backgroundColor: themeColor(isPositive ? GREEN : RED, 'backgroundColor'),
                               },
                             ]}
@@ -535,7 +595,7 @@ export default function AccountsReportsScreen() {
                       <View
                         style={[
                           styles.breakdownFill,
-                          { width: `${Math.min(100, Math.max(loc.percentage, 4))}%`, backgroundColor: themeColor(GREEN, 'backgroundColor') },
+                          { width: `${Math.min(100, loc.percentage)}%`, backgroundColor: themeColor(GREEN, 'backgroundColor') },
                         ]}
                       />
                     </View>
@@ -567,7 +627,7 @@ export default function AccountsReportsScreen() {
                       <View
                         style={[
                           styles.breakdownFill,
-                          { width: `${Math.min(100, Math.max(exp.percentage, 4))}%`, backgroundColor: themeColor(RED, 'backgroundColor') },
+                          { width: `${Math.min(100, exp.percentage)}%`, backgroundColor: themeColor(RED, 'backgroundColor') },
                         ]}
                       />
                     </View>
@@ -599,7 +659,7 @@ export default function AccountsReportsScreen() {
                       <View
                         style={[
                           styles.breakdownFill,
-                          { width: `${Math.min(100, Math.max(pm.percentage, 4))}%`, backgroundColor: themeColor(ACCENT, 'backgroundColor') },
+                          { width: `${Math.min(100, pm.percentage)}%`, backgroundColor: themeColor(ACCENT, 'backgroundColor') },
                         ]}
                       />
                     </View>

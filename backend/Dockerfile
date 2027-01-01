@@ -1,32 +1,13 @@
-FROM node:22-slim
-
-# Install Python, PyMuPDF/Pillow deps, and Tesseract OCR (Hindi, Marathi, English)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 \
-    python3-pip \
-    tesseract-ocr \
-    tesseract-ocr-hin \
-    tesseract-ocr-mar \
-    tesseract-ocr-eng \
-    && ln -sf /usr/bin/python3 /usr/bin/python \
-    && rm -rf /var/lib/apt/lists/*
-
-RUN pip3 install --no-cache-dir --break-system-packages pymupdf pillow pytesseract
-
+FROM python:3.14-slim
 WORKDIR /app
-
-COPY package*.json ./
-RUN npm ci
-
-COPY tsconfig.json ./
-COPY src ./src
-COPY scripts ./scripts
+ENV APP_ENV=production PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin tesseract-ocr-mar libgomp1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+COPY python_api/requirements.txt ./
+RUN python -m pip install --no-cache-dir -r requirements.txt
+COPY python_api ./python_api
+COPY scripts/ocr_pdf.py ./scripts/
+COPY songbooks/*.json ./songbooks/
 COPY meeting ./meeting
 COPY tessdata ./tessdata
-
-RUN npm run build
-
-ENV NODE_ENV=production
 EXPOSE 3000
-
-CMD ["npm", "start"]
+CMD ["python", "-m", "python_api"]

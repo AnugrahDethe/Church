@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyChurchly | Email verification</title>
+<style nonce="__NONCE__">
+*{box-sizing:border-box}body{margin:0;min-height:100svh;padding:20px;display:grid;place-items:center;background:#f5f6fc;color:#17213c;font:16px/1.55 system-ui}
+main{width:min(100%,420px);background:white;border:1px solid #d8deed;padding:32px 24px;border-radius:24px;text-align:center}
+b{color:#5841c6}h1{font-size:25px;line-height:1.2}p,small{color:#465575}
+i{display:grid;place-items:center;background:#edeaff;border-radius:50%;width:68px;height:68px;margin:24px auto;font:700 34px system-ui;color:#5841c6}
+.ok{background:#ddf7ed;color:#067259}a,button{display:block;width:100%;font:600 16px system-ui;padding:15px;border:0;border-radius:12px;text-decoration:none;margin:18px 0;background:#5841c6;color:white}
+button{background:#edeaff;color:#4933ae;cursor:pointer}[hidden]{display:none}
+label{display:block;text-align:left;margin:12px 0}input{width:100%;margin-top:6px;padding:13px;border:1px solid #8893aa;border-radius:10px;font:inherit}
+form button{background:#5841c6;color:white}button:disabled{opacity:.6}
+</style></head><body><main><b>MyChurchly</b><i aria-hidden="true">@</i>
+<div role="status"><h1>Checking your email…</h1><p>Please wait a moment.</p></div>
+<button hidden>Try again</button>
+<form hidden>
+<label>New password<input required type="password" autocomplete="new-password" minlength="6"></label>
+<label>Confirm new password<input required type="password" autocomplete="new-password" minlength="6"></label>
+<button type="submit">Save new password</button>
+</form><a href="faithly:///login">Back to MyChurchly</a>
+<small>If the app doesn’t open, return to MyChurchly or Expo Go and sign in.</small></main>
+<script nonce="__NONCE__">
+const fragment = new URLSearchParams(location.hash.slice(1));
+const query = new URLSearchParams(location.search);
+history.replaceState(null, '', location.pathname);
+const token = fragment.get('access_token');
+const retry = document.querySelector('button');
+function show(title, message, success) {
+  document.querySelector('h1').textContent = title;
+  document.querySelector('p').textContent = message;
+  const icon = document.querySelector('i');
+  icon.textContent = success ? '✓' : '!';
+  icon.className = success ? 'ok' : '';
+}
+async function check() {
+  retry.hidden = true;
+  if (!token || fragment.has('error') || query.has('error') || fragment.get('type') !== 'signup') {
+    show('Check your verification link', 'It may have expired or already been used. Try signing in or request a new email in MyChurchly.');
+    return;
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const result = await fetch(location.pathname, {
+      method:'POST', headers:{Authorization:'Bearer ' + token}, signal:controller.signal, redirect:'error'
+    });
+    if (result.status === 204) show('Email verified successfully', 'Your email is confirmed. Return to MyChurchly to sign in.', true);
+    else if ([401,403].includes(result.status)) show('Couldn’t confirm this link', 'Try signing in or request a new verification email.');
+    else throw new Error();
+  } catch {
+    show('Couldn’t reach MyChurchly', 'Check your connection and try again.');
+    retry.hidden = false;
+  } finally { clearTimeout(timer); }
+}
+retry.onclick = check;
+if (fragment.get('type') === 'recovery' && token && !fragment.has('error') && !query.has('error')) {
+  document.title = 'MyChurchly | Reset password';
+  const form = document.querySelector('form');
+  const [first, second] = form.querySelectorAll('input');
+  const save = form.querySelector('button');
+  show('Reset your password', 'Choose a new password with at least 6 characters.');
+  form.hidden = false;
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (save.disabled) return;
+    if (first.value !== second.value) {
+      show('Passwords do not match', 'Enter the same password in both fields.');
+      return;
+    }
+    save.disabled = true;
+    try {
+      const result = await fetch('/auth/verified/password', {
+        method:'POST', headers:{Authorization:'Bearer ' + token, 'Content-Type':'application/json'},
+        body: JSON.stringify({password:first.value}), redirect:'error', credentials:'omit'
+      });
+      if (result.status === 204) {
+        form.reset();
+        form.hidden = true;
+        show('Password updated', 'Return to MyChurchly and sign in with your new password.', true);
+      } else if ([401,403].includes(result.status)) {
+        form.reset();
+        form.hidden = true;
+        show('Reset link expired', 'Request a new password reset email in MyChurchly.');
+      } else if (result.status === 422) {
+        const {code} = await result.json();
+        show('Choose another password', code === 'same_password' ? 'Use a different password from your old one.' : 'Try a stronger password with letters, numbers and symbols.');
+      } else if (result.status === 429) {
+        show('Too many attempts', 'Wait a minute and try again.');
+      } else throw new Error();
+    } catch {
+      show('Could not confirm the change', 'Check your connection and try signing in with your new password.');
+    } finally { save.disabled = false; }
+  };
+} else check();
+</script></body></html>

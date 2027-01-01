@@ -251,6 +251,17 @@ export default function AdminAccountsScreen() {
             </View>
           </View>
         </TouchableOpacity>
+        <TouchableOpacity style={styles.featureCard} activeOpacity={0.8}
+          onPress={() => router.push('/(admin)/accounts/reports')}>
+          <View style={styles.iconCircle}>
+            <Ionicons name="bar-chart-outline" size={28} color={themeColor(ACCENT)} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.cardTitle}>{t('reports_title')}</Text>
+            <Text style={styles.cardDesc}>Review balances, monthly income and expenses. Export by date or financial year.</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={themeColor(ACCENT)} />
+        </TouchableOpacity>
         {organization && ['CHURCH_OWNER', 'OWNER'].includes(role?.name ?? '') && (
           <ResetFinance key={organization.id} orgId={organization.id} name={organization.name}
             onReset={loadOverview} />

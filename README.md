@@ -7,7 +7,7 @@ A production-ready, multi-tenant Church Management platform designed with a "Fre
 ## Architecture
 
 - **Mobile App**: React Native (Expo Router)
-- **Backend API**: Node.js, Express, TypeScript
+- **Backend API**: Python 3.14, FastAPI, Uvicorn
 - **Database / Auth**: Supabase
 
 ## Setup Instructions
@@ -20,9 +20,9 @@ A production-ready, multi-tenant Church Management platform designed with a "Fre
 
 ### 2. Backend Setup
 1. `cd backend`
-2. `npm install`
+2. Run `python -m venv .venv` and `.venv\Scripts\python.exe -m pip install -r python_api/requirements.txt`.
 3. Copy `.env.example` to `.env` and fill in your Supabase details (Service Role Key required).
-4. `npm run dev`
+4. Run `.venv\Scripts\python.exe -m python_api`. See [backend instructions](backend/python_api/README.md).
 
 ### 3. Mobile Setup
 1. `cd mobile`

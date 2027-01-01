@@ -1,3 +1,4 @@
+import { roleTitleForDisplay } from '../../utils/roles';
 import { useTheme } from '../../store/theme.store';
 import React, { useEffect, useState } from 'react';
 import {
@@ -50,8 +51,7 @@ export default function ProfileView({ portal }: { portal: 'admin' | 'member' }) 
   const fullName = profile?.full_name || (portal === 'admin' ? 'Admin' : 'Member');
   const initial = fullName.charAt(0).toUpperCase();
   const roleLabel =
-    role?.displayName ||
-    role?.name ||
+    roleTitleForDisplay(role) ||
     (portal === 'admin' ? 'Church Administrator' : 'Church Member');
 
   const handleBack = () => {

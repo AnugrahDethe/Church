@@ -1,7 +1,6 @@
 import { authenticatedFetch, getValidSession } from '../lib/supabase';
 import { CONFIG } from '../constants/config';
-import { useAuthStore } from '../store/auth.store';
-import { Platform, Linking } from 'react-native';
+import { Platform } from 'react-native';
 
 export type PeriodType =
   | 'ALL_TIME'
@@ -27,6 +26,8 @@ export interface ReportFilterQuery {
 }
 
 export interface FinancialSummary {
+  opening_balance: number;
+  closing_balance: number;
   total_offering: number;
   total_debit: number;
   net_movement: number;
@@ -100,17 +101,6 @@ export interface AvailableFiltersResponse {
 }
 
 class MobileReportsService {
-  private resolveOrgId(orgId?: string): string | undefined {
-    const store = useAuthStore.getState();
-    return (
-      (orgId && orgId !== 'undefined' ? orgId : undefined) ||
-      store.activeOrganizationId ||
-      (store.memberships && store.memberships.length > 0
-        ? store.memberships[0].organization?.id
-        : undefined)
-    );
-  }
-
   private buildQueryString(query?: ReportFilterQuery): string {
     if (!query) return '';
     const params = new URLSearchParams();
@@ -122,208 +112,63 @@ class MobileReportsService {
     return params.toString() ? `?${params.toString()}` : '';
   }
 
-  async getSummary(orgId?: string, query?: ReportFilterQuery): Promise<FinancialSummary> {
-    try {
-      const effectiveOrgId = this.resolveOrgId(orgId);
-      const queryStr = this.buildQueryString(query);
-      const res = await authenticatedFetch(
-        `${CONFIG.API_URL}/reports/summary${queryStr}`,
-        { method: 'GET' },
-        effectiveOrgId
-      );
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message || 'Failed to fetch financial summary');
-      return json.data as FinancialSummary;
-    } catch (err: any) {
-      if (
-        err.message?.includes('Not authenticated') ||
-        err.message?.includes('No active organization')
-      ) {
-        return {
-          total_offering: 0,
-          total_debit: 0,
-          net_movement: 0,
-          offering_count: 0,
-          debit_count: 0,
-          avg_offering: 0,
-          avg_debit: 0,
-          date_range: { from: 'N/A', to: 'N/A' },
-          period_label: 'No Active Organization',
-        };
-      }
-      throw err;
+  async dashboard(orgId: string, query: ReportFilterQuery) {
+    const response = await authenticatedFetch(
+      CONFIG.API_URL + '/reports/dashboard' + this.buildQueryString(query), { method: 'GET' }, orgId);
+    if (!response.ok) {
+      if (response.status === 403) throw new Error('Your role does not have access to financial reports.');
+      if (response.status === 400) throw new Error('Check the selected dates.');
+      throw new Error('Could not load the financial report. Try again.');
     }
+    const { data } = await response.json();
+    if (!data?.summary || !data['available-years']) throw new Error('Incomplete financial report.');
+    return data as {
+      summary: FinancialSummary;
+      yearly: YearlyFinancialItem[];
+      monthly: MonthlyTrendItem[];
+      'financial-years': FinancialYearItem[];
+      locations: LocationBreakdownItem[];
+      'payment-methods': PaymentMethodBreakdownItem[];
+      expenses: ExpenseBreakdownItem[];
+      'available-years': AvailableFiltersResponse;
+    };
   }
 
-  async getYearlyTrend(orgId?: string): Promise<YearlyFinancialItem[]> {
-    try {
-      const effectiveOrgId = this.resolveOrgId(orgId);
-      const res = await authenticatedFetch(
-        `${CONFIG.API_URL}/reports/yearly`,
-        { method: 'GET' },
-        effectiveOrgId
-      );
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message || 'Failed to fetch yearly trend');
-      return (json.data || []) as YearlyFinancialItem[];
-    } catch {
-      return [];
-    }
-  }
-
-  async getFinancialYearsTrend(orgId?: string): Promise<FinancialYearItem[]> {
-    try {
-      const effectiveOrgId = this.resolveOrgId(orgId);
-      const res = await authenticatedFetch(
-        `${CONFIG.API_URL}/reports/financial-years`,
-        { method: 'GET' },
-        effectiveOrgId
-      );
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message || 'Failed to fetch financial years trend');
-      return (json.data || []) as FinancialYearItem[];
-    } catch {
-      return [];
-    }
-  }
-
-  async getMonthlyTrend(
-    orgId?: string,
-    query?: ReportFilterQuery
-  ): Promise<MonthlyTrendItem[]> {
-    try {
-      const effectiveOrgId = this.resolveOrgId(orgId);
-      const queryStr = this.buildQueryString(query);
-      const res = await authenticatedFetch(
-        `${CONFIG.API_URL}/reports/monthly${queryStr}`,
-        { method: 'GET' },
-        effectiveOrgId
-      );
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message || 'Failed to fetch monthly trend');
-      return (json.data || []) as MonthlyTrendItem[];
-    } catch {
-      return [];
-    }
-  }
-
-  async getLocationBreakdown(
-    orgId?: string,
-    query?: ReportFilterQuery
-  ): Promise<LocationBreakdownItem[]> {
-    try {
-      const effectiveOrgId = this.resolveOrgId(orgId);
-      const queryStr = this.buildQueryString(query);
-      const res = await authenticatedFetch(
-        `${CONFIG.API_URL}/reports/offering/locations${queryStr}`,
-        { method: 'GET' },
-        effectiveOrgId
-      );
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message || 'Failed to fetch location breakdown');
-      return (json.data || []) as LocationBreakdownItem[];
-    } catch {
-      return [];
-    }
-  }
-
-  async getPaymentMethodBreakdown(
-    orgId?: string,
-    query?: ReportFilterQuery
-  ): Promise<PaymentMethodBreakdownItem[]> {
-    try {
-      const effectiveOrgId = this.resolveOrgId(orgId);
-      const queryStr = this.buildQueryString(query);
-      const res = await authenticatedFetch(
-        `${CONFIG.API_URL}/reports/debit/payment-methods${queryStr}`,
-        { method: 'GET' },
-        effectiveOrgId
-      );
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message || 'Failed to fetch payment method breakdown');
-      return (json.data || []) as PaymentMethodBreakdownItem[];
-    } catch {
-      return [];
-    }
-  }
-
-  async getExpenseBreakdown(
-    orgId?: string,
-    query?: ReportFilterQuery
-  ): Promise<ExpenseBreakdownItem[]> {
-    try {
-      const effectiveOrgId = this.resolveOrgId(orgId);
-      const queryStr = this.buildQueryString(query);
-      const res = await authenticatedFetch(
-        `${CONFIG.API_URL}/reports/debit/expenses${queryStr}`,
-        { method: 'GET' },
-        effectiveOrgId
-      );
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message || 'Failed to fetch expense breakdown');
-      return (json.data || []) as ExpenseBreakdownItem[];
-    } catch {
-      return [];
-    }
-  }
-
-  async getAvailableFilters(orgId?: string): Promise<AvailableFiltersResponse> {
-    try {
-      const effectiveOrgId = this.resolveOrgId(orgId);
-      const res = await authenticatedFetch(
-        `${CONFIG.API_URL}/reports/filters/available-years`,
-        { method: 'GET' },
-        effectiveOrgId
-      );
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message || 'Failed to fetch available filters');
-      return json.data as AvailableFiltersResponse;
-    } catch {
-      return { calendar_years: [new Date().getFullYear()], financial_years: [] };
-    }
-  }
-
-  async exportExcel(orgId?: string, query?: ReportFilterQuery): Promise<void> {
-    const session = await getValidSession();
-    const effectiveOrgId = this.resolveOrgId(orgId);
-    if (!effectiveOrgId) throw new Error('No active organization found');
-
-    const queryStr = this.buildQueryString(query);
-    const downloadUrl = `${CONFIG.API_URL}/reports/export/excel${queryStr}${
-      queryStr ? '&' : '?'
-    }token=${encodeURIComponent(session.access_token)}&orgId=${encodeURIComponent(
-      effectiveOrgId
-    )}`;
-
+  async exportExcel(orgId: string, query: ReportFilterQuery): Promise<void> {
+    const url = CONFIG.API_URL + '/reports/export/excel' + this.buildQueryString(query);
+    const filename = 'Financial_Report_' + Date.now() + '.xlsx';
     if (Platform.OS === 'web') {
-      try {
-        const res = await authenticatedFetch(
-          downloadUrl,
-          { method: 'GET' },
-          effectiveOrgId
-        );
-        if (!res.ok) throw new Error(`Export failed with status ${res.status}`);
-        const blob = await res.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-        a.download = `Financial_Report_${stamp}.xlsx`;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => {
-          document.body.removeChild(a);
-          window.URL.revokeObjectURL(url);
-        }, 200);
-      } catch (err) {
-        if (typeof window !== 'undefined') {
-          window.open(downloadUrl, '_blank');
-        } else {
-          throw err;
-        }
-      }
-    } else {
-      await Linking.openURL(downloadUrl);
+      const response = await authenticatedFetch(url, { method: 'GET' }, orgId);
+      if (!response.ok) throw new Error('Report download failed.');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(await response.blob());
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      return;
+    }
+
+    const files = await import('expo-file-system/legacy');
+    const sharing = await import('expo-sharing');
+    if (!files.cacheDirectory || !(await sharing.isAvailableAsync())) {
+      throw new Error('File sharing is unavailable on this device.');
+    }
+    const session = await getValidSession();
+    const path = files.cacheDirectory + filename;
+    try {
+      const file = await files.downloadAsync(url, path, {
+        headers: { Authorization: 'Bearer ' + session.access_token, 'x-organization-id': orgId },
+      });
+      if (file.status !== 200) throw new Error('Report download failed.');
+      await sharing.shareAsync(path, {
+        mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        UTI: 'org.openxmlformats.spreadsheetml.sheet',
+        dialogTitle: 'Save or share financial report',
+      });
+    } finally {
+      await files.deleteAsync(path, { idempotent: true });
     }
   }
 }

@@ -24,3 +24,14 @@ export function isAdminRole(roleName: string | null | undefined): boolean {
   if (!roleName) return false;
   return ADMIN_ROLES.has(roleName);
 }
+
+// Keep the creator's permission key separate from the title shown in the app.
+export function roleTitleForDisplay(role?: {
+  name?: string | null;
+  display_name?: string | null;
+  displayName?: string | null;
+} | null): string {
+  const label = role?.displayName || role?.display_name || role?.name || '';
+  const creator = /^(church[ _])?owner$/i;
+  return creator.test(role?.name || '') || creator.test(label) ? 'Admin' : label;
+}
