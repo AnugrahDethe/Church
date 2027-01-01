@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 import httpx
 from fastapi import APIRouter, Depends, Request
 
+from .transfer import synced
 from .core import API, ROOT, ApiError, Context, context, now, success, uuid_value
 
 router = APIRouter(prefix=API)
@@ -21,11 +22,11 @@ async def overview(c: Context = Depends(context)):
 
 
 @router.get("/announcements")
-async def announcements(c: Context = Depends(context)):
+async def announcements(request: Request, c: Context = Depends(context)):
     rows = await c.db.query("announcements", {
         "select": "*", "organization_id": "eq." + c.org, "expires_at": "gt." + now(),
         "order": "created_at.desc"})
-    return success(rows, results=len(rows))
+    return synced(request, c, rows, results=len(rows))
 
 
 async def find(c, item):
@@ -109,8 +110,8 @@ async def read_books(c):
 
 
 @router.get("/songbooks")
-async def books(c: Context = Depends(context)):
-    return success([{k: v for k, v in book.items() if k != "songs"} for book in await read_books(c)])
+async def books(request: Request, c: Context = Depends(context)):
+    return synced(request, c, [{k: v for k, v in book.items() if k != "songs"} for book in await read_books(c)])
 
 
 @router.get("/songbooks/{book_id}")

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, Request
 
+from .transfer import synced
 from .core import API, ApiError, Context, context, now, success, uuid_value
 
 router = APIRouter(prefix=API + "/members")
@@ -22,10 +23,10 @@ async def with_profiles(c, memberships):
 
 
 @router.get("")
-async def members(c: Context = Depends(context)):
+async def members(request: Request, c: Context = Depends(context)):
     c.permit("members.read")
     rows = await c.db.query("memberships", {"organization_id": "eq." + c.org, "select": FIELDS})
-    return success(await with_profiles(c, rows))
+    return synced(request, c, await with_profiles(c, rows))
 
 
 @router.get("/{member}")

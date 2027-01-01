@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 
 import httpx
 from fastapi import APIRouter, Request
-from fastapi.responses import PlainTextResponse, Response
+from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 
 from .core import API, ROOT, ApiError, uuid_value
 
@@ -137,7 +137,23 @@ async def download(reference: str, request: Request):
         payload = f"{org}/{key}/{version}".encode()
         if not hmac.compare_digest(sig, signature(db, reference, payload)):
             return failure
-        result = await storage(db, "GET", f"object/{BUCKET}/{uuid_value(org)}/{uuid_value(key)}")
+        path = f"{BUCKET}/{uuid_value(org)}/{uuid_value(key)}"
+        if (await versions(db, org, key)).get(key) != version:
+            return failure
+        # Forward only a short-lived object URL, never the privileged storage headers.
+        if db.client.base_url.scheme == "https":
+            try:
+                signed = await storage(db, "POST", "object/sign/" + path, json={"expiresIn": 60})
+                signed.raise_for_status()
+                relative = signed.json().get("signedURL", "")
+                if relative.startswith("/object/sign/" + path + "?token="):
+                    target = db.client.base_url.join("/storage/v1" + relative)
+                    return RedirectResponse(str(target.copy_add_param("download", "")), status_code=302,
+                                            headers={"Cache-Control": "private, no-store",
+                                                     "Referrer-Policy": "no-referrer"})
+            except (httpx.HTTPError, ValueError, AttributeError):
+                pass
+        result = await storage(db, "GET", "object/" + path)
         if not result.is_success or (await versions(db, org, key)).get(key) != version:
             return failure
         data = result.content

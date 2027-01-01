@@ -6,6 +6,7 @@ import re
 
 from fastapi import APIRouter, Depends, Request
 
+from .transfer import synced
 from .core import API, ApiError, Context, context, now, success, uuid_value
 from .storage import local_files, save_receipt, versions
 
@@ -46,7 +47,7 @@ async def records(c, debit, q, item=None, exporting=False):
         limit = 1000 if exporting else amount(q.get("limit", 50), "limit", True)
         if not exporting and not 1 <= limit <= 100:
             invalid("limit", "Limit must be between 1 and 100")
-        params.update(order=key + "_date.desc,created_at.desc", limit=limit,
+        params.update(order=key + "_date.desc,created_at.desc,id.desc", limit=limit,
                       offset=amount(q.get("offset", 0), "offset", True))
         group = "payment_method" if debit else "location"
         if q.get(group) and q[group] != "ALL":
@@ -90,7 +91,7 @@ async def listing(request: Request, c: Context = Depends(context)):
     c.permit("finance.debit.view" if debit else "finance.offering_collection.view")
     item = request.path_params.get("item")
     rows, _ = await records(c, debit, request.query_params, item)
-    return success(rows[0]) if item else success(rows, results=len(rows))
+    return success(rows[0]) if item else synced(request, c, rows, results=len(rows))
 
 
 def quantities(body, previous=None):

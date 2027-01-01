@@ -128,31 +128,12 @@ export default function SongBooksDirectory({
     }).start();
   }, [activeJob, progressAnim]);
 
-  const [verifiedList, setVerifiedList] = useState<{ church: string; books: SongbookSummary[] }>();
-  useFocusEffect(
-    useCallback(() => {
-      if (!orgId || verifiedList?.church !== orgId || verifiedList.books !== customBooks) return;
-      let cancelled = false;
-      async function preloadBooks(church: string) {
-        for (const book of customBooks) {
-          if (cancelled) break;
-          if (!isLegacyHindiImport(book)) {
-            await SongbookService.getSongs(book.id, church).catch(() => undefined);
-          }
-        }
-      }
-      void preloadBooks(orgId);
-      return () => { cancelled = true; };
-    }, [customBooks, orgId, verifiedList])
-  );
-
   const fetchCustomBooks = useCallback(async () => {
     if (!orgId) return;
     setLoading(true);
     try {
       const books = await SongbookService.listCustomSongbooks(orgId);
       setCustomBooks(books);
-      setVerifiedList({ church: orgId, books });
 
       if (isAdmin) {
         const jobs = await SongbookService.listImportJobs(orgId).catch(() => []);

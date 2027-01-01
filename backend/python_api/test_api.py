@@ -107,6 +107,30 @@ class Cases(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r.status_code, 201)
         self.assertEqual(r.json()["message"], "Announcement created successfully")
 
+    async def test_incremental_sync(self):
+        endpoint = API + "/announcements"
+        original = [{"id": str(i), "message": "A" * 250} for i in range(50)]
+
+        async def load(rows, token="initial", membership=None):
+            self.db.query.side_effect = [self.member if membership is None else membership, rows]
+            return await self.client.get(endpoint, headers={"X-List-Version":token, "Accept-Encoding":"gzip"})
+
+        full = await load(original)
+        self.assertEqual(full.headers["content-encoding"], "gzip")
+        self.assertEqual(full.json()["data"], original)
+        version = full.headers["x-list-version"]
+        same = await load(original, version)
+        self.assertEqual((same.status_code, same.content), (204, b""))
+        changed = [{"id":"new"}, original[3], {"id":"0","message":"edited"}, original[2]]
+        delta = await load(changed, version)
+        self.assertEqual(delta.json()["data"], [changed[0], 3, changed[2], 2])
+        self.assertEqual(delta.headers["x-list-delta"], "1")
+        self.assertEqual((await load(original, version, [])).status_code, 403)
+        self.db.verify.return_value = {"id":str(uuid4())}
+        separate = await load(original, version)
+        self.assertNotIn("x-list-delta", separate.headers)
+        self.assertEqual(separate.json()["data"], original)
+
     async def test_overview(self):
         self.db.query.side_effect = [self.admin, [{"id":"1", "collection_date":"2026-01-01","total_amount": "63245"}], [], [{"id":"2", "debit_date":"2026-01-01","amount": "39000"}], []]
         r = await self.client.get(API + "/accounts/overview")

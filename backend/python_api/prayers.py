@@ -4,6 +4,7 @@ import logging
 import httpx
 from fastapi import APIRouter, Depends, Request
 
+from .transfer import synced
 from .core import API, ApiError, Context, context, now, success, uuid_value
 
 router = APIRouter(prefix=API + "/prayer-requests")
@@ -75,7 +76,7 @@ async def listing(request: Request, c: Context = Depends(context)):
     rows = await c.db.query("prayer_requests", params)
     if not elevated(c):
         rows = [r for r in rows if r["user_id"] == c.uid or r["visibility"] == "CHURCH"]
-    return success(rows, results=len(rows))
+    return synced(request, c, rows, results=len(rows))
 
 
 async def find(c, item):

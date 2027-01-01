@@ -1,3 +1,5 @@
+import * as reading from '../lib/reading-cache';
+import { useAuthStore } from '../store/auth.store';
 // mobile/services/songbook.service.ts
 import { Platform } from 'react-native';
 import { authenticatedFetch, getValidSession } from '../lib/supabase';
@@ -73,10 +75,25 @@ function getAllSongsSync(): Song[] {
 }
 
 const pendingBooks = new Map<string, Promise<SongbookData>>();
-const customSongbookCache = new Map<string, SongbookData>();
+const day = 86400000;
+const directories = new Map<string, SongbookSummary[]>();
 
-function cacheKey(orgId: string, bookId: string): string {
-  return `${orgId}:${bookId}`;
+function scopeFor(orgId: string) {
+  const state = useAuthStore.getState();
+  if (!state.profile?.id || state.activeOrganizationId !== orgId ||
+      !state.memberships.some(m => m.organization.id === orgId)) {
+    throw new Error('Choose your active church to open songbooks.');
+  }
+  return 'church:' + state.profile.id + ':' + orgId + ':';
+}
+
+function ensureActive(orgId: string, scope: string) {
+  if (scopeFor(orgId) !== scope) throw new Error('Active church changed.');
+}
+
+export function clearBookSession() {
+  directories.clear();
+  pendingBooks.clear();
 }
 
 async function getSongsForBook(
@@ -98,50 +115,64 @@ async function getSongsForBook(
   if (!orgId) {
     return [];
   }
-  const key = cacheKey(orgId, bookId);
-  const cached = customSongbookCache.get(key);
-  if (cached) {
-    return cached.songs;
-  }
   const book = await SongbookService.getCustomSongbook(orgId, bookId);
   return book.songs;
 }
 
 export const SongbookService = {
   listCustomSongbooks: async (orgId: string): Promise<SongbookSummary[]> => {
-    const response = await authenticatedFetch(
-      `${CONFIG.API_URL}/songbooks`,
-      { method: 'GET' },
-      orgId
-    );
-    const json = await response.json();
-    if (!response.ok) {
-      throw new Error(json.message || 'Failed to fetch songbooks');
+    const scope = scopeFor(orgId);
+    let response: Response;
+    try {
+      response = await authenticatedFetch(CONFIG.API_URL + '/songbooks', { method: 'GET' }, orgId);
+    } catch (error) {
+      const offline = await reading.read<SongbookSummary[]>(scope + 'index');
+      ensureActive(orgId, scope);
+      if (!(error instanceof TypeError) || !offline) throw error;
+      directories.set(scope, offline);
+      return offline;
     }
-    return (json.data || []) as SongbookSummary[];
+    ensureActive(orgId, scope);
+    if (!response.ok) {
+      if ([401, 403].includes(response.status)) {
+        directories.delete(scope);
+        await reading.remove(scope);
+      }
+      throw new Error('Failed to fetch songbooks');
+    }
+    const books: SongbookSummary[] = (await response.json()).data || [];
+    ensureActive(orgId, scope);
+    directories.set(scope, books);
+    const previous = await reading.read<SongbookSummary[]>(scope + 'index');
+    ensureActive(orgId, scope);
+    for (const entry of previous || []) {
+      if (!books.some(b => b.id === entry.id)) void reading.remove(scope + entry.id + ':');
+    }
+    await reading.save(scope + 'index', books, day);
+    ensureActive(orgId, scope);
+    return books;
   },
 
   getCustomSongbook: async (orgId: string, bookId: string): Promise<SongbookData> => {
-    const key = cacheKey(orgId, bookId);
-    const cached = customSongbookCache.get(key);
-    if (cached) {
-      return cached;
-    }
-
+    const scope = scopeFor(orgId);
+    let directory = directories.get(scope);
+    if (!directory?.some(b => b.id === bookId)) directory = await SongbookService.listCustomSongbooks(orgId);
+    const entry = directory.find(b => b.id === bookId);
+    if (!entry) throw new Error('Songbook is no longer available.');
+    const key = scope + bookId + ':' + entry.created_at;
+    const cached = await reading.read<SongbookData>(key);
+    ensureActive(orgId, scope);
+    if (cached && cached.id === bookId && cached.organization_id === orgId) return cached;
     const pending = pendingBooks.get(key);
     if (pending) return pending;
     const request = (async () => {
-      const response = await authenticatedFetch(
-        `${CONFIG.API_URL}/songbooks/${bookId}`,
-        { method: 'GET' },
-        orgId
-      );
-      const json = await response.json();
-      if (!response.ok) {
-        throw new Error(json.message || 'Failed to fetch songbook');
-      }
-      const book = json.data as SongbookData;
-      if (pendingBooks.has(key)) customSongbookCache.set(key, book);
+      const response = await authenticatedFetch(CONFIG.API_URL + '/songbooks/' + encodeURIComponent(bookId), { method: 'GET' }, orgId);
+      if (!response.ok) throw new Error('Failed to fetch songbook');
+      const book = (await response.json()).data as SongbookData;
+      ensureActive(orgId, scope);
+      if (!directories.get(scope)?.some(b => b.id === bookId)) throw new Error('Songbook removed.');
+      await reading.save(key, book, 7 * day);
+      ensureActive(orgId, scope);
       return book;
     })();
     pendingBooks.set(key, request);
@@ -251,8 +282,9 @@ export const SongbookService = {
     if (!response.ok) {
       throw new Error(json.message || 'Failed to delete songbook');
     }
-    pendingBooks.delete(cacheKey(orgId, bookId));
-    customSongbookCache.delete(cacheKey(orgId, bookId));
+    const scope = scopeFor(orgId);
+    directories.delete(scope);
+    await Promise.all([reading.remove(scope + bookId + ':'), reading.remove(scope + 'index')]);
   },
 
   getSongs: async (

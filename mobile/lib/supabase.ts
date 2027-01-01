@@ -1,3 +1,4 @@
+import { listRequest } from './list-sync';
 import { AppState, Platform } from 'react-native';
 import 'react-native-url-polyfill/auto';
 import * as SecureStore from 'expo-secure-store';
@@ -121,6 +122,7 @@ export async function authenticatedFetch(
 ): Promise<Response> {
   let session = await getValidSession();
 
+  const sync = listRequest(url, session.user.id, orgId, options.method);
   const buildHeaders = (token: string) => {
     const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
     const baseHeaders: Record<string, string> = {
@@ -131,6 +133,7 @@ export async function authenticatedFetch(
     if (orgId && orgId !== 'undefined') {
       baseHeaders['x-organization-id'] = orgId;
     }
+    if (sync) baseHeaders['X-List-Version'] = sync.version;
     return baseHeaders;
   };
 
@@ -145,6 +148,7 @@ export async function authenticatedFetch(
     try {
       const refreshed = await refreshSessionSingleFlight();
       if (refreshed) {
+        if (refreshed.user.id !== session.user.id) return response;
         session = refreshed;
         response = await fetch(url, {
           ...options,
@@ -161,5 +165,5 @@ export async function authenticatedFetch(
     }
   }
 
-  return response;
+  return sync ? sync.finish(response) : response;
 }

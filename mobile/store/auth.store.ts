@@ -1,3 +1,5 @@
+import * as reading from '../lib/reading-cache';
+import { clearListSync } from '../lib/list-sync';
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
@@ -141,6 +143,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: () => {
+    clearListSync();
+    require('../services/songbook.service').clearBookSession();
+    void reading.remove('church:');
     writeAuthCache(null);
     set({
       isAuthenticated: false,

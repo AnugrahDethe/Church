@@ -52,29 +52,55 @@ export default function DebitHistoryScreen() {
   const [selectedDebit, setSelectedDebit] = useState<DebitExpense | null>(null);
   const [showExportModal, setShowExportModal] = useState(false);
 
-  const loadDebits = useCallback(async () => {
+  const [more, setMore] = useState(false);
+  const [appending, setAppending] = useState(false);
+  const offset = React.useRef(0);
+  const generation = React.useRef(0);
+  const loadDebits = useCallback(async (append = false) => {
     if (!orgId) return;
+    const request = ++generation.current;
+    const start = append ? offset.current : 0;
+    setAppending(append);
+    if (!append) setLoading(true);
     try {
       setErrorMessage(null);
       const data = await debitService.getDebits(orgId, {
         payment_method: selectedMethod !== 'ALL' ? selectedMethod : undefined,
         search: searchQuery.trim() || undefined,
+        limit: 50,
+        offset: start,
       });
-      setDebits(data);
+      if (generation.current !== request) return;
+      offset.current = start + data.length;
+      setMore(data.length === 50);
+      setDebits(existing => {
+        if (!append) return data;
+        const ids = new Set(existing.map(row => row.id));
+        return [...existing, ...data.filter(row => !ids.has(row.id))];
+      });
     } catch (err: any) {
+      if (generation.current !== request) return;
+      if (append) {
+        Alert.alert('Unable to load more records', 'Check your connection and try again.');
+        return;
+      }
       console.error('Failed to load debits:', err);
       setErrorMessage(err.message || 'Failed to load debit records');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (generation.current === request) {
+        setLoading(false);
+        setAppending(false);
+        setRefreshing(false);
+      }
     }
   }, [orgId, selectedMethod, searchQuery]);
 
   // Auto-refresh when navigating to screen
   useFocusEffect(
     useCallback(() => {
-      loadDebits();
-    }, [loadDebits])
+      const timeout = setTimeout(() => loadDebits(), searchQuery.trim() ? 300 : 0);
+      return () => { clearTimeout(timeout); generation.current++; };
+    }, [loadDebits, searchQuery])
   );
 
   const loadDebitsRef = React.useRef(loadDebits);
@@ -215,7 +241,7 @@ export default function DebitHistoryScreen() {
           {/* Total Debit Amount Card */}
           <View style={styles.kpiCardLarge}>
             <View style={styles.kpiHeader}>
-              <Text style={styles.kpiLabel}>Total Expense Outflow</Text>
+              <Text style={styles.kpiLabel}>{more ? 'Loaded expenses' : 'Total Expense Outflow'}</Text>
               <View style={styles.kpiIconWrapper}>
                 <Ionicons name="trending-down" size={16} color={themeColor("#EF4444")} />
               </View>
@@ -307,7 +333,7 @@ export default function DebitHistoryScreen() {
             <Ionicons name="alert-circle-outline" size={48} color={themeColor("#FF6B6B")} />
             <Text style={[styles.emptyTitle, { color: themeColor('#FF6B6B') }]}>Failed to load debits</Text>
             <Text style={styles.emptySubtitle}>{errorMessage}</Text>
-            <TouchableOpacity style={styles.retryBtn} onPress={loadDebits}>
+            <TouchableOpacity style={styles.retryBtn} onPress={() => loadDebits()}>
               <Ionicons name="refresh" size={16} color="#FFF" />
               <Text style={styles.retryBtnText}>Try Again</Text>
             </TouchableOpacity>
@@ -368,6 +394,11 @@ export default function DebitHistoryScreen() {
               </TouchableOpacity>
             ))}
           </View>
+        )}
+        {more && !loading && !errorMessage && (
+          <TouchableOpacity style={styles.retryBtn} disabled={appending} onPress={() => loadDebits(true)}>
+            <Text style={{color: themeColor(TEXT), fontWeight: '700'}}>{appending ? 'Loading...' : 'Load more records'}</Text>
+          </TouchableOpacity>
         )}
       </ScrollView>
 

@@ -12,6 +12,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from . import exports, ledger, reset, storage
 from . import bible, church, songbooks, meetings, members, onboarding, prayers, reports
+from .transfer import TransferMiddleware
 from .core import API, ApiError, Database, bootstrap, now
 
 TEMPLATE = Path(__file__).with_name("verified.html").read_text(encoding="utf8")
@@ -25,10 +26,11 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False)
+app.add_middleware(TransferMiddleware)
 app.add_middleware(CORSMiddleware, allow_origin_regex=".*", allow_credentials=True,
                    allow_methods=["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"],
-                   allow_headers=["Content-Type", "Authorization", "x-organization-id", "Accept", "Origin", "X-Requested-With"],
-                   expose_headers=["Content-Disposition", "Content-Type"])
+                   allow_headers=["Content-Type", "Authorization", "x-organization-id", "Accept", "Origin", "X-Requested-With", "X-List-Version"],
+                   expose_headers=["Content-Disposition", "Content-Type", "X-List-Version", "X-List-Delta"])
 limits = {}
 window = int(os.getenv("RATE_LIMIT_WINDOW_MS", "900000")) / 1000
 maximum = int(os.getenv("RATE_LIMIT_MAX", "100"))

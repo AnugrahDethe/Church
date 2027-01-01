@@ -1,7 +1,8 @@
+import * as reading from '../lib/reading-cache';
 // ============================================================
 // Bible Service — Mobile
 //
-// All calls go to OUR Node.js backend.
+// All calls go to the Python backend.
 // The mobile app NEVER contacts API.Bible directly.
 // The API.Bible key is NEVER present in this file.
 // ============================================================
@@ -21,6 +22,12 @@ import {
 const BASE = `${CONFIG.API_URL}/bible`;
 
 async function get<T>(path: string): Promise<T> {
+  const cacheable = path !== '/preferences' && !path.includes('/search');
+  const key = 'bible:v1:' + path;
+  if (cacheable) {
+    const cached = await reading.read<T>(key);
+    if (cached !== undefined) return cached;
+  }
   const res = await authenticatedFetch(`${BASE}${path}`, {
     method: 'GET',
     headers: {
@@ -31,6 +38,7 @@ async function get<T>(path: string): Promise<T> {
   if (!res.ok) {
     throw new Error(json?.error || 'Bible request failed');
   }
+  if (cacheable) void reading.save(key, json.data, 7 * 86400000);
   return json.data as T;
 }
 

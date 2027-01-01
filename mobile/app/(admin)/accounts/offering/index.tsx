@@ -56,30 +56,55 @@ export default function OfferingHistoryScreen() {
     return ['ALL', ...unique];
   }, [offerings]);
 
-  const loadOfferings = useCallback(async () => {
+  const [more, setMore] = useState(false);
+  const [appending, setAppending] = useState(false);
+  const offset = React.useRef(0);
+  const generation = React.useRef(0);
+  const loadOfferings = useCallback(async (append = false) => {
     if (!orgId) return;
+    const request = ++generation.current;
+    const start = append ? offset.current : 0;
+    setAppending(append);
+    if (!append) setLoading(true);
     try {
-      setLoading(true);
       setErrorMessage(null);
       const data = await offeringService.getOfferings(orgId, {
         location: selectedLocation === 'ALL' ? undefined : selectedLocation,
         search: searchQuery.trim() || undefined,
+        limit: 50,
+        offset: start,
       });
-      setOfferings(data);
+      if (generation.current !== request) return;
+      offset.current = start + data.length;
+      setMore(data.length === 50);
+      setOfferings(existing => {
+        if (!append) return data;
+        const ids = new Set(existing.map(row => row.id));
+        return [...existing, ...data.filter(row => !ids.has(row.id))];
+      });
     } catch (error: any) {
+      if (generation.current !== request) return;
+      if (append) {
+        Alert.alert('Unable to load more records', 'Check your connection and try again.');
+        return;
+      }
       console.error('Failed to load offerings:', error);
       setErrorMessage(error.message || 'Failed to load offering records');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (generation.current === request) {
+        setLoading(false);
+        setAppending(false);
+        setRefreshing(false);
+      }
     }
   }, [orgId, selectedLocation, searchQuery]);
 
   // Auto-refresh when navigating to screen
   useFocusEffect(
     useCallback(() => {
-      loadOfferings();
-    }, [loadOfferings])
+      const timeout = setTimeout(() => loadOfferings(), searchQuery.trim() ? 300 : 0);
+      return () => { clearTimeout(timeout); generation.current++; };
+    }, [loadOfferings, searchQuery])
   );
 
   const loadOfferingsRef = React.useRef(loadOfferings);
@@ -225,7 +250,7 @@ export default function OfferingHistoryScreen() {
         <View style={styles.statsRow}>
           <View style={styles.statCard}>
             <Text style={[styles.statNumber, { color: themeColor(GREEN) }]}>{formatCurrency(totalAmountSum)}</Text>
-            <Text style={styles.statLabel}>Total Collected</Text>
+            <Text style={styles.statLabel}>{more ? 'Loaded total' : 'Total Collected'}</Text>
           </View>
           <View style={styles.statCard}>
             <Text style={styles.statNumber}>{filteredOfferings.length}</Text>
@@ -380,7 +405,7 @@ export default function OfferingHistoryScreen() {
             <Ionicons name="alert-circle-outline" size={48} color={themeColor("#FF6B6B")} />
             <Text style={[styles.emptyTitle, { color: themeColor('#FF6B6B') }]}>Failed to load records</Text>
             <Text style={styles.emptySubtitle}>{errorMessage}</Text>
-            <TouchableOpacity style={styles.retryBtn} onPress={loadOfferings}>
+            <TouchableOpacity style={styles.retryBtn} onPress={() => loadOfferings()}>
               <Ionicons name="refresh" size={16} color="#FFF" />
               <Text style={styles.retryBtnText}>Try Again</Text>
             </TouchableOpacity>
@@ -459,6 +484,11 @@ export default function OfferingHistoryScreen() {
               );
             })}
           </View>
+        )}
+        {more && !loading && !errorMessage && (
+          <TouchableOpacity style={styles.retryBtn} disabled={appending} onPress={() => loadOfferings(true)}>
+            <Text style={{color: themeColor(TEXT), fontWeight: '700'}}>{appending ? 'Loading...' : 'Load more records'}</Text>
+          </TouchableOpacity>
         )}
       </ScrollView>
 
